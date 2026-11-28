@@ -42,7 +42,7 @@ export const API_ENDPOINTS = [
     method: 'POST',
     path: '/v1/schema/infer',
     category: 'Schema Engine',
-    desc: 'Infers TypeScript interface, Zod validator, and PostgreSQL DDL from arbitrary JSON in sub-15ms.',
+    desc: 'Infers TypeScript interface, Zod validator, and PostgreSQL DDL from arbitrary JSON.',
     payload: {
       rootName: 'UserAccount',
       jsonInput: {
@@ -79,7 +79,7 @@ export const API_ENDPOINTS = [
     method: 'POST',
     path: '/v1/privacy/redact',
     category: 'Privacy Engine',
-    desc: 'Detects and masks valid Luhn credit cards, SSNs, phone numbers, and emails with HIPAA/PCI compliance.',
+    desc: 'Detects and masks valid Luhn credit cards, SSNs, phone numbers, and emails.',
     payload: {
       mode: 'mask',
       text: 'Order 9042 from customer jacob@dangling-dice-studios.com, phone (615) 555-0199, card 4532-0150-1234-5678.',

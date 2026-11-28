@@ -3,7 +3,7 @@
   "info": {
     "title": "Dangling Dice Studios™ Central & Stateless Compute API",
     "version": "1.2.0",
-    "description": "Official unified developer API for Dangling Dice Studios™. Includes Discovery & SEO, Catalog & Releases, plus 15+ ultra-low-latency (<15ms) Stateless Compute APIs for FinTech Amortization, Software Project Scoping, JSON/Zod/SQL Schema Inference, GIS Parcel & WireGuard Config Generation, and HIPAA/PCI-DSS PII Scrubbing.",
+    "description": "Official unified developer API for Dangling Dice Studios™. Includes Discovery & SEO, Catalog & Releases, plus 15+ Stateless Compute APIs for FinTech Amortization, Software Project Scoping, JSON/Zod/SQL Schema Inference, GIS Parcel & WireGuard Config Generation, and HIPAA/PCI-DSS PII Scrubbing.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -1242,7 +1242,7 @@
         "tags": [
           "Connected Ecosystem"
         ],
-        "summary": "Tutor Calculator step-by-step equation solver",
+        "summary": "Tutor Math Solver step-by-step equation solver",
         "requestBody": {
           "required": true,
           "content": {

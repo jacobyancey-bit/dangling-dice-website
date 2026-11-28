@@ -30,7 +30,7 @@ export const STUDIO_DIVISIONS = [
   {
     id: 'apps',
     name: 'Mobile Apps & AI Utilities',
-    tagline: 'Smart Android productivity utilities, including the AI Calculator on Google Play',
+    tagline: 'Smart Android productivity utilities, including the Tutor Math Solver on Google Play',
     category: 'Mobile Apps',
   },
   {

@@ -747,10 +747,10 @@ async function dispatchDiscordBroadcast() {
 
 const OMNIPOST_PRESETS = {
   beats: {
-    title: 'Dangling Beats Studio — 100% Free Browser DAW & MIDI Generator',
+    title: 'Dangling Beats Studio — Free Browser DAW & MIDI Generator',
     link: 'https://beats.dangling-dice-studios.com/',
     category: 'Beats & Audio',
-    desc: 'Complete in-browser music workstation: 16-pad drum machine, chord progression MIDI generator, delay/reverb timing calculators, and Web MIDI controller support. No accounts, zero subscriptions, instant studio master audio.',
+    desc: 'Complete in-browser music workstation: 16-pad drum machine, chord progression MIDI generator, delay/reverb timing calculators, and Web MIDI controller support. No account needed.',
     question: 'What DAW do you produce in (FL Studio, Ableton, Logic, or Reaper), and what tool would speed up your workflow most?'
   },
   games: {
@@ -761,17 +761,17 @@ const OMNIPOST_PRESETS = {
     question: 'What competitive game has the worst default audio mix right now? (Warzone, Apex, Valorant, or CS2?)'
   },
   dev: {
-    title: '13 Free In-Browser Developer Sandboxes & Sub-15ms REST Compute',
+    title: 'Free In-Browser Developer Sandboxes & REST Compute APIs',
     link: 'https://dev.dangling-dice-studios.com/',
     category: 'Developer Tools',
-    desc: 'Free interactive developer utilities right in your browser: JSON-to-Zod schema transformer, GIS parcel acreage calculator, Luhn PII credit card redactor, and loan amortization engine with zero telemetry tracking.',
+    desc: 'Free interactive developer utilities right in your browser: JSON-to-Zod schema transformer, GIS parcel acreage calculator, Luhn PII credit card redactor, and loan amortization engine.',
     question: 'What repetitive utility or script do you wish you did not have to write from scratch every project?'
   },
   calculator: {
-    title: 'AI Calculator on Google Play — Camera Math Solver & Step-by-Step Arithmetic',
+    title: 'Tutor Math Solver on Google Play — Camera Math Solver & Step-by-Step Arithmetic',
     link: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator',
     category: 'Mobile Apps',
-    desc: 'Published our standalone AI Calculator on Google Play. Snap a photo of handwritten homework or complex equations to get step-by-step arithmetic and algebra explanations instantly.',
+    desc: 'Published our standalone Tutor Math Solver on Google Play. Snap a photo of handwritten homework or complex equations to get step-by-step arithmetic and algebra explanations instantly.',
     question: 'What math topic or formula gives you the biggest headache to solve?'
   },
   gear_jbl: {
@@ -926,7 +926,7 @@ tags: webdev, javascript, node, programming
 ${desc}
 
 ## Why We Built This
-Most legacy tools in this space are clogged with invasive advertisements, paywalls, and heavy tracking scripts. We built this with a sub-15ms clean architecture, zero dependencies on predatory ad-tech, and direct browser performance.
+Most legacy tools in this space are clogged with invasive advertisements, paywalls, and heavy tracking scripts. We built this without ad-tech and kept it fast in the browser.
 
 Live demo: ${link}
 
