@@ -1,16 +1,32 @@
 # Dangling Dice Studios™ — Full-Stack Platform
 
-The official full-stack web application for **Dangling Dice Studios™**, serving as the central hub for:
-- 🎧 **Dangling Beats Studio** — Music production, lofi, dark trap, and synth beats for YouTube and content creators.
-- 📱 **Mobile Apps & AI** — Smart Android productivity utilities, including the **AI Calculator** on Google Play.
-- 💻 **Dangling Dice Coding** — Coding masterclasses, full-stack web development tutorials, and game engineering.
-- 🎲 **Studio Games & Tools** — Custom tabletop RPG companions, digital dice rollers, and developer assets.
+The official full-stack web application for **Dangling Dice Studios™**. The homepage is focused on installs of our Android apps; every other product lives on its own subdomain or page.
+
+| Site | What's there |
+| :--- | :--- |
+| `dangling-dice-studios.com` | Homepage: **Tutor Math Solver & Calculator** and **Rx Savings Watch** (Google Play), email signup, links to the rest of the studio. Also `/tools` (tools and gear, with affiliate disclosure), `/privacy` and `/terms`. |
+| `beats.` | Browser music workstation, free sounds, studio catalog |
+| `games.` | Footstep EQ curves, game configs, gaming gear |
+| `dev.` | Developer APIs with in-browser sandboxes and RapidAPI listings |
+| `api.` | REST API and OpenAPI spec |
+| `rx.` | Rx Savings Watch web app (separate repo: `rx_savings_watch`) |
+| `media.` | Retired. Returns **410 Gone**. |
 
 ### 🔗 Official Channels & Founder Links
-- **Google Play Store:** [AI Calculator on Google Play](https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator)
+- **Google Play — Tutor Math Solver & Calculator:** https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
+- **Google Play — Rx Savings Watch:** https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
 - **YouTube:** [@danglingdicestudios](https://www.youtube.com/@danglingdicestudios)
 - **GitHub:** [@jacobyancey-bit](https://github.com/jacobyancey-bit)
 - **LinkedIn:** [Jacob Yancey](https://www.linkedin.com/in/jacob-yancey-085151372)
+
+When you link to Google Play from the site, add `utm_source=website&utm_campaign=<page>_<spot>` (for example `home_hero`) so Play Console can attribute installs. `npm test` fails if a visible Play link has no UTM tags.
+
+### ⚙️ Configuration flags
+| Variable | Where | Effect |
+| :--- | :--- | :--- |
+| `SHOWCASE_ENABLED` | API and web/dev build | `true` shows the community app showcase and its submission form. Off by default. |
+| `CF_BEACON_TOKEN` | web, beats, dev, games build | Injects the cookieless Cloudflare Web Analytics beacon. Empty means no analytics. |
+| `BUTTONDOWN_USERNAME` | `apps/web/index.html` (placeholder in the form action) | Buttondown account that receives email signups. |
 
 Built on a **modern monorepo architecture** (`apps/api`, `apps/web`, and `packages/shared`) utilizing npm workspaces.
 
@@ -40,10 +56,13 @@ Built on a **modern monorepo architecture** (`apps/api`, `apps/web`, and `packag
 │   └── web/                  # Decoupled Frontend Client Service (Port 3000)
 │       ├── package.json      # @dangling-dice/web (powered by Vite)
 │       ├── vite.config.js    # Dev server & reverse proxy (/api -> :5000)
-│       ├── index.html        # Public studio catalog & cinema viewer UI
+│       ├── index.html        # Homepage (app installs)
+│       ├── tools.html        # Tools & gear we use (affiliate links)
+│       ├── privacy.html      # Privacy policy (draft)
+│       ├── terms.html        # Terms of use (draft)
 │       ├── admin.html        # Creator management portal UI
 │       ├── css/main.css      # Studio styling & design system
-│       ├── js/app.js         # Public catalog client script
+│       ├── js/home.js        # Homepage behavior (video, shell menus)
 │       ├── js/admin.js       # Admin portal client script
 │       └── images/           # Studio branding, logos, app artwork
 │
@@ -138,5 +157,5 @@ A pre-built Postman Collection has been generated for you in the repository root
 3. The collection includes 3 folders:
    - **01. Health & Database Verification:** Tests `GET /api` to confirm MongoDB is connected (`database.connected: true`).
    - **02. Authentication & Creator Portal:** Tests login and profile; automatically captures the `{{jwtToken}}` for subsequent requests.
-   - **03. Studio Resources & MongoDB Queries:** Tests MongoDB CRUD, queries, and filters (including the Google Play AI Calculator).
+   - **03. Studio Resources & MongoDB Queries:** Tests MongoDB CRUD, queries, and filters (including the Google Play Tutor Math Solver).
 4. Click **Run collection** to execute all tests automatically or test endpoints individually.
