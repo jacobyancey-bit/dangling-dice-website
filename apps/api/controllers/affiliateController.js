@@ -73,7 +73,7 @@ const PARTNER_DIRECTORY = {
   },
   amazon: {
     name: 'Amazon Pro Audio Gear',
-    targetUrl: 'https://www.amazon.com/b?node=1197124',
+    targetUrl: 'https://www.amazon.com/s?k=home+recording+studio+equipment',
     category: 'Music Gear & Production',
     description: 'Shop recording studio monitors, Focusrite audio interfaces, Shure microphones, and headphones on Amazon.',
     perkBadge: 'Amazon Associate Deals',
