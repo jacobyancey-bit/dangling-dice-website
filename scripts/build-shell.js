@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the shared ecosystem shell (packages/shared/shell.js) into every app's index.html,
- * between <!-- dds-shell:start --> and <!-- dds-shell:end -->. One source, five pages, no drift.
+ * between <!-- dds-shell:start --> and <!-- dds-shell:end -->. One source, every page, no drift.
  *
  *   node scripts/build-shell.js           # regenerate
  *   node scripts/build-shell.js --check   # fail if any page is out of date (runs in npm test)
@@ -18,7 +18,6 @@ const PAGES = [
   { site: 'beats', file: 'apps/beats/index.html' },
   { site: 'dev', file: 'apps/dev/index.html', options: { landmark: true } }, // migrated (Phase 3)
   { site: 'games', file: 'apps/games/index.html', options: { landmark: true } }, // migrated (Phase 3)
-  { site: 'media', file: 'apps/media/index.html', options: { landmark: true } }, // migrated (Phase 3)
 ];
 
 const START = '<!-- dds-shell:start -->';
@@ -48,4 +47,4 @@ if (CHECK && stale.length) {
   console.error(`Shell markup is out of date in:\n  ${stale.join('\n  ')}\nRun: node scripts/build-shell.js`);
   process.exit(1);
 }
-console.log(CHECK ? 'Shell markup up to date in all 5 apps.' : 'Shell markup written to all 5 apps.');
+console.log(CHECK ? `Shell markup up to date in all ${PAGES.length} apps.` : `Shell markup written to all ${PAGES.length} apps.`);

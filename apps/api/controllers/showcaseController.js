@@ -39,43 +39,6 @@ export async function seedInitialShowcaseIfEmpty() {
     if (count > 0) return;
 
     const initialSeeds = [
-      // 1. Music Creator & Beatmaker Suite
-      {
-        title: 'Dangling Dice Media Converter',
-        tagline: 'High-speed 320kbps MP3 audio extractor and stem sampler for beatmakers',
-        description: 'Pulls clean studio-master audio from YouTube directly to your desktop. Zero ads, zero tracking, built for audio producers, sampling, and music creators.',
-        appUrl: 'https://media.dangling-dice-studios.com/',
-        githubUrl: 'https://github.com/jacobyancey-bit',
-        imageUrl: 'https://dangling-dice-studios.com/images/banner.jpg',
-        authorName: 'Dangling Dice Studios™',
-        authorSocial: '@danglingdicestudios',
-        category: 'Audio & Music',
-        categoryGroup: 'music',
-        techStack: ['Node.js', 'FFmpeg', 'Vite', 'REST API'],
-        isAppOfTheWeek: true,
-        featuredCategory: 'music',
-        featuredCount: 1,
-        featuredAt: new Date(),
-        status: 'APPROVED',
-      },
-      {
-        title: 'BeatForge WebAudio Stem Player',
-        tagline: 'Client-side WebAudio audio stems player & tempo pitch shifter',
-        description: 'Isolate drums, bass, vocals, and instruments in real-time in your web browser with zero server uploads.',
-        appUrl: 'https://media.dangling-dice-studios.com/',
-        githubUrl: 'https://github.com/jacobyancey-bit',
-        imageUrl: 'https://dangling-dice-studios.com/images/banner.jpg',
-        authorName: 'Indie Audio Hacker',
-        authorSocial: '@indieaudio',
-        category: 'Audio & Music',
-        categoryGroup: 'music',
-        techStack: ['WebAudio API', 'Wasm', 'Tailwind'],
-        isAppOfTheWeek: false,
-        featuredCategory: 'music',
-        featuredCount: 0,
-        featuredAt: null,
-        status: 'APPROVED',
-      },
       // 2. Social-Media & Content Creator Suite
       {
         title: 'ClipCraft Viral Caption Studio',

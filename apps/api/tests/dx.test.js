@@ -28,13 +28,12 @@ describe('🛠️ Pillar 9: Developer Experience (DX) & OpenAPI Spec Suite', () 
     assert.ok(spec, 'Spec must be loaded');
     const tagNames = spec.tags.map((t) => t.name);
 
-    assert.ok(tagNames.includes('Media Converter'), 'Must document Media Converter tag');
+    assert.ok(!tagNames.includes('Media Converter'), 'Retired Media Converter tag must not be documented');
     assert.ok(tagNames.includes('Schema Engine'), 'Must document Schema Engine tag');
     assert.ok(tagNames.includes('Finance Engine'), 'Must document Finance Engine tag');
     assert.ok(tagNames.includes('Privacy Engine'), 'Must document Privacy Engine tag');
     assert.ok(tagNames.includes('Music & Audio Theory'), 'Must document Music Theory tag');
     assert.ok(tagNames.includes('Storage & Assets'), 'Must document Storage & Assets tag');
-    assert.ok(tagNames.includes('Compliance & Privacy'), 'Must document Compliance & Privacy tag');
   });
 
   it('DX-03: Verifies all documented paths start with / and have valid HTTP operation objects', () => {
@@ -92,11 +91,10 @@ const data = await res.json();`;
     assert.ok(ts.includes('const res = await fetch'), 'TypeScript/fetch snippet is valid');
   });
 
-  it('DX-05: api, web, and media openapi.json copies stay byte-identical', () => {
+  it('DX-05: api and web openapi.json copies stay byte-identical', () => {
     const read = (app) => fs.readFileSync(path.resolve(__dirname, `../../${app}/public/openapi.json`), 'utf8').replace(/\r\n/g, '\n');
     const apiSpec = read('api');
     assert.equal(read('web'), apiSpec, 'apps/web/public/openapi.json drifted from apps/api');
-    assert.equal(read('media'), apiSpec, 'apps/media/public/openapi.json drifted from apps/api');
   });
 
   it('DX-06: Every live /v1 compute route is documented in openapi.json', async () => {

@@ -3,7 +3,7 @@
   "info": {
     "title": "Dangling Dice Studios™ Central & Stateless Compute API",
     "version": "1.2.0",
-    "description": "Official unified developer API for Dangling Dice Studios™. Includes Media Converter, Discovery & SEO, Catalog & Releases, plus 15+ ultra-low-latency (<15ms) Stateless Compute APIs for FinTech Amortization, Software Project Scoping, JSON/Zod/SQL Schema Inference, GIS Parcel & WireGuard Config Generation, and HIPAA/PCI-DSS PII Scrubbing.",
+    "description": "Official unified developer API for Dangling Dice Studios™. Includes Discovery & SEO, Catalog & Releases, plus 15+ ultra-low-latency (<15ms) Stateless Compute APIs for FinTech Amortization, Software Project Scoping, JSON/Zod/SQL Schema Inference, GIS Parcel & WireGuard Config Generation, and HIPAA/PCI-DSS PII Scrubbing.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -33,7 +33,7 @@
     }
   ],
   "tags": [
-    { "name": "Media Converter", "description": "YouTube to MP3 (320kbps) & MP4 media stream extraction" },
+    { "name": "Audio Engine", "description": "Audio waveform peak analysis" },
     { "name": "Discovery & SEO", "description": "oEmbed 1.0 rich preview generation & crawler endpoints" },
     { "name": "Catalog & Releases", "description": "Dangling Beats instrumentals, coding tutorials, and apps" },
     { "name": "Schema Engine", "description": "JSON to Zod/TypeScript/SQL DDL inference, SQL-to-TS compiler, and Database URI validator" },
@@ -45,38 +45,10 @@
     { "name": "Developer Utilities", "description": "OpenGraph link preview scraper, vector SVG QR codes, and URL shortener" },
     { "name": "API Key Management", "description": "Developer portal API key provisioning, rate limiting, and quota inspection" },
     { "name": "Storage & Assets", "description": "Cloudflare R2 zero-egress presigned asset download redirection" },
-    { "name": "Compliance & Privacy", "description": "GDPR/CCPA compliance, zero-retention posture, and DMCA policy" },
     { "name": "Connected Ecosystem", "description": "DaaS stealth web scraper job dispatcher and Marketing Leviathan local AI generator" },
     { "name": "System & Telemetry", "description": "Real-time health diagnostics, database state, and request counters" }
   ],
   "paths": {
-    "/media/convert": {
-      "post": {
-        "operationId": "convertMediaStream",
-        "tags": ["Media Converter"],
-        "summary": "Extract Audio/Video Stream from URL",
-        "description": "Validates a public YouTube or audio URL and returns resolved high-speed download streams for MP3 (192kbps/320kbps) or MP4.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["url"],
-                "properties": {
-                  "url": { "type": "string", "example": "https://www.youtube.com/watch?v=Db7ZrUtuCxU" },
-                  "format": { "type": "string", "enum": ["mp3-320", "mp3-192", "mp4"], "default": "mp3-320" }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": { "description": "Stream metadata and direct download link resolved" },
-          "400": { "description": "Invalid URL or SSRF attempt blocked" }
-        }
-      }
-    },
     "/oembed": {
       "get": {
         "operationId": "getOembedRichPreview",
@@ -781,7 +753,7 @@
     "/v1/media/waveform": {
       "post": {
         "operationId": "extractAudioWaveform",
-        "tags": ["Media Converter"],
+        "tags": ["Audio Engine"],
         "summary": "Calculate Audio Waveform Peaks & Visualizer Bars",
         "requestBody": {
           "content": {
@@ -823,19 +795,6 @@
         },
         "responses": {
           "200": { "description": "API Key token, rate limit, and quota information" }
-        }
-      }
-    },
-    "/api/compliance": {
-      "get": {
-        "operationId": "getComplianceStatus",
-        "tags": ["Compliance & Privacy"],
-        "summary": "Retrieve Studio Zero-Retention & GDPR Compliance Posture",
-        "description": "Returns verified real-time declarations for zero data retention, cookie-free analytics, GDPR/CCPA IP masking, and DMCA safe harbor governance.",
-        "responses": {
-          "200": {
-            "description": "Compliance status and active subprocessor declarations"
-          }
         }
       }
     },

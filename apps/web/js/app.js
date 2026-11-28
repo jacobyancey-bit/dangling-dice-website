@@ -995,7 +995,6 @@ function initCookieConsent() {
 // ============================================================================
 // Hero: persona switch, live playground & My Stash
 // ============================================================================
-let selectedHeroFormat = "mp3-320";
 let miniSynthCtx = null;
 
 function getMiniSynthContext() {
@@ -1029,146 +1028,15 @@ function setStudioPersona(persona) {
 
   setTabState(document.getElementById("personaCreatorTab"), document.getElementById("creatorHeroView"), isCreator);
   setTabState(document.getElementById("personaDevTab"), document.getElementById("developerHeroView"), !isCreator);
-  switchPlaygroundTab(isCreator ? "mp3" : "compute");
+  switchPlaygroundTab(isCreator ? "sampler" : "compute");
 }
 
 // 2. Hero playground tabs
 function switchPlaygroundTab(tab) {
-  ["mp3", "sampler", "compute"].forEach((t) => {
+  ["sampler", "compute"].forEach((t) => {
     const name = t.charAt(0).toUpperCase() + t.slice(1);
     setTabState(document.getElementById(`tab${name}Btn`), document.getElementById(`panel${name}`), t === tab);
   });
-}
-
-function selectHeroFormat(btnEl, format) {
-  selectedHeroFormat = format;
-  document.querySelectorAll(".hero-format-pill").forEach((pill) => {
-    const active = pill === btnEl;
-    pill.classList.toggle("active", active);
-    pill.setAttribute("aria-pressed", String(active));
-  });
-}
-
-async function pasteToHeroInput() {
-  const input = document.getElementById("heroMediaInput");
-  if (!input) return;
-  try {
-    const text = await navigator.clipboard.readText();
-    if (text) {
-      input.value = text.trim();
-      window.showToast("URL pasted from clipboard", "success");
-      input.focus();
-    }
-  } catch (e) {
-    input.focus();
-    window.showToast("Press Ctrl+V to paste your URL", "info");
-  }
-}
-
-async function executeHeroMediaExtract() {
-  const input = document.getElementById("heroMediaInput");
-  const rawUrl = input?.value?.trim();
-  const progressBox = document.getElementById("heroExtractProgress");
-  const progressBar = document.getElementById("heroProgressBarFill");
-  const progressStatus = document.getElementById("heroProgressStatus");
-  const resultBox = document.getElementById("heroExtractResult");
-  const btn = document.getElementById("heroExtractBtn");
-  const btnLabel = `${icon("download")}Extract &amp; save track`;
-
-  if (!rawUrl) {
-    window.showToast("Please enter a YouTube or audio URL", "error");
-    input?.focus();
-    return;
-  }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `${icon("loader-circle")}Resolving media stream...`;
-  }
-  if (progressBox) progressBox.style.display = "grid";
-  if (resultBox) resultBox.style.display = "none";
-  if (progressBar) {
-    progressBar.classList.remove("is-done", "is-error");
-    progressBar.style.width = "40%";
-  }
-  if (progressStatus) progressStatus.textContent = "Resolving high-speed media stream...";
-
-  try {
-    const res = await fetch(`${API_BASE}/media/resolve`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: rawUrl, format: selectedHeroFormat }),
-    });
-
-    const data = await res.json();
-    if (!res.ok || !data.success) {
-      throw new Error(data.message || "Failed to resolve media URL");
-    }
-
-    if (progressBar) {
-      progressBar.classList.add("is-done");
-      progressBar.style.width = "100%";
-    }
-    if (progressStatus) progressStatus.textContent = "Ready: direct download link generated";
-
-    const media = data.data || {};
-    const downloadUrl =
-      safeUrl(media.downloadUrl) || `${API_BASE}/media/download?token=${encodeURIComponent(media.streamToken || "")}`;
-    const thumb = safeUrl(media.thumbnail) || "/images/banner.jpg";
-    const title = media.title || media.cleanTitle || "Extracted track";
-
-    addToStash({
-      id: Date.now(),
-      type: "Audio track",
-      title,
-      format: selectedHeroFormat.toUpperCase(),
-      url: downloadUrl,
-      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    });
-
-    if (resultBox) {
-      resultBox.innerHTML = `
-        <div class="extract-track">
-          <img src="${escapeHtml(thumb)}" alt="" />
-          <div style="min-width: 0;">
-            <div class="extract-track-title">${escapeHtml(title)}</div>
-            <div class="extract-track-meta">Audio ready · saved in My Stash</div>
-          </div>
-        </div>
-        <div class="button-row">
-          <a href="${escapeHtml(downloadUrl)}" download="${escapeHtml(media.cleanTitle || "Track")}" class="btn btn-primary btn-sm">${icon("download")}Download now</a>
-          <button type="button" class="btn btn-sm" onclick="resetHeroExtractor()">New track</button>
-        </div>
-      `;
-      resultBox.style.display = "grid";
-    }
-
-    window.showToast("Track resolved and saved to My Stash", "success");
-  } catch (err) {
-    if (progressBar) {
-      progressBar.classList.add("is-error");
-      progressBar.style.width = "100%";
-    }
-    if (progressStatus) progressStatus.textContent = `Error: ${err.message}`;
-    window.showToast(err.message, "error");
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = btnLabel;
-    }
-  }
-}
-
-function resetHeroExtractor() {
-  const input = document.getElementById("heroMediaInput");
-  const progressBox = document.getElementById("heroExtractProgress");
-  const resultBox = document.getElementById("heroExtractResult");
-  if (input) {
-    input.value = "";
-    input.focus();
-  }
-  if (progressBox) progressBox.style.display = "none";
-  if (resultBox) resultBox.style.display = "none";
 }
 
 // 3. WebAudio 4-Pad Sampler Synthesis
@@ -1447,7 +1315,7 @@ function renderStash() {
     list.innerHTML = `
       <li class="stash-empty">
         <p class="small ink">Your stash is empty.</p>
-        <p class="small muted">Extract an audio track, run an API speed test, or download the free sound kit to save items here.</p>
+        <p class="small muted">Run an API speed test or download the free sound kit to save items here.</p>
       </li>
     `;
     return;
@@ -1504,10 +1372,6 @@ window.closePrivacyModal = closePrivacyModal;
 window.closeCookieBanner = closeCookieBanner;
 window.setStudioPersona = setStudioPersona;
 window.switchPlaygroundTab = switchPlaygroundTab;
-window.selectHeroFormat = selectHeroFormat;
-window.pasteToHeroInput = pasteToHeroInput;
-window.executeHeroMediaExtract = executeHeroMediaExtract;
-window.resetHeroExtractor = resetHeroExtractor;
 window.triggerSamplerPad = triggerSamplerPad;
 window.playSamplerGrooveDemo = playSamplerGrooveDemo;
 window.downloadFreeSampleKit = downloadFreeSampleKit;

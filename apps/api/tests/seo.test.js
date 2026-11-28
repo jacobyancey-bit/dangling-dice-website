@@ -10,14 +10,14 @@ const __dirname = path.dirname(__filename);
 const webPublicDir = path.join(__dirname, '..', '..', 'web', 'public');
 
 test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
-  await t.test('SEO-01: Sitemap XML lists all 5 production subdomains with high priority', () => {
+  await t.test('SEO-01: Sitemap XML lists all production subdomains (media retired) with high priority', () => {
     const sitemapPath = path.join(webPublicDir, 'sitemap.xml');
     assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist');
 
     const content = fs.readFileSync(sitemapPath, 'utf8');
     assert.ok(content.includes('https://dangling-dice-studios.com/'));
     assert.ok(content.includes('https://beats.dangling-dice-studios.com/'));
-    assert.ok(content.includes('https://media.dangling-dice-studios.com/'));
+    assert.ok(!content.includes('media.dangling-dice-studios.com'));
     assert.ok(content.includes('https://dev.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://games.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://api.dangling-dice-studios.com/'));
@@ -30,7 +30,7 @@ test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
     const content = fs.readFileSync(llmsPath, 'utf8');
     assert.ok(content.includes('Dangling Dice Studios™'));
     assert.ok(content.includes('https://beats.dangling-dice-studios.com/'));
-    assert.ok(content.includes('https://media.dangling-dice-studios.com/'));
+    assert.ok(!content.includes('media.dangling-dice-studios.com'));
     assert.ok(content.includes('https://dev.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://games.dangling-dice-studios.com/'));
     assert.ok(content.includes('dangling-dice-assets'));
@@ -73,7 +73,7 @@ test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
   });
 
   await t.test('SEO-04: HTML entrypoints include JSON-LD Schema.org structured data', () => {
-    const apps = ['web', 'beats', 'dev', 'games', 'media'];
+    const apps = ['web', 'beats', 'dev', 'games'];
     for (const app of apps) {
       const htmlPath = path.join(__dirname, '..', '..', app, 'index.html');
       assert.ok(fs.existsSync(htmlPath), `${app}/index.html must exist`);

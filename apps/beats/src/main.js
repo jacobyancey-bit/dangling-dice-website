@@ -1145,9 +1145,9 @@ async function fetchBeatCatalog() {
             <p class="station-card-sub">${item.description || "Original release from Dangling Beats Studio"}</p>
           </div>
           <div class="station-card-action">
-            <a href="https://media.dangling-dice-studios.com/" target="_blank" rel="noopener noreferrer" style="color: var(--dds-ink); text-decoration: none; font-weight: 600;">
-              Download Stems &amp; Audio 
-            </a>
+            ${typeof item.mediaUrl === "string" && item.mediaUrl.startsWith("https://") ? `<a href="${item.mediaUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" style="color: var(--dds-ink); text-decoration: none; font-weight: 600;">
+              Listen
+            </a>` : ""}
           </div>
         </div>
       `)

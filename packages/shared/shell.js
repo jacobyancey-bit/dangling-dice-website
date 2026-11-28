@@ -14,7 +14,6 @@ export const SHELL_SITES = {
   web: { name: 'Studio', url: `${ROOT}/`, cta: { label: 'Browse catalog', href: '/#catalog' } },
   beats: { name: 'Beats', url: 'https://beats.dangling-dice-studios.com/', cta: { label: 'Open sequencer', href: '#projectSequencerWorkspace' } },
   games: { name: 'Games', url: 'https://games.dangling-dice-studios.com/', cta: { label: 'Browse games', href: '#gamesCatalogSection' } },
-  media: { name: 'Media', url: 'https://media.dangling-dice-studios.com/', cta: { label: 'Convert a track', href: '#converter' } },
   dev: { name: 'Dev', url: 'https://dev.dangling-dice-studios.com/', cta: { label: 'Open sandboxes', href: '#sandboxes' } },
 };
 

@@ -8,52 +8,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe('📜 Pillar 8: Compliance, Privacy & Governance Suite', () => {
-  it('CMP-01: Compliance endpoint returns structured zero-retention and GDPR posture', async () => {
-    // Import router and invoke /compliance handler directly
-    const apiRouter = (await import('../routes/api.js')).default;
-
-    // Find the compliance route handler
-    const complianceRoute = apiRouter.stack.find(
-      (layer) => layer.route && layer.route.path === '/compliance'
-    );
-    assert.ok(complianceRoute, 'Expected /compliance route to exist in apiRouter');
-
-    const handler = complianceRoute.route.stack[0].handle;
-    let statusCode = null;
-    let jsonBody = null;
-    let headers = {};
-
-    const req = {};
-    const res = {
-      status(code) {
-        statusCode = code;
-        return this;
-      },
-      setHeader(k, v) {
-        headers[k] = v;
-      },
-      json(data) {
-        jsonBody = data;
-        return this;
-      },
-    };
-
-    handler(req, res);
-
-    assert.equal(statusCode, 200);
-    assert.equal(jsonBody?.success, true);
-    assert.equal(jsonBody?.studio, 'Dangling Dice Studios™');
-    assert.equal(jsonBody?.compliance?.zeroDataRetention, true);
-    assert.equal(jsonBody?.compliance?.cookieFreeAnalytics, true);
-    assert.match(jsonBody?.compliance?.ipMasking, /GDPR \/ CCPA compliant/i);
-    assert.ok(Array.isArray(jsonBody?.compliance?.subprocessors));
-    assert.ok(jsonBody.compliance.subprocessors.some((s) => s.name === 'Cloudflare'));
-    assert.ok(jsonBody.compliance.subprocessors.some((s) => s.name === 'Render'));
-    assert.ok(jsonBody.compliance.subprocessors.some((s) => s.name === 'MongoDB Atlas'));
-    assert.ok(jsonBody.compliance.subprocessors.some((s) => s.name === 'Stripe'));
-    assert.match(jsonBody?.compliance?.dmcaNotice?.designatedAgentEmail, /@dangling-dice-studios\.com/);
-  });
-
   it('CMP-02: Verifies telemetry IP masking conforms to GDPR/CCPA /24 subnets', async () => {
     const { maskIpForTesting: mask } = await import('../middleware/analytics.js');
     assert.equal(typeof mask, 'function');
@@ -72,19 +26,22 @@ describe('📜 Pillar 8: Compliance, Privacy & Governance Suite', () => {
     assert.equal(mask(''), 'unknown');
   });
 
-  it('CMP-03: Media converter index.html contains zero-retention trust banner and fair-use disclosure', () => {
-    const mediaHtmlPath = path.resolve(__dirname, '../../media/index.html');
-    const content = fs.readFileSync(mediaHtmlPath, 'utf8');
-    assert.ok(content.includes('Zero-Retention Trust'), 'Media index.html must feature Zero-Retention Trust banner');
-    assert.ok(content.includes('fairUseCheckbox'), 'Media index.html must feature Fair Use confirmation checkbox');
-    assert.ok(content.includes('api/compliance'), 'Media index.html must link to the API compliance policy');
+  it('CMP-03: Retired media converter and /compliance route stay removed', async () => {
+    assert.equal(fs.existsSync(path.resolve(__dirname, '../../media')), false, 'apps/media must not exist');
+    const apiRouter = (await import('../routes/api.js')).default;
+    const paths = apiRouter.stack.filter((l) => l.route).map((l) => l.route.path);
+    assert.equal(paths.includes('/compliance'), false, '/compliance route must not exist');
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
+    for (const dep of ['@distube/ytdl-core', 'fluent-ffmpeg', 'ffmpeg-static']) {
+      assert.equal(pkg.dependencies?.[dep], undefined, `${dep} must not be a dependency`);
+    }
   });
 
-  it('CMP-04: Developer suite index.html contains Privacy by Design and compliance links', () => {
+  it('CMP-04: Developer suite index.html contains Privacy by Design and privacy policy link', () => {
     const devHtmlPath = path.resolve(__dirname, '../../dev/index.html');
     const content = fs.readFileSync(devHtmlPath, 'utf8');
     assert.ok(content.includes('Privacy by Design'), 'Dev index.html must feature Privacy by Design disclosure');
-    assert.ok(content.includes('api/compliance'), 'Dev index.html must link to the API compliance policy');
+    assert.ok(content.includes('dangling-dice-studios.com/privacy'), 'Dev index.html must link to the privacy policy');
     assert.ok(content.includes('Cookie-free analytics'), 'Dev index.html must declare cookie-free analytics');
   });
 });

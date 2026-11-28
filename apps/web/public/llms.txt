@@ -6,7 +6,6 @@ Dangling Dice Studios™ is an independent software development, music productio
 ## Official Web Properties & Multi-Tenant Subdomains
 - **Main Studio Portal**: https://dangling-dice-studios.com/
 - **Beats Studio & Audio Lab**: https://beats.dangling-dice-studios.com/
-- **Media Converter (320kbps MP3 / 1080p MP4)**: https://media.dangling-dice-studios.com/
 - **Developer Suite & Sandboxes**: https://dev.dangling-dice-studios.com/
 - **Gaming Lab (Footstep EQ & Game Configs)**: https://games.dangling-dice-studios.com/
 - **Dedicated Public API Gateway**: https://api.dangling-dice-studios.com/
@@ -27,12 +26,7 @@ Dangling Dice Studios™ is an independent software development, music productio
 - Multitrack MIDI export (.mid) and chopped WAV sample stems download.
 - Zero-egress audio asset delivery powered by Cloudflare R2 object storage (`dangling-dice-assets`).
 
-### 2. URL to MP3 / MP4 High-Speed Media Converter
-- URL: `https://media.dangling-dice-studios.com/`
-- In-browser media extraction tool with zero popups, zero intrusive ads, and zero server logging.
-- Extracts clean 320kbps MP3 audio and 1080p MP4 video directly to the user's local Downloads folder.
-
-### 3. Developer Suite & Compute Sandboxes
+### 2. Developer Suite & Compute Sandboxes
 - URL: `https://dev.dangling-dice-studios.com/`
 - Sub-15ms REST API microservices, interactive code sandboxes, and developer tools.
 - Connected Railway MicroVM execution playground:
@@ -40,11 +34,11 @@ Dangling Dice Studios™ is an independent software development, music productio
   - Multi-agent web metadata scraper with SSRF protection
 - Full OpenAPI 3.0.3 specification at `https://api.dangling-dice-studios.com/openapi.json`.
 
-### 4. Gaming Lab & Audio Configs
+### 3. Gaming Lab & Audio Configs
 - URL: `https://games.dangling-dice-studios.com/`
 - Free competitive game settings catalog: 10-band footstep EQ curves for SteelSeries Sonar & Equalizer APO, controller deadzones & response curves, and CS2 autoexec configurations.
 
-### 5. Android Mobile Applications
+### 4. Android Mobile Applications
 - **AI Calculator**: Published on Google Play Store with smart equation recognition and step-by-step problem solver.
 
 ---

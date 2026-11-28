@@ -12,7 +12,6 @@ export const getOEmbed = (req, res) => {
     return res.status(501).json({ error: 'Unsupported format. Only JSON is supported.' });
   }
 
-  const isMediaConverter = targetUrl.includes('media.') || targetUrl.includes('convert');
   const isVpn = targetUrl.includes('vpn');
   const isMongo = targetUrl.includes('mongo');
 
@@ -20,11 +19,7 @@ export const getOEmbed = (req, res) => {
   let description = 'Where beat production meets code craft, phone apps, and developer tools.';
   let embedHtml = '<iframe src="https://www.youtube.com/embed/2J-U0EUATHs?list=PLAg2ptU_xF5c&autoplay=1" width="480" height="270" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
 
-  if (isMediaConverter) {
-    title = 'Dangling Dice Media Converter | Fast YouTube to MP3 (320kbps) & MP4';
-    description = 'High-speed client-side media converter. 1-click clean YouTube audio extraction without popups.';
-    embedHtml = '<iframe src="https://media.dangling-dice-studios.com/" width="480" height="320" frameborder="0"></iframe>';
-  } else if (isVpn) {
+  if (isVpn) {
     title = 'Dangling Dice WireGuard VPN & Network Leak Shield';
     description = 'Instant in-kernel WireGuard client configuration generator. 100% free and client-side.';
   } else if (isMongo) {

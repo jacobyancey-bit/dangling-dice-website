@@ -753,13 +753,6 @@ const OMNIPOST_PRESETS = {
     desc: 'Complete in-browser music workstation: 16-pad drum machine, chord progression MIDI generator, delay/reverb timing calculators, and Web MIDI controller support. No accounts, zero subscriptions, instant studio master audio.',
     question: 'What DAW do you produce in (FL Studio, Ableton, Logic, or Reaper), and what tool would speed up your workflow most?'
   },
-  media: {
-    title: 'Free 320kbps YouTube to MP3 Converter — 100% Ad-Free & Zero Logs',
-    link: 'https://media.dangling-dice-studios.com/',
-    category: 'Developer Tools',
-    desc: 'Tired of closing 5 scam popup tabs just to grab an audio sample for FL Studio or Ableton? We built a fast, ad-free 320kbps in-browser converter for beatmakers and video editors. Direct downloads with zero tracking.',
-    question: 'What audio format or sample rate do you prefer when grabbing reference tracks for your projects?'
-  },
   games: {
     title: 'OmniSound Directional Audio Radar & Gaming Audio Lab',
     link: 'https://games.dangling-dice-studios.com/',
@@ -835,10 +828,6 @@ function generateFromSmartPrompt() {
     category = 'Affiliate Deals';
     defaultLink = 'https://games.dangling-dice-studios.com/';
     question = 'What competitive FPS game has the most frustrating audio mix right now? (Warzone, Apex, Valorant, CS2)';
-  } else if (/\b(convert|converter|mp3|mp4|youtube|transcode|transcoder|extract|video|download)\b/.test(lower)) {
-    category = 'Developer Tools';
-    defaultLink = 'https://media.dangling-dice-studios.com/';
-    question = 'What format and sample rate do you prefer when grabbing audio samples or reference tracks?';
   } else if (/\b(api|apis|code|json|schema|zod|developer|sandbox|sandboxes|typescript|compute|database|sql|acreage|polygon|redact)\b/.test(lower)) {
     category = 'Developer Tools';
     defaultLink = 'https://dev.dangling-dice-studios.com/';
