@@ -181,7 +181,7 @@ router.get(['/docs', '/docs/', '/documentation'], (req, res) => {
         </div>
         <div class="meta-box">
           <div class="meta-label">Pricing</div>
-          <div class="meta-val badge-green">100% Free Tier</div>
+          <div class="meta-val badge-green">Free tier</div>
         </div>
       </div>
 

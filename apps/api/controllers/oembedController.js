@@ -20,8 +20,8 @@ export const getOEmbed = (req, res) => {
   let embedHtml = '<iframe src="https://www.youtube.com/embed/2J-U0EUATHs?list=PLAg2ptU_xF5c&autoplay=1" width="480" height="270" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
 
   if (isVpn) {
-    title = 'Dangling Dice WireGuard VPN & Network Leak Shield';
-    description = 'Instant in-kernel WireGuard client configuration generator. 100% free and client-side.';
+    title = 'Dangling Dice VPN';
+    description = 'A WireGuard VPN app for Android, coming soon to Google Play.';
   } else if (isMongo) {
     title = 'MongoDB Connection URI & Query Inspector';
     description = 'Client-side connection string sanitizer, password-escaping detector, and .env generator.';

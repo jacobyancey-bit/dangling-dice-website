@@ -15,9 +15,16 @@ import { requireTurnstile } from '../middleware/turnstile.js';
 
 const router = express.Router();
 
+// The public community showcase is hidden unless SHOWCASE_ENABLED=true. While hidden, the public
+// list and submission endpoints return 404 (which also stops the weekly rotation, since it runs
+// when the list is read). Staff routes below keep working so submissions can still be managed.
+export const isShowcaseEnabled = () => process.env.SHOWCASE_ENABLED === 'true';
+const requireShowcaseEnabled = (req, res, next) =>
+  isShowcaseEnabled() ? next() : res.status(404).json({ success: false, message: 'The community showcase is not available.' });
+
 // Public routes
-router.get('/', getPublicShowcase);
-router.post(['/', '/submit'], requireTurnstile, submitDevProject);
+router.get('/', requireShowcaseEnabled, getPublicShowcase);
+router.post(['/', '/submit'], requireShowcaseEnabled, requireTurnstile, submitDevProject);
 
 // Admin-only management routes
 router.get('/admin', protect, admin, getAdminShowcase);

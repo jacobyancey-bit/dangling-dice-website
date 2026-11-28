@@ -197,11 +197,16 @@ describe('💨 Dangling Dice Studios™ Smokescreen Test Suite', () => {
       assert.ok(gitignore.includes('.env'), '.gitignore must ignore .env files');
     });
 
-    it('SMOKE-SEC-02: Frontend web app has no hardcoded Atlas cluster IDs', () => {
-      const appJsPath = path.join(__dirname, '..', '..', 'web', 'js', 'app.js');
-      const content = fs.readFileSync(appJsPath, 'utf8');
-      assert.ok(!content.includes('nnmqrde'), 'Must not contain actual Atlas cluster ID');
-      assert.ok(content.includes('cluster0.abcde.mongodb.net'), 'Must use generic placeholder in demo URI');
+    it('SMOKE-SEC-02: Front-end scripts contain no hardcoded Atlas cluster IDs', () => {
+      const appsDir = path.join(__dirname, '..', '..');
+      const dirs = [['web', 'js'], ['beats', 'src'], ['dev', 'src'], ['games', 'src']];
+      for (const [app, sub] of dirs) {
+        const dir = path.join(appsDir, app, sub);
+        for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+          const content = fs.readFileSync(path.join(dir, file), 'utf8');
+          assert.ok(!content.includes('nnmqrde'), `${app}/${sub}/${file} must not contain the real Atlas cluster ID`);
+        }
+      }
     });
   });
 });

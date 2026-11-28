@@ -170,5 +170,5 @@ console.log(data);
 
 ## ⚡ Latency & SLA
 - Average response time: **< 1.0 ms**
-- Stateless architecture: Zero logging of musical inputs.
+- Stateless architecture.
 - 99.9% uptime backing.

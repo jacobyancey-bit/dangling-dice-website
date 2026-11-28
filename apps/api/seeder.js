@@ -39,7 +39,7 @@ const seedData = async () => {
     const initialResources = [
       {
         user: studioAdmin._id,
-        title: 'Tutor Calculator — Smart Android Mathematical Assistant',
+        title: 'Tutor Math Solver — Smart Android Mathematical Assistant',
         description: 'Next-generation Android calculator powered by artificial intelligence. Solves complex algebra, calculus, step-by-step homework problems, and visualizes mathematical graphs. Available on Google Play Store.',
         category: 'Mobile Apps',
         mediaUrl: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator',
