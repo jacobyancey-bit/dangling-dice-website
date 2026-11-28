@@ -1,63 +1,32 @@
 # Dangling Dice Studios™
-> Where beat production meets code craft, phone apps, and developer tools.
+> Independent studio making Android apps (Tutor Math Solver, Rx Savings Watch), browser music tools, gaming audio guides and developer APIs.
 
-Dangling Dice Studios™ is an independent software development, music production, gaming audio lab, and cloud developer tooling platform founded by Jacob Yancey.
+Dangling Dice Studios™ is an independent studio founded by Jacob Yancey.
 
-## Official Web Properties & Multi-Tenant Subdomains
-- **Main Studio Portal**: https://dangling-dice-studios.com/
-- **Beats Studio & Audio Lab**: https://beats.dangling-dice-studios.com/
-- **Developer Suite & Sandboxes**: https://dev.dangling-dice-studios.com/
-- **Gaming Lab (Footstep EQ & Game Configs)**: https://games.dangling-dice-studios.com/
-- **Dedicated Public API Gateway**: https://api.dangling-dice-studios.com/
-- **Rx Savings Watch (Web App)**: https://rx.dangling-dice-studios.com/
-- **YouTube Channel**: https://www.youtube.com/@danglingdicestudios
-- **Google Play — Tutor Calculator**: https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
-- **Google Play — Rx Savings Watch**: https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
-- **Google Play — Dangling Dice VPN**: Coming soon (WireGuard zero-log Android app finishing Play Store testing)
-- **GitHub**: https://github.com/jacobyancey-bit
+## Android apps
+- **Tutor Math Solver & Calculator**: step-by-step math solver for Android. Type or photograph a problem to see every step for algebra, fractions, geometry and calculus; includes scientific and graphing calculators and a unit converter. Free to start, with an optional Pro upgrade. Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
+- **Rx Savings Watch**: medication tracker for caregivers. Keep medication lists for everyone you care for. Free to start, with an optional Caregiver Plus subscription. Web: https://rx.dangling-dice-studios.com/ · Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
+- **Dangling Dice VPN**: coming soon to Google Play.
 
----
+## Websites
+- **Homepage (apps)**: https://dangling-dice-studios.com/
+- **Beats Studio**: https://beats.dangling-dice-studios.com/ (browser drum machine, chord and MIDI generator, free sounds, studio catalog)
+- **Games**: https://games.dangling-dice-studios.com/ (footstep EQ curves, game configs, gaming audio gear)
+- **Developer APIs**: https://dev.dangling-dice-studios.com/ (REST APIs with in-browser sandboxes)
+- **API gateway**: https://api.dangling-dice-studios.com/ (OpenAPI spec at /openapi.json)
+- **Tools and gear we use**: https://dangling-dice-studios.com/tools (includes affiliate links)
+- **YouTube**: https://www.youtube.com/@danglingdicestudios
+- **Discord**: https://discord.gg/uFYMQahNZz
 
-## Core Services & Capabilities
-
-### 1. Dangling Beats Studio (Audio Workstation & MIDI Lab)
-- URL: `https://beats.dangling-dice-studios.com/`
-- Full in-browser audio workstation: Chord Progression MIDI Generator, Modal Scale Fretboard, Delay/Reverb BPM Timing Calculators, Audio Loop Chopper, Euclidean Sequencer, and Web MIDI USB Hardware Controller.
-- Multitrack MIDI export (.mid) and chopped WAV sample stems download.
-- Zero-egress audio asset delivery powered by Cloudflare R2 object storage (`dangling-dice-assets`).
-
-### 2. Developer Suite & Compute Sandboxes
-- URL: `https://dev.dangling-dice-studios.com/`
-- Sub-15ms REST API microservices, interactive code sandboxes, and developer tools.
-- Connected Railway MicroVM execution playground:
-  - Quadratic equation solver & symbolic tutor
-  - Multi-agent web metadata scraper with SSRF protection
-- Full OpenAPI 3.0.3 specification at `https://api.dangling-dice-studios.com/openapi.json`.
-
-### 3. Gaming Lab & Audio Configs
-- URL: `https://games.dangling-dice-studios.com/`
-- Free competitive game settings catalog: 10-band footstep EQ curves for SteelSeries Sonar & Equalizer APO, controller deadzones & response curves, and CS2 autoexec configurations.
-
-### 4. Android Mobile Applications
-- **AI Calculator**: Published on Google Play Store with smart equation recognition and step-by-step problem solver.
-
----
-
-## Public Developer APIs & Marketplace Listings
-
-### RapidAPI Public Marketplace Listings
+## Developer APIs on RapidAPI
 - **Data Privacy, PII Redactor & LLM Guardrail API**: https://rapidapi.com/JacobYancey-zSna1bjQ-/api/data-privacy-pii-redactor-and-llm-guardrail-api
 - **Music Theory, Chord Progression & MIDI API**: https://rapidapi.com/JacobYancey-zSna1bjQ-/api/music-theory-chord-progression-and-midi-api
 - **Schema Transformer, Code Generator & DB API**: https://rapidapi.com/JacobYancey-zSna1bjQ-/api/schema-transformer-code-generator-and-db-api
 - **GIS Land Acreage, Polygon Math & GPS API**: https://rapidapi.com/JacobYancey-zSna1bjQ-/api/gis-land-acreage-polygon-math-and-gps-api
 - **Financial Math, Loan Amortization & Cashflow API**: https://rapidapi.com/JacobYancey-zSna1bjQ-/api/financial-math-loan-amortization-and-cashflow-api
 
-### Direct Studio API Endpoints
-- `GET https://api.dangling-dice-studios.com/live`: Kubernetes / Docker / Render sub-5ms liveness probe.
-- `GET https://api.dangling-dice-studios.com/ready`: Database & cache readiness probe.
-- `GET https://api.dangling-dice-studios.com/health`: Real-time system diagnostics, MongoDB connection state, and live request/crawler telemetry.
-- `GET https://api.dangling-dice-studios.com/api/storage/status`: Zero-egress Cloudflare R2 object storage status.
-- `GET https://api.dangling-dice-studios.com/api/storage/download/:filename`: Direct 302 edge redirect download for sound kits and audio stems.
-- `POST https://api.dangling-dice-studios.com/v1/compute/calculator`: Railway-connected symbolic calculator microservice.
-- `POST https://api.dangling-dice-studios.com/v1/compute/scraper`: Multi-agent structured web scraper microservice.
-- `GET https://dangling-dice-studios.com/api/oembed`: Standard oEmbed 1.0 endpoint for rich Discord, Reddit, and Twitter previews.
+## Direct API endpoints
+- `GET https://api.dangling-dice-studios.com/health`: service health and status.
+- `GET https://api.dangling-dice-studios.com/openapi.json`: OpenAPI 3.0.3 specification.
+- `GET https://api.dangling-dice-studios.com/api/storage/download/:filename`: downloads for the free sound kit files, served from Cloudflare R2 object storage (`dangling-dice-assets`).
+- `GET https://dangling-dice-studios.com/api/oembed`: oEmbed 1.0 endpoint for link previews.

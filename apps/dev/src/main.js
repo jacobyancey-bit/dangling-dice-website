@@ -24,6 +24,7 @@ import {
   HTTP_STATUS_CATALOG,
   HTTP_HEADERS_CATALOG,
 } from './systemSimulators.js';
+import './rapidApiSuite.js';
 
 // ============================================================================
 // Master State & Navigation
@@ -47,14 +48,18 @@ function showToast(message) {
   }, 3000);
 }
 
+// Community showcase is hidden unless the build sets SHOWCASE_ENABLED=true (see vite.config.js)
+const SHOWCASE_ENABLED = typeof __SHOWCASE_ENABLED__ !== 'undefined' && __SHOWCASE_ENABLED__;
+
 function switchDevSection(sectionId) {
+  if (sectionId === 'showcase' && !SHOWCASE_ENABLED) return;
   currentSection = sectionId;
 
   const sections = {
     apiStudio: document.getElementById('sectionApiStudio'),
     dataTypes: document.getElementById('sectionDataTypes'),
     systemSim: document.getElementById('sectionSystemSim'),
-    showcase: document.getElementById('showcase'),
+    showcase: SHOWCASE_ENABLED ? document.getElementById('showcase') : null,
     billing: document.getElementById('sectionBilling'),
   };
 
@@ -929,8 +934,11 @@ document.addEventListener('DOMContentLoaded', () => {
   initSystemSandbox();
   initBillingStudio();
   loadAffiliates();
-  loadShowcase();
-  setupModal();
+  if (SHOWCASE_ENABLED) {
+    document.querySelector('#hubShowcaseBtn')?.removeAttribute('hidden');
+    loadShowcase();
+    setupModal();
+  }
   initStudioShell();
   initStaffCommandPalette();
   initRailwaySandboxUI();

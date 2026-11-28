@@ -76,6 +76,8 @@ import {
 } from './touchController.js';
 
 import { projectTransport } from './projectTransport.js';
+import { initStudioCatalog } from './studioCatalog.js';
+import { initQuickPads } from './quickPads.js';
 
 window.touchController = touchController;
 window.projectTransport = projectTransport;
@@ -88,6 +90,7 @@ const API_BASE = window.location.hostname === "localhost"
   ? "http://localhost:5000/api" 
   : "https://dangling-dice-studios.com/api";
 
+window.showToast = (...args) => showToast(...args);
 function showToast(msg, type = "info") {
   const stack = document.getElementById("toastContainer");
   if (!stack) return;
@@ -1115,47 +1118,6 @@ window.addEventListener('keyup', (e) => {
     }
   }
 });
-
-// Fetch Studio Beat Releases Catalog
-async function fetchBeatCatalog() {
-  const container = document.getElementById("beatCatalogGrid");
-  if (!container) return;
-
-  try {
-    const res = await fetch(`${API_BASE}/items?category=Beats%20%26%20Audio`);
-    if (!res.ok) return;
-    const json = await res.json();
-    const items = json.data || [];
-
-    if (items.length === 0) {
-      container.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; color: var(--dds-ink-muted); padding: 2rem;">
-          Studio instrumentals and sound packs are loaded in the workstation above.
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = items
-      .map((item) => `
-        <div class="station-card">
-          <div>
-            <span class="station-card-badge">Studio Release</span>
-            <h3 class="station-card-title">${item.title}</h3>
-            <p class="station-card-sub">${item.description || "Original release from Dangling Beats Studio"}</p>
-          </div>
-          <div class="station-card-action">
-            ${typeof item.mediaUrl === "string" && item.mediaUrl.startsWith("https://") ? `<a href="${item.mediaUrl.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" style="color: var(--dds-ink); text-decoration: none; font-weight: 600;">
-              Listen
-            </a>` : ""}
-          </div>
-        </div>
-      `)
-      .join("");
-  } catch (err) {
-    console.warn("Could not fetch beat catalog:", err);
-  }
-}
 
 // ============================================================================
 // Phase 1: Music Theory, Chord Progression & Scale Visualizer Logic
@@ -3051,7 +3013,9 @@ function initProjectTransportWireup() {
 // Initialization
 document.addEventListener("DOMContentLoaded", () => {
   renderMpcPads();
-  fetchBeatCatalog();
+  // Studio catalog and free sounds (moved from the homepage)
+  initStudioCatalog();
+  initQuickPads();
   initTheoryTools();
   renderInstrumentSettingsRack();
   loadDemoBreakbeat(); // Pre-slice demo breakbeat for immediate Bank B slice auditioning

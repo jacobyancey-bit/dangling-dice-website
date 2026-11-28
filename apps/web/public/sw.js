@@ -1,5 +1,5 @@
 // Dangling Dice Studios™ Universal Service Worker
-const CACHE_NAME = 'dds-shell-v1';
+const CACHE_NAME = 'dds-shell-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
