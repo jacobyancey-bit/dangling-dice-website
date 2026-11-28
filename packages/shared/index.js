@@ -189,7 +189,6 @@ export function initStaffCommandPalette() {
     { id: 'nav-hq', group: 'Studio Hubs', title: 'Main Studio HQ', icon: 'house', tag: 'HUB', action: () => { window.location.href = 'https://dangling-dice-studios.com/'; } },
     { id: 'nav-beats', group: 'Studio Hubs', title: 'Beats Studio & DAW', icon: 'music', tag: 'HUB', action: () => { window.location.href = 'https://beats.dangling-dice-studios.com/'; } },
     { id: 'nav-games', group: 'Studio Hubs', title: 'Gaming Hub & OmniSound', icon: 'gamepad-2', tag: 'HUB', action: () => { window.location.href = 'https://games.dangling-dice-studios.com/'; } },
-    { id: 'nav-media', group: 'Studio Hubs', title: 'Media Converter Hub', icon: 'audio-waveform', tag: 'HUB', action: () => { window.location.href = 'https://media.dangling-dice-studios.com/'; } },
     { id: 'nav-dev', group: 'Studio Hubs', title: 'Developer Hub & APIs', icon: 'code', tag: 'HUB', action: () => { window.location.href = 'https://dev.dangling-dice-studios.com/'; } },
     // Staff Diagnostics & Railway
     {

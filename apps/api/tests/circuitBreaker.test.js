@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { CircuitBreaker, isUpstreamOutageStatus, cobaltBreaker, rapidApiBreaker, discordBreaker } from '../utils/circuitBreaker.js';
+import { CircuitBreaker, isUpstreamOutageStatus, discordBreaker } from '../utils/circuitBreaker.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const quiet = async (fn) => {
@@ -26,7 +26,7 @@ async function withMocks(env, fetchImpl, fn) {
   }
 }
 
-describe('⚡ Circuit Breakers (Cobalt, RapidAPI, Discord)', () => {
+describe('⚡ Circuit Breakers (Discord)', () => {
   it('CB-01: Opens after the failure threshold and fast-fails without calling upstream', async () => {
     const b = new CircuitBreaker('t1', { failureThreshold: 3, resetTimeoutMs: 10000 });
     let calls = 0;
@@ -69,33 +69,6 @@ describe('⚡ Circuit Breakers (Cobalt, RapidAPI, Discord)', () => {
   it('CB-04: Only 5xx and 429 count as upstream outages', () => {
     for (const s of [429, 500, 502, 503, 504]) assert.equal(isUpstreamOutageStatus(s), true, String(s));
     for (const s of [200, 204, 400, 401, 403, 404, 422]) assert.equal(isUpstreamOutageStatus(s), false, String(s));
-  });
-
-  it('CB-05: Cobalt HTTP 503 responses trip the Cobalt breaker', async () => {
-    const { fetchFromExtractionGateway } = await import('../controllers/mediaController.js');
-    cobaltBreaker.recordSuccess();
-    await withMocks({ COBALT_API_URL: 'https://cobalt.invalid', RAPIDAPI_KEY: '' }, async () => ({ ok: false, status: 503, json: async () => ({}) }), async (calls) => {
-      await quiet(async () => {
-        for (let i = 0; i < 3; i++) await fetchFromExtractionGateway('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'mp4').catch(() => {});
-        assert.equal(cobaltBreaker.state, 'OPEN');
-        const before = calls();
-        await fetchFromExtractionGateway('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'mp4').catch(() => {});
-        assert.equal(calls(), before, 'open Cobalt breaker must skip the upstream call');
-      });
-    });
-    cobaltBreaker.recordSuccess();
-  });
-
-  it('CB-06: RapidAPI 429 (quota exhausted) trips the RapidAPI breaker', async () => {
-    const { fetchFromExtractionGateway } = await import('../controllers/mediaController.js');
-    rapidApiBreaker.recordSuccess();
-    await withMocks({ COBALT_API_URL: '', RAPIDAPI_KEY: 'unit-test-key', RAPIDAPI_PATH: '/dl?id={id}' }, async () => ({ ok: false, status: 429, json: async () => ({}) }), async () => {
-      await quiet(async () => {
-        for (let i = 0; i < 3; i++) await fetchFromExtractionGateway('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'mp3').catch(() => {});
-      });
-      assert.equal(rapidApiBreaker.state, 'OPEN');
-    });
-    rapidApiBreaker.recordSuccess();
   });
 
   it('CB-07: Discord error-alert 429 responses count as breaker failures', async () => {

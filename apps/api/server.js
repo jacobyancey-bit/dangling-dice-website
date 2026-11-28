@@ -18,7 +18,6 @@ import connectDB from './config/db.js';
 import apiRoutes from './routes/api.js';
 import v1ComputeRoutes from './routes/v1Compute.js';
 import itemRoutes from './routes/itemRoutes.js';
-import mediaRoutes from './routes/mediaRoutes.js';
 import affiliateRoutes from './routes/affiliateRoutes.js';
 import showcaseRoutes from './routes/showcaseRoutes.js';
 import { getOEmbed } from './controllers/oembedController.js';
@@ -71,13 +70,7 @@ app.use((req, res, next) => {
 // High-performance gzip/brotli payload compression (reduces text/json/html bandwidth by 65-80%)
 app.use(
   compression({
-    filter: (req, res) => {
-      // Do not compress already-compressed audio/video streams
-      if (req.path.startsWith('/api/media/download') || req.path.startsWith('/media/download')) {
-        return false;
-      }
-      return compression.filter(req, res);
-    },
+    filter: (req, res) => compression.filter(req, res),
     threshold: 1024, // only compress responses above 1KB
   })
 );
@@ -87,7 +80,7 @@ app.set('etag', false);
 
 // Prevent dynamic API responses from being cached as 304 Not Modified
 app.use(
-  ['/api', '/v1', '/items', '/affiliates', '/health', '/showcase', '/media', '/orders', '/oembed'],
+  ['/api', '/v1', '/items', '/affiliates', '/health', '/showcase', '/orders', '/oembed'],
   (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -191,6 +184,35 @@ app.use((req, res, next) => {
 // 2b. Request Telemetry & AI Crawler Analytics Engine
 app.use(analyticsMiddleware);
 
+// Retired media converter (media.dangling-dice-studios.com): 410 Gone so search engines drop it
+const MEDIA_GONE_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>This tool has been retired | Dangling Dice Studios</title>
+  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0b0b;color:#e8e8e6;font:16px/1.6 system-ui,sans-serif;padding:24px}main{max-width:32rem;text-align:center}a{color:#e8e8e6}</style>
+</head>
+<body>
+  <main>
+    <h1>This tool has been retired</h1>
+    <p>The media converter is no longer available.</p>
+    <p><a href="https://dangling-dice-studios.com/">Go to the Dangling Dice Studios homepage</a></p>
+  </main>
+</body>
+</html>`;
+
+app.use((req, res, next) => {
+  const hostname = (req.hostname || '').toLowerCase();
+  if (hostname.startsWith('media.') || req.query.subdomain === 'media') {
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    return res.status(410).type('html').send(MEDIA_GONE_HTML);
+  }
+  next();
+});
+
 // AI Search Crawler Discovery Standards (llms.txt)
 app.get(['/llms.txt', '/.well-known/llms.txt', '/llms-full.txt'], (req, res) => {
   const llmsPath = path.join(__dirname, '..', 'web', 'public', 'llms.txt');
@@ -222,8 +244,6 @@ app.get(['/sitemap.xml', '/sitemap-index.xml', '/robots.txt', '/app-ads.txt'], (
     appName = 'beats';
   } else if (hostname.startsWith('dev.') || req.query.subdomain === 'dev') {
     appName = 'dev';
-  } else if (hostname.startsWith('media.') || req.query.subdomain === 'media') {
-    appName = 'media';
   }
 
   // Look in dist first, then fallback to public
@@ -293,7 +313,7 @@ app.use('/v1', apiLimiter, v1ComputeRoutes);
 app.use('/api/v1', apiLimiter, v1ComputeRoutes);
 
 // Direct root aliases for OpenAPI, RapidAPI & developer convenience
-// Guarantees calls like GET /health, GET /items, POST /media/convert, GET /oembed succeed instantly with pure JSON
+// Guarantees calls like GET /health, GET /items, GET /oembed succeed instantly with pure JSON
 app.get(['/live', '/livez'], (req, res) => {
   if (isShuttingDown) {
     return res.status(503).json({ status: 'shutting_down' });
@@ -327,7 +347,6 @@ app.get(['/docs', '/docs/', '/api-docs'], apiLimiter, (req, res, next) => {
   apiRoutes(req, res, next);
 });
 app.use('/items', apiLimiter, itemRoutes);
-app.use('/media', apiLimiter, mediaRoutes);
 app.use('/affiliates', apiLimiter, affiliateRoutes);
 app.use('/showcase', apiLimiter, showcaseRoutes);
 app.get('/oembed', apiLimiter, getOEmbed);
@@ -345,9 +364,8 @@ app.get(['/openapi.json', '/openapi-privacy.json', '/openapi-music.json', '/open
   res.sendFile(specPath);
 });
 
-// Frontend Static Files (Supports main domain, media, beats, dev, and games subdomains)
+// Frontend Static Files (Supports main domain, beats, dev, and games subdomains)
 const webDistPath = path.join(__dirname, '..', 'web', 'dist');
-const mediaDistPath = path.join(__dirname, '..', 'media', 'dist');
 const beatsDistPath = path.join(__dirname, '..', 'beats', 'dist');
 const devDistPath = path.join(__dirname, '..', 'dev', 'dist');
 const gamesDistPath = path.join(__dirname, '..', 'games', 'dist');
@@ -364,7 +382,6 @@ app.use((req, res, next) => {
     p.startsWith('/live') ||
     p.startsWith('/ready') ||
     p.startsWith('/items') ||
-    p.startsWith('/media') ||
     p.startsWith('/affiliates') ||
     p.startsWith('/showcase') ||
     p.startsWith('/oembed') ||
@@ -387,7 +404,6 @@ app.use((req, res, next) => {
 
   const hostname = (req.hostname || '').toLowerCase();
   const isApiSubdomain = hostname.startsWith('api.') || req.query.subdomain === 'api';
-  const isMediaSubdomain = hostname.startsWith('media.') || req.query.subdomain === 'media' || req.path === '/media' || req.path.startsWith('/media/');
   const isBeatsSubdomain = hostname.startsWith('beats.') || hostname.startsWith('music.') || hostname.startsWith('radio.') || req.query.subdomain === 'beats' || req.path === '/beats' || req.path.startsWith('/beats/');
   const isDevSubdomain = hostname.startsWith('dev.') || hostname.startsWith('api-docs.') || req.query.subdomain === 'dev' || req.path === '/dev' || req.path.startsWith('/dev/');
   const isGamesSubdomain = hostname.startsWith('games.') || hostname.startsWith('gaming.') || hostname.startsWith('tools.') || req.query.subdomain === 'games' || req.path === '/games' || req.path.startsWith('/games/');
@@ -457,13 +473,6 @@ app.use((req, res, next) => {
     return express.static(beatsDistPath, staticOptions)(req, res, () => {
       res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
       res.sendFile(path.join(beatsDistPath, 'index.html'));
-    });
-  }
-
-  if (isMediaSubdomain && fs.existsSync(mediaDistPath)) {
-    return express.static(mediaDistPath, staticOptions)(req, res, () => {
-      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-      res.sendFile(path.join(mediaDistPath, 'index.html'));
     });
   }
 

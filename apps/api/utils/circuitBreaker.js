@@ -97,6 +97,4 @@ export function isUpstreamOutageStatus(status) {
   return status === 429 || status >= 500;
 }
 
-export const rapidApiBreaker = new CircuitBreaker('RapidAPI_Media', { failureThreshold: 3, resetTimeoutMs: 30000 });
-export const cobaltBreaker = new CircuitBreaker('Cobalt_Media', { failureThreshold: 3, resetTimeoutMs: 30000 });
 export const discordBreaker = new CircuitBreaker('Discord_Webhook', { failureThreshold: 3, resetTimeoutMs: 20000 });

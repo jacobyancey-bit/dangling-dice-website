@@ -154,7 +154,6 @@ describe('💨 Dangling Dice Studios™ Smokescreen Test Suite', () => {
       { name: 'beats', html: 'apps/beats/index.html', sitemap: 'apps/beats/public/sitemap.xml', robots: 'apps/beats/public/robots.txt' },
       { name: 'games', html: 'apps/games/index.html', sitemap: 'apps/games/public/sitemap.xml', robots: 'apps/games/public/robots.txt' },
       { name: 'dev', html: 'apps/dev/index.html', sitemap: 'apps/dev/public/sitemap.xml', robots: 'apps/dev/public/robots.txt' },
-      { name: 'media', html: 'apps/media/index.html', sitemap: 'apps/media/public/sitemap.xml', robots: 'apps/media/public/robots.txt' },
     ];
 
     for (const app of apps) {
