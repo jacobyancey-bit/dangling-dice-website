@@ -86,8 +86,8 @@ const PROJECTS_TO_SEED = [
     imageUrl: '/images/banner.jpg',
   },
   {
-    title: 'Dangling Dice WireGuard VPN & Zero-Log Infrastructure',
-    description: 'Zero-log, in-kernel Linux WireGuard VPN gateway with Caddy 2.8 automated SSL, Go control plane microservices, WebRTC/DNS leak diagnostics, and instant 1-click QR profile provisioning.',
+    title: 'Dangling Dice WireGuard VPN (coming soon)',
+    description: 'In-kernel Linux WireGuard VPN gateway with Caddy 2.8 automated SSL, Go control plane microservices, WebRTC/DNS leak diagnostics, and instant 1-click QR profile provisioning.',
     category: 'Developer Tools',
     tags: ['WireGuard', 'Go', 'Golang', 'Caddy', 'Next.js 14', 'Security', 'VPN'],
     isTool: true,

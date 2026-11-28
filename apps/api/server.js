@@ -103,7 +103,7 @@ app.use(
         defaultSrc: ["'self'"],
         baseUri: ["'self'"],
         objectSrc: ["'none'"],
-        formAction: ["'self'"],
+        formAction: ["'self'", 'https://buttondown.com'],
         scriptSrc: [
           "'self'",
           "'unsafe-inline'",
@@ -112,6 +112,7 @@ app.use(
           'https://www.youtube.com',
           'https://www.youtube-nocookie.com',
           'https://challenges.cloudflare.com',
+          'https://static.cloudflareinsights.com',
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
@@ -142,6 +143,7 @@ app.use(
           'https://raw.githubusercontent.com',
           'https://cdn.jsdelivr.net',
           'https://challenges.cloudflare.com',
+          'https://cloudflareinsights.com',
         ],
         upgradeInsecureRequests: [],
       },
@@ -432,6 +434,8 @@ app.use((req, res, next) => {
   // Aggressive long-term caching for static assets (CSS, JS bundles, images, icons, fonts)
   // Prevents browsers, CDNs, and crawlers from repeatedly re-downloading static files on Render / Cloudflare
   const staticOptions = {
+    // Clean URLs: /tools, /privacy and /terms serve tools.html, privacy.html and terms.html
+    extensions: ['html'],
     maxAge: '7d', // 7 days browser/CDN cache default
     etag: true,
     lastModified: true,

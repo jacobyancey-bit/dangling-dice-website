@@ -161,4 +161,3 @@ print(response.json())
 
 ## ⚡ Latency & SLA
 - Average response time: **< 1.0 ms**
-- All geospatial math executed transiently in-memory with zero persistent logging.

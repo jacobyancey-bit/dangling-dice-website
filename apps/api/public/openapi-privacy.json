@@ -3,7 +3,7 @@
   "info": {
     "title": "Data Privacy, PII Redactor & LLM Guardrail API",
     "version": "1.0.0",
-    "description": "High-performance, stateless PII sanitization and data privacy firewall (<15ms latency). Redacts emails, phone numbers, Social Security Numbers, Luhn-validated credit card numbers, IPv4 addresses, API keys, and HIPAA telemetry. Zero data retention—ensuring 100% GDPR, CCPA, and PCI-DSS compliance. Ideal as a privacy middleware guardrail before passing user prompts to OpenAI, Anthropic Claude, or local LLMs.",
+    "description": "High-performance, stateless PII sanitization and data privacy firewall. Redacts emails, phone numbers, Social Security Numbers, Luhn-validated credit card numbers, IPv4 addresses, API keys, and HIPAA telemetry. Ideal as a privacy middleware guardrail before passing user prompts to OpenAI, Anthropic Claude, or local LLMs.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
