@@ -23,15 +23,16 @@ function getMiniSynthContext() {
 
 // 3. WebAudio 4-Pad Sampler Synthesis
 function triggerSamplerPad(padName) {
-  const ctx = getMiniSynthContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
+  // Light the pad first so a press always shows, even where Web Audio is missing
   const padBtn = document.querySelector(`.pad-${padName}`);
   if (padBtn) {
     padBtn.classList.add("pad-active");
     setTimeout(() => padBtn.classList.remove("pad-active"), 120);
   }
+  const ctx = getMiniSynthContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
 
   if (padName === "kick") {
     // 808 Sub Kick

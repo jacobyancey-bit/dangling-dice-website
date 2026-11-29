@@ -36,6 +36,7 @@ import {
 import {
   recordScore,
   getTopScores,
+  validateScoreSubmission,
 } from '../models/Leaderboard.js';
 import {
   scrapeOpenGraph,
@@ -52,7 +53,7 @@ import {
   findApiKeyRecord,
   revokeApiKeyRecord,
 } from '../models/ApiKey.js';
-import { optionalApiKey, requireApiKey } from '../middleware/apiKeyMiddleware.js';
+import { optionalApiKey, requireApiKey, requireApiKeyOrRapidApi } from '../middleware/apiKeyMiddleware.js';
 import { isRapidApiRequest } from '../middleware/analytics.js';
 
 const router = express.Router();
@@ -489,19 +490,18 @@ router.post('/games/dice/roll', optionalApiKey, (req, res) => {
   }
 });
 
-router.post('/games/leaderboard/submit', optionalApiKey, async (req, res) => {
+// Scores come from the caller's game client, so the server can't prove them. Writes need an API key
+// (or RapidAPI's proxy secret), values are range-checked, and every entry is stored as unverified.
+router.post('/games/leaderboard/submit', requireApiKeyOrRapidApi, async (req, res) => {
   const start = performance.now();
   try {
-    const body = req.body || {};
-    if (!body.gameId || !body.playerName || body.score === undefined) {
-      return res.status(400).json({
-        error: 'BadRequest',
-        message: 'gameId, playerName, and score are required fields.',
-      });
+    const problem = validateScoreSubmission(req.body);
+    if (problem) {
+      return res.status(400).json({ error: 'BadRequest', message: problem });
     }
 
-    const recorded = await recordScore(body);
-    const standings = await getTopScores({ gameId: body.gameId, limit: 10 });
+    const recorded = await recordScore(req.body);
+    const standings = await getTopScores({ gameId: req.body.gameId, limit: 10 });
 
     return sendEngineSuccess(req, res, 'games', start, {
       submission: recorded,

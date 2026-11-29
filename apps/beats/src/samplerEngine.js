@@ -43,6 +43,7 @@ class SamplerEngine {
   getAudioContext() {
     if (!this.audioCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null; // no Web Audio in this browser
       this.audioCtx = new AudioCtx();
     }
     if (this.audioCtx.state === 'suspended') {
@@ -204,6 +205,9 @@ class SamplerEngine {
 
   async startMicRecording() {
     if (this.isRecording) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      return { success: false, error: "This browser can't record from a microphone." };
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.recordedChunks = [];
@@ -217,7 +221,8 @@ class SamplerEngine {
       this.isRecording = true;
       return { success: true };
     } catch (err) {
-      console.error('[Sampler Mic Error]', err);
+      // Log name and message as text: a DOMException object logs as "[object]" in some browsers
+      console.error(`[Sampler Mic Error] ${err?.name || 'Error'}: ${err?.message || err}`);
       return { success: false, error: err.message };
     }
   }
@@ -260,6 +265,7 @@ class SamplerEngine {
    */
   generatePresetSample(type = 'grand-piano') {
     const ctx = this.getAudioContext();
+    if (!ctx) return;
     const sampleRate = ctx.sampleRate;
 
     if (type === 'grand-piano') {
