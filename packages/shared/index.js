@@ -18,6 +18,23 @@ export const ITEM_CATEGORIES = [
   'General',
 ];
 
+/**
+ * Which /api/items categories each subsite may show. The items feed is studio-wide, so a subsite
+ * that lists items must filter through itemBelongsOn() or unrelated projects leak onto it.
+ */
+export const SUBSITE_ITEM_CATEGORIES = {
+  beats: ['Beats & Audio'],
+  games: ['Studio Games'],
+  dev: ['Developer Tools', 'Coding Tutorials'],
+  web: ['Mobile Apps', 'General'],
+};
+
+export function itemBelongsOn(site, item) {
+  const allowed = SUBSITE_ITEM_CATEGORIES[site];
+  if (!allowed || !item || item.isAffiliate) return false;
+  return allowed.includes(item.category);
+}
+
 export const USER_ROLES = ['user', 'admin'];
 
 export const STUDIO_DIVISIONS = [

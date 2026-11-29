@@ -205,7 +205,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [x] Add the `evidence` data model and the "Untested starting point" status pill
 - [x] Store each EQ once and generate the Peace, Sonar and Dolby strings from it
 - [x] Remove the dice arena (or move it to the homepage without the "provably fair" wording)
-- [ ] Remove or lock down `POST /v1/games/leaderboard/submit` (kept: it is a documented public API; the site no longer sends browser scores to it)
+- [x] Remove or lock down `POST /v1/games/leaderboard/submit` (locked down in Phase 1: API key or RapidAPI proxy secret, range checks, stored unverified)
 
 ### Dev (`apps/dev`)
 - [x] Delete the fake microVM playground (dev/index.html:596–630, main.js ~882)
@@ -237,16 +237,16 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [x] Run `npm run lint:design:update` (not needed: lint passes with no regressions)
 
 ## Phase 1: Automated checks (Week 2)
-- [ ] `scripts/lint-copy.js` with the banned-phrase list, wired into `npm test`
-- [ ] Games data contract test (`evidence`, no `badge`, EQ strings derived from bands)
-- [ ] Seed test: no cross-site projects
-- [ ] Playwright set up for all 4 apps (Chromium, Firefox, WebKit; desktop + mobile)
-- [ ] Playwright: every button and copy action works, no console errors
-- [ ] Playwright: Beats keys trigger only the active panel
-- [ ] API test: `/ui/sandbox/run` returns 404
-- [ ] API test: forged leaderboard score rejected (or endpoint removed)
-- [ ] API test: rate limits on anonymous `/v1/*` calls
-- [ ] CI: build all 4 apps and run lint-copy, Playwright and `audit-links.js`
+- [x] `scripts/lint-copy.js` with the banned-phrase list, wired into `npm test` (15 phrases, 7 files; `npm run lint:copy`)
+- [x] Games data contract test (`evidence`, no `badge`, EQ strings derived from bands) (apps/api/tests/gamesData.test.js)
+- [x] Seed test: no cross-site projects (apps/api/tests/seedData.test.js; shared itemBelongsOn())
+- [x] Playwright set up for all 4 apps (Chromium, Firefox, WebKit; desktop + mobile) (5 projects: Chromium, Firefox, WebKit, Pixel 7, iPhone 14; `npm run test:e2e`)
+- [x] Playwright: every button and copy action works, no console errors (button sweep on every page, clipboard + download checks on Games, live sandbox calls on Dev)
+- [x] Playwright: Beats keys trigger only the active panel
+- [x] API test: `/ui/sandbox/run` returns 404 (apps/api/tests/phase1Api.test.js)
+- [x] API test: forged leaderboard score rejected (or endpoint removed) (anonymous, spoofed RapidAPI and impossible scores all rejected)
+- [x] API test: rate limits on anonymous `/v1/*` calls (301st request gets 429; X-Forwarded-For does not reset it)
+- [x] CI: build all 4 apps and run lint-copy, Playwright and `audit-links.js` (.github/workflows/ci.yml; not yet run on GitHub)
 
 ## Phase 2: Real-world testing
 

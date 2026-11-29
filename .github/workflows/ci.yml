@@ -1,6 +1,6 @@
 name: Continuous Integration & Security Suite
 
-# Triggers: Run on any push or pull request to main or staging
+# Runs on any push or pull request to main or staging
 on:
   push:
     branches: [ main, staging ]
@@ -9,7 +9,7 @@ on:
 
 jobs:
   verify:
-    name: Test, Audit & Build Verification
+    name: Test, lint, audit and build
     runs-on: ubuntu-latest
 
     env:
@@ -19,25 +19,66 @@ jobs:
       CLIENT_URL: http://localhost:3000
 
     steps:
-      # Step 1: Check out the repository code
-      - name: Checkout Source Code
+      - name: Check out the code
         uses: actions/checkout@v4
 
-      # Step 2: Set up Node.js runtime
       - name: Set up Node.js 20.x
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
-      # Step 3: Install all workspace dependencies cleanly
-      - name: Install Monorepo Dependencies
+      - name: Install dependencies
         run: npm ci
 
-      # Step 4: Verify frontend builds without errors
-      - name: Build Web Client (Vite)
-        run: npm run build:web
+      # API unit tests, data contracts, copy lint, design lint and the shared-header check
+      - name: Tests and lints (npm test)
+        run: npm test
 
-      # Step 5: Run Automated Test Suite
-      - name: Run Test Suites
-        run: npm run test
+      - name: Link audit (anchors, /go/ slugs, local files)
+        run: npm run lint:links
+
+      - name: Build all four sites
+        run: npm run build
+
+      - name: Upload the built sites
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: apps/*/dist
+          retention-days: 7
+
+  e2e:
+    name: Playwright (Chromium, Firefox, WebKit; desktop and mobile)
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      # Builds, then drives the built sites through vite preview. The API runs from
+      # e2e/api-server.mjs with no database or credentials.
+      - name: Run Playwright
+        run: npm run test:e2e
+
+      - name: Upload the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

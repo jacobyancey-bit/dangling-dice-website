@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 
 const htmlFiles = [
   'apps/web/index.html',
+  'apps/web/about.html',
   'apps/web/admin.html',
   'apps/beats/index.html',
   'apps/games/index.html',
@@ -25,6 +26,13 @@ for (const m of slugMatches) {
   partnerSlugs.add((m[1] || m[2]).toLowerCase());
 }
 console.log(`Loaded ${partnerSlugs.size} valid partner slugs in affiliateController:`, Array.from(partnerSlugs));
+
+// Paths the Express server answers itself (e.g. /ready, /openapi-schema.json): read from server.js
+const serverSrc = fs.readFileSync(path.join(__dirname, '..', 'apps', 'api', 'server.js'), 'utf8');
+const serverRoutes = new Set();
+for (const m of serverSrc.matchAll(/app\.(?:get|use|all)\(\s*(\[[^\]]*\]|'[^']*'|"[^"]*")/g)) {
+  for (const r of m[1].matchAll(/['"](\/[^'"]*)['"]/g)) serverRoutes.add(r[1]);
+}
 
 let allLinks = [];
 let brokenAnchors = [];
@@ -82,13 +90,10 @@ for (const relFile of htmlFiles) {
       if (cleanPath.startsWith('/')) {
         // Absolute from web app root
         const appDir = path.dirname(file);
-        const candidates = [
-          path.join(appDir, cleanPath),
-          path.join(appDir, 'public', cleanPath),
-          path.join(__dirname, '..', 'apps', 'web', cleanPath),
-          path.join(__dirname, '..', 'apps', 'web', 'public', cleanPath),
-        ];
-        const exists = candidates.some(c => fs.existsSync(c));
+        const roots = [appDir, path.join(appDir, 'public'), path.join(__dirname, '..', 'apps', 'web'), path.join(__dirname, '..', 'apps', 'web', 'public')];
+        // The server uses clean URLs (express.static extensions: ['html']), so /about is about.html
+        const candidates = roots.flatMap((r) => [path.join(r, cleanPath), path.join(r, cleanPath + '.html')]);
+        const exists = candidates.some(c => fs.existsSync(c)) || serverRoutes.has(cleanPath);
         if (!exists && !cleanPath.startsWith('/api') && !cleanPath.startsWith('/v1') && !cleanPath.startsWith('/go') && !cleanPath.startsWith('/docs') && !cleanPath.startsWith('/health')) {
           localMissingFiles.push({ file: l.file, path: cleanPath });
         }
@@ -112,3 +117,10 @@ if (dummyLinks.length > 0) console.log('Placeholder links:', dummyLinks);
 
 console.log(`Missing Local Files: ${localMissingFiles.length}`);
 if (localMissingFiles.length > 0) console.log('Missing Local Files:', localMissingFiles);
+
+const problems = brokenAnchors.length + brokenGoLinks.length + dummyLinks.length + localMissingFiles.length;
+if (problems > 0) {
+  console.error(`\nLink audit failed: ${problems} problem(s).`);
+  process.exit(1);
+}
+console.log('\nLink audit passed.');

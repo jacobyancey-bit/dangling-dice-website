@@ -1111,6 +1111,8 @@ class InstrumentEngine {
           if (typeof window !== 'undefined') window.__SHARED_AUDIO_CTX__ = this.ctx;
         }
       }
+      // No Web Audio in this browser: callers get null and stay silent (main.js shows a notice)
+      if (!this.ctx) return null;
       this.setupMasterBus();
       sampleEngine.setAudioContext(this.ctx);
     }
@@ -1231,6 +1233,7 @@ class InstrumentEngine {
    */
   noteOn(midiNote, velocity = 0.85) {
     const ctx = this.getAudioContext();
+    if (!ctx) return null;
     const inst = this.getInstrument();
 
     // Legato check: In mono legato mode with an active voice, slide pitch seamlessly!
@@ -1295,6 +1298,7 @@ class InstrumentEngine {
 
   synthesizeInstrumentNote(instId, midiNote, duration = 2.0, velocity = 0.85) {
     const ctx = this.getAudioContext();
+    if (!ctx) return null;
     const voice = new InstrumentVoice(ctx, midiNote, instId, velocity, this.masterGain, this.settings, this);
     setTimeout(() => {
       if (voice && !voice.isReleased) {
@@ -1324,6 +1328,7 @@ class InstrumentEngine {
    */
   playDrumSoundScheduled(soundKey, scheduledTime, velocity = 0.9) {
     const ctx = this.getAudioContext();
+    if (!ctx) return null;
     const t = scheduledTime !== undefined ? scheduledTime : ctx.currentTime;
     const vel = Math.max(0.1, Math.min(1.0, velocity));
 
@@ -1352,6 +1357,7 @@ class InstrumentEngine {
 
   playNoteScheduled(midiNote, scheduledTime, duration = 0.4, velocity = 0.85) {
     const ctx = this.getAudioContext();
+    if (!ctx) return null;
     const t = scheduledTime !== undefined ? scheduledTime : ctx.currentTime;
     const delayFromNow = Math.max(0, (t - ctx.currentTime) * 1000);
     setTimeout(() => {
@@ -1361,11 +1367,13 @@ class InstrumentEngine {
 
   playDrumSound(soundKey, velocity = 0.9) {
     const ctx = this.getAudioContext();
+    if (!ctx) return null;
     this.playDrumSoundAtTime(soundKey, ctx.currentTime, velocity);
   }
 
   playDrumSoundAtTime(soundKey, t, velocity = 0.9) {
     const ctx = this.getAudioContext();
+    if (!ctx) return null;
     const vel = Math.max(0.1, Math.min(1.0, velocity));
 
     // Check if real acoustic drum sample is available
