@@ -273,88 +273,9 @@ export const studioAudio = new StudioAudioEngine();
 /**
  * Generic Standard MIDI File (SMF 0) Encoder
  */
-export function encodeStandardMidiFile(events, bpm = 120, trackName = 'Dangling Beats MIDI') {
-  const TICKS_PER_BEAT = 480;
-  const trackBytes = [];
-
-  function writeVarInt(value) {
-    let buffer = value & 0x7f;
-    while ((value >>= 7)) {
-      buffer <<= 8;
-      buffer |= (value & 0x7f) | 0x80;
-    }
-    while (true) {
-      trackBytes.push(buffer & 0xff);
-      if (buffer & 0x80) buffer >>= 8;
-      else break;
-    }
-  }
-
-  // 1. Meta Event: Set Tempo
-  const usPerBeat = Math.round(60000000 / bpm);
-  trackBytes.push(0x00, 0xff, 0x51, 0x03);
-  trackBytes.push((usPerBeat >> 16) & 0xff, (usPerBeat >> 8) & 0xff, usPerBeat & 0xff);
-
-  // 2. Meta Event: Track Name
-  const safeName = String(trackName);
-  trackBytes.push(0x00, 0xff, 0x03, safeName.length);
-  for (let i = 0; i < safeName.length; i++) {
-    trackBytes.push(safeName.charCodeAt(i));
-  }
-
-  // 3. Encode Note Events
-  let pendingDelta = 0;
-  events.forEach((ev) => {
-    const dur = ev.durationTicks || 120;
-    if (ev.pitches && ev.pitches.length > 0) {
-      // Note On for all pitches
-      ev.pitches.forEach((midi, idx) => {
-        writeVarInt(idx === 0 ? pendingDelta : 0);
-        trackBytes.push(0x90, midi, 0x5a); // 0x90 = Note On, Vel 90
-      });
-      pendingDelta = 0;
-
-      // Note Off for all pitches
-      ev.pitches.forEach((midi, idx) => {
-        writeVarInt(idx === 0 ? dur : 0);
-        trackBytes.push(0x80, midi, 0x00); // 0x80 = Note Off
-      });
-    } else {
-      // Rest
-      pendingDelta += dur;
-    }
-  });
-
-  // 4. Meta Event: End of Track
-  writeVarInt(pendingDelta);
-  trackBytes.push(0xff, 0x2f, 0x00);
-
-  // 5. Construct MThd (Header Chunk)
-  const headerBytes = [
-    0x4d, 0x54, 0x68, 0x64,
-    0x00, 0x00, 0x00, 0x06,
-    0x00, 0x00, // Format 0
-    0x00, 0x01, // 1 track
-    (TICKS_PER_BEAT >> 8) & 0xff,
-    TICKS_PER_BEAT & 0xff,
-  ];
-
-  // 6. Construct MTrk (Track Chunk)
-  const trackHeader = [
-    0x4d, 0x54, 0x72, 0x6b,
-    (trackBytes.length >> 24) & 0xff,
-    (trackBytes.length >> 16) & 0xff,
-    (trackBytes.length >> 8) & 0xff,
-    trackBytes.length & 0xff,
-  ];
-
-  const fullFile = new Uint8Array(headerBytes.length + trackHeader.length + trackBytes.length);
-  fullFile.set(headerBytes, 0);
-  fullFile.set(trackHeader, headerBytes.length);
-  fullFile.set(trackBytes, headerBytes.length + trackHeader.length);
-
-  return fullFile;
-}
+// The writer lives in midiFile.js (no browser APIs, tested in Node); re-exported for existing imports.
+import { encodeStandardMidiFile } from './midiFile.js';
+export { encodeStandardMidiFile };
 
 /**
  * Encodes an array of chord progression objects into SMF 0

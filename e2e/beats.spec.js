@@ -62,3 +62,25 @@ test('the catalog shows the audio release and none of the studio-wide items', as
     await expect(grid).not.toContainText(other);
   }
 });
+
+// Phase 2B: changing the tempo used to throw (`progressionBpm` was never declared), which also broke the
+// Euclidean MIDI download; drums were exported on channel 1, so DAWs played them as piano.
+test('changing the tempo works and the Euclidean MIDI export puts drums on channel 10', async ({ page, pageErrors }) => {
+  await page.evaluate(() => window.projectTransport.setBpm(96));
+  await expect(page.locator('#progressionBpmInput')).toHaveValue('96');
+
+  await page.evaluate(() => window.switchTheoryTab('beatmaker'));
+  const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => window.downloadEuclideanMidi())]);
+  expect(download.suggestedFilename()).toBe('Dangling_Euclidean_Polyrhythm_96BPM.mid');
+  const chunks = [];
+  for await (const c of await download.createReadStream()) chunks.push(c);
+  const bytes = Buffer.concat(chunks);
+  expect(bytes.subarray(0, 4).toString('latin1')).toBe('MThd');
+  // Tempo meta event: 96 BPM = 625,000 µs per beat (0x098968)
+  expect(bytes.includes(Buffer.from([0xff, 0x51, 0x03, 0x09, 0x89, 0x68]))).toBe(true);
+  // Note-on for a drum (kick 36, snare 38, hat 42, perc 56) on channel 10 (0x99), never on channel 1 (0x90)
+  const has = (status, pitch) => bytes.includes(Buffer.from([status, pitch]));
+  expect([36, 38, 42, 56].some((p) => has(0x99, p)), 'drum notes on channel 10').toBe(true);
+  expect([36, 38, 42, 56].some((p) => has(0x90, p)), 'no drum notes on channel 1').toBe(false);
+  expectNoErrors(pageErrors);
+});
