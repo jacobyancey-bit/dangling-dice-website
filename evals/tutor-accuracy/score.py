@@ -152,7 +152,10 @@ def clean(text: str) -> str:
 def to_expr(s: str, evaluate=True):
     s = s.strip().strip(".;:")
     s = re.sub(r"\+\s*C\b", "", s)
-    s = re.sub(rf"\b(?:{UNIT_WORDS})\b\^?\d?", " ", s, flags=re.I)
+    # Units, including a squared/cubed unit written "cm^2", "cm ^2" or "cm^{2}"
+    s = re.sub(rf"\b(?:{UNIT_WORDS})\b\s*(?:\^\s*[{{(]?\s*\d\s*[}})]?)?", " ", s, flags=re.I)
+    # "2xsin(x)" is 2*x*sin(x), not a function called "xsin"
+    s = re.sub(r"(?<=[a-z0-9)])(sin|cos|tan|log|exp|sqrt)\(", r"*\1(", s)
     s = s.replace("%", " ")
     s = s.replace("{", "(").replace("}", ")").replace("^", "**")
     s = re.sub(r"\|([^|]+)\|", r" Abs(\1)", s)

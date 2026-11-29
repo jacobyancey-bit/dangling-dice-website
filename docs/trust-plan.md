@@ -192,7 +192,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 ### Games (`apps/games`)
 - [x] Rewrite the anti-cheat copy as an honest caveat (index.html:185, 243)
 - [x] Remove the "0ms delay" and "zero input lag" claims
-- [x] Use one name, OmniSound, and rename the release asset (site copy done; renaming the GitHub release file is yours)
+- [x] Use one name, OmniSound, and rename the release asset (release file is OmniSound.exe; release notes updated 2026-11-29: "Loud-Noise Limiting" instead of "Hearing Protection", SHA-256 published)
 - [x] Show the real SHA-256 next to the download (GitHub release digest shown under the download button)
 - [x] Remove `badge` from all 20 games
 - [x] Rewrite the gear tags as facts; remove "Studio tested", "King" and unsourced ratings
@@ -252,7 +252,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 
 ### 2A. Homepage / Tutor Math Solver
 - [x] Build a 200-problem test set (Khan Academy and OpenStax) (evals/tutor-accuracy: 200 original problems on OpenStax topics, answers computed with SymPy)
-- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md: 198/200 on the live version on 2026-11-29; misses are 2 factoring answers that lead with roots; photos 12/14 on a development build)
+- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md, run 3 on 2026-11-29 = the figure to publish: 199/200 typed on the live version, photos 10/14; the one typed miss is a swapped (x, y) pair)
 - [ ] Firebase Test Lab run on real Android devices
 - [ ] Review the Play pre-launch report
 - [ ] 5–8 student usability sessions (Prolific, Maze or Lookback)
