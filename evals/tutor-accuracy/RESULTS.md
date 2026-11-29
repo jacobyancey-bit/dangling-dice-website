@@ -29,6 +29,12 @@ All 6 answers from the app's offline worksheet library were correct. Model answe
 
 This is a side effect of the change that fixed inequalities. That change asks the model to name the variable in equation answers, and it now does that for factoring too. Run 1 had all 12 factoring answers clean.
 
+**Follow-up (run 2b, 30 problems):** a further change asks for only the resulting expression on factoring, expanding and simplifying problems. It was re-checked on a development build:
+- Every factoring answer is now just the expression.
+- 29 of 30 were correct, including 10 spot checks across other topics.
+- The one miss is a sign slip on `6x^2 + x - 2`, written as `(2x + 1)(3x - 2)`. The model makes this slip on roughly 1 in 5 tries on that problem, with or without the change. Over 15 samples each, the old instructions were right 13 times and the new ones 11 times, which is within chance.
+- Factoring is the Tutor's weakest spot. Checking factored answers by multiplying them back out would catch these slips.
+
 **Manual review: 4 overrides.**
 - 2 marked correct where the scorer couldn't read the format:
   - T084: "The exponent of 10 is −4".
