@@ -6,7 +6,6 @@ import itemRoutes from './itemRoutes.js';
 import checkoutRoutes from './checkoutRoutes.js';
 import orderRoutes from './orderRoutes.js';
 import affiliateRoutes from './affiliateRoutes.js';
-import mediaRoutes from './mediaRoutes.js';
 import showcaseRoutes from './showcaseRoutes.js';
 import v1ComputeRoutes from './v1Compute.js';
 import storageRoutes from './storageRoutes.js';
@@ -62,8 +61,6 @@ const getHealthData = () => {
       checkout: '/api/checkout (create-session, webhook, order/:sessionId)',
       orders: '/api/orders (GET customer purchases)',
       affiliates: '/api/affiliates (partner directory & privacy redirects)',
-      media: '/api/media/convert (YouTube to MP3/MP4 extraction)',
-      compliance: '/api/compliance (zero-retention privacy & legal governance)',
     },
   };
 };
@@ -79,37 +76,6 @@ router.get('/health', (req, res) => {
 
 router.get('/status', (req, res) => {
   res.status(200).json(getHealthData());
-});
-
-/**
- * Pillar 8: Zero-Retention Privacy, GDPR/CCPA Posture & DMCA Compliance Endpoint
- */
-router.get('/compliance', (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=3600');
-  res.status(200).json({
-    success: true,
-    studio: 'Dangling Dice Studios™',
-    version: '1.0.0',
-    compliance: {
-      zeroDataRetention: true,
-      cookieFreeAnalytics: true,
-      ipMasking: 'GDPR / CCPA compliant (IPv4 /24 subnet masking, IPv6 /48 masking)',
-      serverStorage: 'Ephemeral processing: streamed conversions are piped in memory and never written to disk; pre-transcoded downloads are held in a temporary container directory for at most ~20 minutes (15-minute TTL), then deleted, and are purged on every container restart. No media is retained long-term.',
-      mediaRetention: { streamedConversions: 'none (in-memory pipe)', preTranscodedFiles: 'auto-deleted after 15 minutes (sweep every 5 minutes)', containerRestart: 'temporary directory purged at boot' },
-      subprocessors: [
-        { name: 'Cloudflare', purpose: 'Edge CDN, DDoS protection, Turnstile bot shield, and Zero-Egress R2 Asset Storage' },
-        { name: 'Render', purpose: 'Stateless container hosting & API compute' },
-        { name: 'MongoDB Atlas', purpose: 'Persistent multi-region database (account & license records only)' },
-        { name: 'Stripe', purpose: 'PCI-DSS Level 1 certified payment processing' },
-      ],
-      dmcaNotice: {
-        policy: 'Format shifting & personal media transcoding under US Fair Use (17 U.S.C. § 107) and DMCA § 512 Safe Harbor',
-        designatedAgentEmail: 'support@dangling-dice-studios.com',
-      },
-      botShield: 'Cloudflare Turnstile privacy-first CAPTCHA alternative',
-    },
-    timestamp: new Date().toISOString(),
-  });
 });
 
 /**
@@ -146,7 +112,7 @@ router.get(['/docs', '/docs/', '/documentation'], (req, res) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dangling Dice Studios™ API Documentation &amp; Developer Hub</title>
-  <meta name="description" content="Official documentation for Dangling Dice Studios public APIs. Universal stateless compute, media extraction, and creative studio tools with HTTPS and CORS support." />
+  <meta name="description" content="Official documentation for Dangling Dice Studios public APIs. Universal stateless compute and creative studio tools with HTTPS and CORS support." />
   <link rel="canonical" href="https://dangling-dice-studios.com/api/docs" />
   
   <!-- Verification & Crawler Metadata -->
@@ -198,7 +164,7 @@ router.get(['/docs', '/docs/', '/documentation'], (req, res) => {
   <main class="container">
     <div class="card">
       <h1>Dangling Dice Studios™ Developer API</h1>
-      <p class="tagline">Universal stateless compute microservices, media stream extraction, and creative studio tools.</p>
+      <p class="tagline">Universal stateless compute microservices and creative studio tools.</p>
 
       <div class="meta-grid">
         <div class="meta-box">
@@ -215,7 +181,7 @@ router.get(['/docs', '/docs/', '/documentation'], (req, res) => {
         </div>
         <div class="meta-box">
           <div class="meta-label">Pricing</div>
-          <div class="meta-val badge-green">100% Free Tier</div>
+          <div class="meta-val badge-green">Free tier</div>
         </div>
       </div>
 
@@ -235,7 +201,6 @@ router.get(['/docs', '/docs/', '/documentation'], (req, res) => {
         <li><span class="badge badge-post">POST</span> <code>/v1/compute/schema/infer</code> &mdash; Real-time JSON to Zod/TypeScript/SQL schema inference</li>
         <li><span class="badge badge-post">POST</span> <code>/v1/compute/finance/amortization</code> &mdash; Penny-accurate loan &amp; mortgage schedule simulator</li>
         <li><span class="badge badge-post">POST</span> <code>/v1/compute/privacy/redact</code> &mdash; Luhn credit card &amp; PII regex sanitization firewall</li>
-        <li><span class="badge badge-post">POST</span> <code>/media/convert</code> &mdash; YouTube MP3 (320kbps) &amp; MP4 audio/video transcoder</li>
         <li><span class="badge badge-get">GET</span> <code>/openapi.json</code> &mdash; Full machine-readable OpenAPI 3.0.3 specification</li>
       </ul>
     </div>
@@ -252,7 +217,6 @@ router.use('/items', itemRoutes);
 router.use('/checkout', checkoutRoutes);
 router.use('/orders', orderRoutes);
 router.use('/affiliates', affiliateRoutes);
-router.use('/media', mediaRoutes);
 router.use('/showcase', showcaseRoutes);
 router.use('/v1', v1ComputeRoutes);
 router.use('/storage', storageRoutes);

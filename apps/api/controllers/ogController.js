@@ -71,10 +71,10 @@ export const generateOgCard = (req, res) => {
   <!-- Feature Tags Row -->
   <g transform="translate(80, 410)">
     <rect width="180" height="36" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-    <text x="20" y="23" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" fill="#cbd5e1">⚡ Sub-15ms Speed</text>
+    <text x="20" y="23" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" fill="#cbd5e1">OpenAPI 3.0 docs</text>
     <g transform="translate(195, 0)">
       <rect width="180" height="36" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-      <text x="20" y="23" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" fill="#cbd5e1">🔒 100% Zero-Log</text>
+      <text x="20" y="23" font-family="'Segoe UI', Roboto, sans-serif" font-size="14" fill="#cbd5e1">No ad trackers</text>
     </g>
     <g transform="translate(390, 0)">
       <rect width="180" height="36" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />

@@ -47,10 +47,10 @@ const TARGETS = [
   },
   {
     category: '🌐 Subdomains & Hubs',
-    name: 'Media Converter Hub (Subdomain)',
+    name: 'Retired Media Subdomain (410 Gone)',
     url: isLocal ? `${BASE_DOMAIN}/?subdomain=media` : 'https://media.dangling-dice-studios.com/',
-    expectedStatus: 200,
-    checkBody: (body) => body.includes('Media') || body.includes('Converter'),
+    expectedStatus: 410,
+    checkBody: (body) => body.includes('retired'),
   },
 
   // 2. Machine API Gateway & Health

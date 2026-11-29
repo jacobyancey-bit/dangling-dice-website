@@ -208,15 +208,6 @@ describe('🔒 Security & Authorization Negative Regression Suite', () => {
 });
 
 describe('🔐 Staff & Diagnostic Route Gating', () => {
-  it('SEC-RBAC-01: Media debug-stream diagnostics require protect + admin', async () => {
-    const { default: mediaRoutes } = await import('../routes/mediaRoutes.js');
-    const layer = mediaRoutes.stack.find((l) => l.route && l.route.path === '/debug-stream');
-    assert.ok(layer, 'Expected /debug-stream route');
-    const handlers = layer.route.stack.map((s) => s.handle);
-    assert.ok(handlers.includes(protect), 'debug-stream must use protect');
-    assert.ok(handlers.includes(admin), 'debug-stream must use admin');
-  });
-
   it('SEC-RBAC-02: Admin write/private API routes all enforce protect + admin', async () => {
     const { default: apiRouter } = await import('../routes/api.js');
     const guarded = ['/broadcast/discord', '/broadcast/scheduled', '/broadcast/scheduled/:id', '/marketing/links', '/marketing/links/:slug'];

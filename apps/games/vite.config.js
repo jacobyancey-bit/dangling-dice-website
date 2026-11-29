@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
+import { cloudflareAnalytics } from '@dangling-dice/shared/vite-analytics';
 
 export default defineConfig({
+  plugins: [cloudflareAnalytics()],
   server: {
     port: 3004,
     proxy: {

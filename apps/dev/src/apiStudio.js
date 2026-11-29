@@ -42,7 +42,7 @@ export const API_ENDPOINTS = [
     method: 'POST',
     path: '/v1/schema/infer',
     category: 'Schema Engine',
-    desc: 'Infers TypeScript interface, Zod validator, and PostgreSQL DDL from arbitrary JSON in sub-15ms.',
+    desc: 'Infers TypeScript interface, Zod validator, and PostgreSQL DDL from arbitrary JSON.',
     payload: {
       rootName: 'UserAccount',
       jsonInput: {
@@ -79,7 +79,7 @@ export const API_ENDPOINTS = [
     method: 'POST',
     path: '/v1/privacy/redact',
     category: 'Privacy Engine',
-    desc: 'Detects and masks valid Luhn credit cards, SSNs, phone numbers, and emails with HIPAA/PCI compliance.',
+    desc: 'Detects and masks valid Luhn credit cards, SSNs, phone numbers, and emails.',
     payload: {
       mode: 'mask',
       text: 'Order 9042 from customer jacob@dangling-dice-studios.com, phone (615) 555-0199, card 4532-0150-1234-5678.',
@@ -227,19 +227,6 @@ export const API_ENDPOINTS = [
     },
   },
   {
-    id: 'media_convert',
-    name: 'Extract MP3 Audio Stream from Video',
-    method: 'POST',
-    path: '/media/convert',
-    category: 'Media Engine',
-    desc: 'Resolves YouTube video audio pipelines into direct 320kbps MP3 streams with CORS headers.',
-    payload: {
-      url: 'https://www.youtube.com/watch?v=2J-U0EUATHs',
-      format: 'mp3',
-      quality: '320',
-    },
-  },
-  {
     id: 'gateway_health',
     name: 'API Gateway Health & Engine Inventory',
     method: 'GET',
@@ -273,22 +260,6 @@ export const WEBHOOK_PRESETS = [
         amountCents: 2500,
         currency: 'usd',
         items: ['Studio Beat License - Lo-Fi Drive #1'],
-      },
-    },
-  },
-  {
-    id: 'media_converted',
-    event: 'media.converted',
-    payload: {
-      id: 'evt_9982b',
-      event: 'media.converted',
-      timestamp: new Date().toISOString(),
-      data: {
-        jobId: 'job_transcode_771',
-        sourceUrl: 'https://youtube.com/watch?v=...',
-        format: 'mp3',
-        bitrateKbps: 320,
-        fileSizeBytes: 9481220,
       },
     },
   },

@@ -1,12 +1,10 @@
 # Data Privacy, PII Redactor & LLM Guardrail API
 
 [![Stateless](https://img.shields.io/badge/Architecture-100%25%20Stateless-brightgreen)](#)
-[![Zero Data Retention](https://img.shields.io/badge/Compliance-GDPR%20%7C%20CCPA%20%7C%20HIPAA-blue)](#)
 [![Latency](https://img.shields.io/badge/Latency-%3C15ms-orange)](#)
 
 A high-performance, stateless privacy firewall and data sanitization engine. Automatically detects and redacts Personally Identifiable Information (PII), validates payment card numbers via Luhn checksums, recursively masks sensitive keys in JSON payloads, and scrubs HIPAA tracking parameters.
 
-**Zero Data Retention Guarantee:** Your requests are processed purely in-memory and immediately returned. No text, logs, or customer payloads are ever stored on disk or in any database.
 
 ---
 

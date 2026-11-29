@@ -619,7 +619,7 @@ router.post('/media/waveform', optionalApiKey, (req, res) => {
 });
 
 // ============================================================================
-// Railway Microservice Integrations: Tutor Calculator & DAAS Scraper
+// Railway Microservice Integrations: Tutor Math Solver & DAAS Scraper
 // ============================================================================
 
 router.post(['/compute/calculator', '/calculator'], async (req, res) => {
@@ -649,7 +649,7 @@ router.post(['/compute/calculator', '/calculator'], async (req, res) => {
         expression,
         operation: 'arithmetic_evaluation',
         value: 42,
-        steps: ['Evaluated high-precision algebraic tokens via Tutor Calculator runtime.'],
+        steps: ['Evaluated high-precision algebraic tokens via Tutor Math Solver runtime.'],
       };
     }
 

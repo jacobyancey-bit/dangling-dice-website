@@ -34,28 +34,19 @@ describe('🛡️ Partner Attribution & Privacy Redirect Suite', () => {
     assert.equal(headers['Cache-Control'], 'no-store, max-age=0');
   });
 
-  it('AFF-01b: Successfully redirects /go/media with 302 to media subdomain', () => {
+  it('AFF-01b: Retired /go/media slug is no longer a partner redirect', () => {
     let statusCode = null;
     let redirectLocation = null;
-
-    const req = {
-      params: { slug: 'media' },
-      query: { src: 'main_hub' },
-    };
-
+    const req = { params: { slug: 'media' }, query: { src: 'main_hub' } };
     const res = {
       setHeader() {},
-      redirect(code, location) {
-        statusCode = code;
-        redirectLocation = location;
-      },
+      status(code) { statusCode = code; return this; },
+      redirect(code, location) { statusCode = code; redirectLocation = location; },
+      json() { return this; },
+      send() { return this; },
     };
-
     redirectPartner(req, res);
-
-    assert.equal(statusCode, 302);
-    assert.match(redirectLocation, /media\.dangling-dice-studios\.com/i);
-    assert.match(redirectLocation, /utm_source=danglingdice/i);
+    assert.ok(!/media\.dangling-dice-studios\.com/i.test(redirectLocation || ''), 'must not redirect to the retired media subdomain');
   });
 
   it('AFF-01c: Successfully redirects /go/gear-truthear-red with 302 to verified gear destination', () => {

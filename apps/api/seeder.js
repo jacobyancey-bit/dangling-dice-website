@@ -39,7 +39,7 @@ const seedData = async () => {
     const initialResources = [
       {
         user: studioAdmin._id,
-        title: 'Tutor Calculator — Smart Android Mathematical Assistant',
+        title: 'Tutor Math Solver — Smart Android Mathematical Assistant',
         description: 'Next-generation Android calculator powered by artificial intelligence. Solves complex algebra, calculus, step-by-step homework problems, and visualizes mathematical graphs. Available on Google Play Store.',
         category: 'Mobile Apps',
         mediaUrl: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator',
@@ -58,20 +58,6 @@ const seedData = async () => {
         tags: ['Android', 'Google Play', 'Healthcare', 'Privacy', 'Mobile App'],
         price: 0,
         isFeatured: true,
-      },
-      {
-        user: studioAdmin._id,
-        title: 'Dangling Dice Media Converter — URL to 320kbps MP3 & 1080p MP4',
-        description: 'Our high-speed, zero-ad media transcoder. Extract clean 320kbps MP3 audio tracks, samples, reference stems, and 1080p MP4 video directly to your local Downloads folder.',
-        category: 'Developer Tools',
-        mediaUrl: 'https://media.dangling-dice-studios.com/',
-        imageUrl: '/images/thumb_media_converter.svg',
-        tags: ['MP3 Converter', 'MP4 Video', 'Audio Sampling', 'Web App', 'Studio Tool'],
-        price: 0,
-        isFeatured: true,
-        isTool: true,
-        toolType: 'standalone-app',
-        liveUrl: 'https://media.dangling-dice-studios.com/',
       },
       {
         user: studioAdmin._id,

@@ -39,7 +39,7 @@ const scopes = {
   // Temporary: staff palette module + legacy page chrome, retired as apps migrate (Phase 3)
   'shared-legacy': ['index.js', 'legacy-chrome.css'].map((f) => path.join(SHARED, f)),
 };
-for (const app of ['web', 'beats', 'dev', 'games', 'media']) {
+for (const app of ['web', 'beats', 'dev', 'games']) {
   const base = path.join(root, 'apps', app);
   const files = [
     ...fs.readdirSync(base).filter((f) => f.endsWith('.html')).map((f) => path.join(base, f)),

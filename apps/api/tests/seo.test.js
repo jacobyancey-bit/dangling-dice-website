@@ -10,14 +10,14 @@ const __dirname = path.dirname(__filename);
 const webPublicDir = path.join(__dirname, '..', '..', 'web', 'public');
 
 test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
-  await t.test('SEO-01: Sitemap XML lists all 5 production subdomains with high priority', () => {
+  await t.test('SEO-01: Sitemap XML lists all production subdomains (media retired) with high priority', () => {
     const sitemapPath = path.join(webPublicDir, 'sitemap.xml');
     assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist');
 
     const content = fs.readFileSync(sitemapPath, 'utf8');
     assert.ok(content.includes('https://dangling-dice-studios.com/'));
     assert.ok(content.includes('https://beats.dangling-dice-studios.com/'));
-    assert.ok(content.includes('https://media.dangling-dice-studios.com/'));
+    assert.ok(!content.includes('media.dangling-dice-studios.com'));
     assert.ok(content.includes('https://dev.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://games.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://api.dangling-dice-studios.com/'));
@@ -30,7 +30,7 @@ test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
     const content = fs.readFileSync(llmsPath, 'utf8');
     assert.ok(content.includes('Dangling Dice Studios™'));
     assert.ok(content.includes('https://beats.dangling-dice-studios.com/'));
-    assert.ok(content.includes('https://media.dangling-dice-studios.com/'));
+    assert.ok(!content.includes('media.dangling-dice-studios.com'));
     assert.ok(content.includes('https://dev.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://games.dangling-dice-studios.com/'));
     assert.ok(content.includes('dangling-dice-assets'));
@@ -73,13 +73,53 @@ test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
   });
 
   await t.test('SEO-04: HTML entrypoints include JSON-LD Schema.org structured data', () => {
-    const apps = ['web', 'beats', 'dev', 'games', 'media'];
+    const apps = ['web', 'beats', 'dev', 'games'];
     for (const app of apps) {
       const htmlPath = path.join(__dirname, '..', '..', app, 'index.html');
       assert.ok(fs.existsSync(htmlPath), `${app}/index.html must exist`);
       const html = fs.readFileSync(htmlPath, 'utf8');
       assert.ok(html.includes('application/ld+json'), `${app}/index.html must contain JSON-LD Schema`);
       assert.ok(html.includes('schema.org'), `${app}/index.html schema must reference schema.org`);
+    }
+  });
+});
+
+test('🎯 App install page guardrails', async (t) => {
+  const root = path.join(__dirname, '..', '..', '..');
+  const pages = [
+    'apps/web/index.html', 'apps/web/tools.html', 'apps/web/privacy.html', 'apps/web/terms.html',
+    'apps/web/public/tutor-calculator/index.html', 'apps/beats/index.html', 'apps/dev/index.html', 'apps/games/index.html',
+  ];
+  const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+  // Visible links only: JSON-LD install/sameAs URLs identify the app and stay untagged
+  const withoutJsonLd = (html) => html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
+
+  await t.test('APP-01: Every Google Play link carries utm_source and utm_campaign', () => {
+    for (const rel of pages) {
+      const hrefs = [...withoutJsonLd(read(rel)).matchAll(/href="(https:\/\/play\.google\.com\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;|&#38;/g, '&'));
+      for (const href of hrefs) {
+        const u = new URL(href);
+        assert.ok(u.searchParams.get('utm_source'), `${rel}: ${href} is missing utm_source`);
+        assert.ok(u.searchParams.get('utm_campaign'), `${rel}: ${href} is missing utm_campaign`);
+      }
+    }
+  });
+
+  await t.test('APP-02: No page links to the retired media converter', () => {
+    for (const rel of pages) assert.ok(!read(rel).includes('media.dangling-dice-studios.com'), `${rel} links to the media converter`);
+  });
+
+  await t.test('APP-03: Homepage has no JavaScript-only placeholder text', () => {
+    const html = read('apps/web/index.html');
+    for (const text of ['Loading', '0 items', '>Ready<', 'Sub-15ms', 'Zero-log', 'Free forever', 'No subscriptions']) {
+      assert.ok(!html.includes(text), `homepage still contains "${text}"`);
+    }
+  });
+
+  await t.test('APP-04: Draft legal pages stay noindex until approved', () => {
+    for (const rel of ['apps/web/privacy.html', 'apps/web/terms.html']) {
+      const html = read(rel);
+      if (html.includes('DRAFT')) assert.ok(html.includes('content="noindex'), `${rel} is a draft and must be noindex`);
     }
   });
 });

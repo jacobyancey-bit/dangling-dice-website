@@ -47,7 +47,7 @@ describe('🌐 Crawler Discovery & Health Telemetry Suite', () => {
     assert.ok(headers['Content-Type'].includes('json+oembed'));
   });
 
-  it('DISC-03: oEmbed controller adapts embed for media converter subdomain', () => {
+  it('DISC-03: oEmbed controller no longer special-cases the retired media converter', () => {
     let responseBody = null;
     const mockReq = {
       query: { url: 'https://media.dangling-dice-studios.com/' },
@@ -62,8 +62,8 @@ describe('🌐 Crawler Discovery & Health Telemetry Suite', () => {
     };
 
     getOEmbed(mockReq, mockRes);
-    assert.ok(responseBody.title.includes('Media Converter'));
-    assert.ok(responseBody.html.includes('media.dangling-dice-studios.com'));
+    assert.ok(!responseBody.title.includes('Media Converter'));
+    assert.ok(!responseBody.html.includes('media.dangling-dice-studios.com'));
   });
 
   it('DISC-04: OpenAPI 3.0 specification is valid JSON with required paths', async () => {
@@ -77,7 +77,7 @@ describe('🌐 Crawler Discovery & Health Telemetry Suite', () => {
     assert.strictEqual(spec.openapi, '3.0.3');
     assert.ok(spec.paths['/health']);
     assert.ok(spec.paths['/oembed']);
-    assert.ok(spec.paths['/media/convert']);
+    assert.equal(spec.paths['/media/convert'], undefined);
     assert.ok(spec.paths['/items']);
   });
 
