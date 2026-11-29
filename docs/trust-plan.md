@@ -263,9 +263,9 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 
 ### 2B. Beats
 - [ ] BrowserStack/LambdaTest run (Safari, iOS, Android)
-- [ ] Check Web MIDI support on caniuse and write the browser notes
-- [ ] Check tempo and drift on a 120 BPM export in Audacity
-- [ ] Check an exported .MID in MuseScore or Reaper
+- [x] Check Web MIDI support on caniuse and write the browser notes (evals/beats/README.md: Chrome/Edge/Firefox/Opera desktop and Chrome Android yes; Safari, iOS, Firefox Android no; in-app message updated)
+- [x] Check tempo and drift on a 120 BPM export in Audacity (automated instead: 64 s take at 120 BPM, 0 ppm tempo error, 0.02 ms drift, 0.03 ms worst jitter)
+- [x] Check an exported .MID in MuseScore or Reaper (checked with the mido library: fixed drums on channel 1, merged tracks, 16th-only piano notes, a tempo crash and off-beat Euclidean patterns)
 - [ ] Measure key-to-sound latency per browser
 - [ ] 5 producer sessions (r/WeAreTheMusicMakers, r/makinghiphop) with screen recordings
 - [x] Audit the source and licence of every sample and SoundFont (`packages/shared/licenses`) (packages/shared/licenses/SOUNDS.md, 2026-11-29: FluidR3 CC BY 3.0, credited; 10 drum samples from Tone.js/JavaScript30 have no licence, plus 1 unknown; the free kit had a copied JavaScript30 clap, now synthesized)

@@ -191,7 +191,7 @@ let tapTimes = [];
 
 function handleMasterBpmChange(val) {
   const bpm = Math.max(40, Math.min(280, parseInt(val) || 90));
-  progressionBpm = bpm;
+  currentBpm = bpm;
   if (projectTransport && projectTransport.bpm !== bpm) {
     projectTransport.bpm = bpm;
   }
@@ -1711,8 +1711,8 @@ function updateDelayCalculations(bpm) {
 function syncBpmFromProgression() {
   const input = document.getElementById('calcBpmInput');
   if (input) {
-    input.value = progressionBpm;
-    updateDelayCalculations(progressionBpm);
+    input.value = currentBpm;
+    updateDelayCalculations(currentBpm);
   }
 }
 
@@ -2227,7 +2227,7 @@ function toggleEuclideanPlayback() {
   euclideanPlaying = true;
   if (btn) btn.innerHTML = 'Stop Loop';
 
-  const bpm = projectTransport ? projectTransport.bpm : (progressionBpm || 90);
+  const bpm = projectTransport ? projectTransport.bpm : (currentBpm || 90);
   const sixteenthMs = (60000 / bpm) / 4;
   euclideanCurrentStep = 0;
 
@@ -2272,7 +2272,7 @@ function randomizeEuclidean() {
 }
 
 function downloadEuclideanMidi() {
-  const bpm = progressionBpm || 120;
+  const bpm = currentBpm || 120;
   const midiBytes = generateEuclideanMidi(euclideanTracks, bpm);
   downloadMidiFile(midiBytes, `Dangling_Euclidean_Polyrhythm_${bpm}BPM.mid`);
 }
