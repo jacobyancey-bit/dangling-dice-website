@@ -16,6 +16,7 @@ refused unless you pass --allow-remote.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import sqlite3
 import sys
@@ -33,9 +34,17 @@ HERE = Path(__file__).resolve().parent
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "10.0.2.2"}
 
 
-def solve_stream(base: str, prompt: str, persona: str, device_id: str, timeout: float) -> dict:
-    """POST /api/solve and read the server-sent events until done. Returns a result dict."""
-    body = json.dumps({"prompt": prompt, "persona": persona, "deviceId": device_id}).encode()
+def solve_stream(base: str, prompt: str, persona: str, device_id: str, timeout: float, image: Path | None = None) -> dict:
+    """POST /api/solve and read the server-sent events until done. Returns a result dict.
+
+    With an image, sends it the way the app sends a photo: an empty prompt plus the base64 image.
+    """
+    payload = {"prompt": prompt, "persona": persona, "deviceId": device_id}
+    if image is not None:
+        payload = {"prompt": "", "persona": persona, "deviceId": device_id,
+                   "imageBase64": base64.b64encode(image.read_bytes()).decode(),
+                   "mimeType": "image/png" if image.suffix.lower() == ".png" else "image/jpeg"}
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"{base}/api/solve",
         data=body,
@@ -149,7 +158,8 @@ def main():
                 res = {"http_status": None, "answered_by": "offline-library", "full_text": offline,
                        "error": None, "seconds_total": 0.0, "seconds_first_byte": None}
             else:
-                res = solve_stream(base, p["prompt"], args.persona, device_id, args.timeout)
+                image = (args.problems.parent / p["image"]) if p.get("image") else None
+                res = solve_stream(base, p["prompt"], args.persona, device_id, args.timeout, image)
             fh.write(json.dumps({"id": p["id"], "prompt": p["prompt"], **res}, ensure_ascii=False) + "\n")
             fh.flush()
             flag = res["error"] or f"{len(res['full_text'])} chars"

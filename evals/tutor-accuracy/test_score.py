@@ -87,6 +87,19 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(verdict("Solve by elimination: 4x - 3y = 25 and 2x + 5y = -13",
                                  "$x = \\frac{43}{13}$, $y = \\frac{-51}{13}$"), "correct")
 
+    def test_photo_run_formats(self):
+        # Vision model answers from the photo run (2026-11-29)
+        self.assertEqual(verdict("Solve: 3x + 2y = 16, 2x - y = 6",
+                                 "The solution to the system of equations is x = 4 and y = 2."), "correct")
+        self.assertEqual(verdict("Solve: 3x + 2y = 16, 2x - y = 6", "x = 2 and y = 4"), "wrong")
+
+    def test_compound_inequalities(self):
+        # Run 2: rule 8 makes the model write both bounds
+        self.assertEqual(verdict("Solve -3 < 2x + 1 ≤ 9", "$x > -2$ and $x \\le 4$"), "correct")
+        self.assertEqual(verdict("Solve |x - 4| < 3",
+                                 "$x > 1$ and $x < 7$ can be written as the interval \\( 1 < x < 7 \\)."), "correct")
+        self.assertEqual(verdict("Solve |x - 4| < 3", "$x > 1$ and $x < 8$"), "wrong")
+
     def test_text_and_failures(self):
         self.assertEqual(verdict("Solve 3(x + 2) = 3x - 7", "There is **no solution**."), "correct")
         self.assertEqual(verdict("Solve 3(x + 2) = 3x - 7", "$x = 0$"), "wrong")
