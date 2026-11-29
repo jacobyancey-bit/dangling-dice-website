@@ -1,0 +1,3167 @@
+{
+  "meta": {
+    "name": "Tutor Math Solver accuracy set",
+    "version": 1,
+    "count": 200,
+    "license_note": "Original problems following OpenStax (CC BY 4.0) chapter topics; answers computed with SymPy.",
+    "routing_checked_against": "the app's assets/data/worksheets.db"
+  },
+  "problems": [
+    {
+      "id": "T001",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "347 + 589",
+      "kind": "number",
+      "answer": {
+        "sympy": "936",
+        "decimal": 936.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T002",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "912 - 478",
+      "kind": "number",
+      "answer": {
+        "sympy": "434",
+        "decimal": 434.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T003",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "36 * 24",
+      "kind": "number",
+      "answer": {
+        "sympy": "864",
+        "decimal": 864.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T004",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is 18 + 6 × 3 − 4?",
+      "kind": "number",
+      "answer": {
+        "sympy": "32",
+        "decimal": 32.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T005",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Evaluate 48 ÷ 6 × 2 + 5",
+      "kind": "number",
+      "answer": {
+        "sympy": "21",
+        "decimal": 21.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T006",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "simplify 3(4 + 2)^2 - 10",
+      "kind": "number",
+      "answer": {
+        "sympy": "98",
+        "decimal": 98.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T007",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is -7 - (-12) + 3?",
+      "kind": "number",
+      "answer": {
+        "sympy": "8",
+        "decimal": 8.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T008",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Evaluate (−4)^3 + 2^4",
+      "kind": "number",
+      "answer": {
+        "sympy": "-48",
+        "decimal": -48.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T009",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "what is 15% of 240",
+      "kind": "number",
+      "answer": {
+        "sympy": "36",
+        "decimal": 36.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T010",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Find the greatest common factor of 84 and 126.",
+      "kind": "number",
+      "answer": {
+        "sympy": "42",
+        "decimal": 42.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T011",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is the least common multiple of 12, 18 and 30?",
+      "kind": "number",
+      "answer": {
+        "sympy": "180",
+        "decimal": 180.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T012",
+      "topic": "Arithmetic & order of operations",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Round 7.4862 to the nearest hundredth.",
+      "kind": "number",
+      "answer": {
+        "sympy": "749/100",
+        "decimal": 7.49
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T013",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is 3/4 + 5/6?",
+      "kind": "number",
+      "answer": {
+        "sympy": "19/12",
+        "decimal": 1.5833333333333333
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T014",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Subtract: 7/8 - 1/3",
+      "kind": "number",
+      "answer": {
+        "sympy": "13/24",
+        "decimal": 0.5416666666666666
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T015",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Multiply 2/3 by 9/14 and simplify.",
+      "kind": "number",
+      "answer": {
+        "sympy": "3/7",
+        "decimal": 0.42857142857142855
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T016",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Divide 5/12 by 10/9",
+      "kind": "number",
+      "answer": {
+        "sympy": "3/8",
+        "decimal": 0.375
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T017",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is 2 1/2 + 3 2/3? Give the answer as a mixed number.",
+      "kind": "number",
+      "answer": {
+        "sympy": "37/6",
+        "decimal": 6.166666666666667
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T018",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Simplify the fraction 84/126",
+      "kind": "number",
+      "answer": {
+        "sympy": "2/3",
+        "decimal": 0.6666666666666666
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T019",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Convert 0.375 to a fraction in lowest terms.",
+      "kind": "number",
+      "answer": {
+        "sympy": "3/8",
+        "decimal": 0.375
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T020",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Write 7/20 as a decimal.",
+      "kind": "number",
+      "answer": {
+        "sympy": "7/20",
+        "decimal": 0.35
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T021",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is 3 3/4 times 1 1/5?",
+      "kind": "number",
+      "answer": {
+        "sympy": "9/2",
+        "decimal": 4.5
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T022",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What percent of 80 is 28?",
+      "kind": "number",
+      "answer": {
+        "sympy": "35",
+        "decimal": 35.0
+      },
+      "tol": null,
+      "units": "%",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T023",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A shirt costs $40 and is on sale for 25% off. What is the sale price?",
+      "kind": "number",
+      "answer": {
+        "sympy": "30",
+        "decimal": 30.0
+      },
+      "tol": null,
+      "units": "$",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T024",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A price went from $50 to $62. What is the percent increase?",
+      "kind": "number",
+      "answer": {
+        "sympy": "24",
+        "decimal": 24.0
+      },
+      "tol": null,
+      "units": "%",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T025",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Calculate 4.6 × 0.35",
+      "kind": "number",
+      "answer": {
+        "sympy": "161/100",
+        "decimal": 1.6099999999999999
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T026",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is 12.5 divided by 0.25?",
+      "kind": "number",
+      "answer": {
+        "sympy": "50",
+        "decimal": 50.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T027",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Simplify (2/3)^2 + 1/9",
+      "kind": "number",
+      "answer": {
+        "sympy": "5/9",
+        "decimal": 0.5555555555555556
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T028",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Order from least to greatest: 0.6, 5/8, 3/5, 0.58. Which is the largest?",
+      "kind": "number",
+      "answer": {
+        "sympy": "5/8",
+        "decimal": 0.625
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T029",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A recipe needs 3/4 cup of sugar per batch. How much sugar for 5 batches?",
+      "kind": "number",
+      "answer": {
+        "sympy": "15/4",
+        "decimal": 3.75
+      },
+      "tol": null,
+      "units": "cups",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T030",
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "If 40% of a number is 18, what is the number?",
+      "kind": "number",
+      "answer": {
+        "sympy": "45",
+        "decimal": 45.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T031",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "solve for x: 7x - 9 = 40",
+      "kind": "number",
+      "answer": {
+        "sympy": "7",
+        "decimal": 7.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T032",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "solve for x: 4x + 13 = -15",
+      "kind": "number",
+      "answer": {
+        "sympy": "-7",
+        "decimal": -7.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T033",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 3(x - 4) + 2 = 5x - 6",
+      "kind": "number",
+      "answer": {
+        "sympy": "-2",
+        "decimal": -2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T034",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for x: 2x/3 + 5 = 11",
+      "kind": "number",
+      "answer": {
+        "sympy": "9",
+        "decimal": 9.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T035",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "5 - 2(x + 1) = 3x + 18",
+      "kind": "number",
+      "answer": {
+        "sympy": "-3",
+        "decimal": -3.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T036",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve: 0.4x + 1.2 = 0.1x - 0.6",
+      "kind": "number",
+      "answer": {
+        "sympy": "-6",
+        "decimal": -6.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T037",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for y: (y - 3)/4 = (y + 1)/6",
+      "kind": "number",
+      "answer": {
+        "sympy": "11",
+        "decimal": 11.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T038",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 8x - 3(2x - 5) = 4(x + 1)",
+      "kind": "number",
+      "answer": {
+        "sympy": "11/2",
+        "decimal": 5.5
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T039",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "x/5 - 2 = x/3",
+      "kind": "number",
+      "answer": {
+        "sympy": "-15",
+        "decimal": -15.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T040",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 6x + 4 = 2(3x + 2). How many solutions are there?",
+      "kind": "text",
+      "answer": {
+        "accept": [
+          "infinitely many",
+          "infinite",
+          "all real",
+          "identity",
+          "every real",
+          "any real"
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T041",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 3(x + 2) = 3x - 7",
+      "kind": "text",
+      "answer": {
+        "accept": [
+          "no solution",
+          "no real solution",
+          "contradiction",
+          "empty set",
+          "∅",
+          "\\emptyset",
+          "\\varnothing"
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T042",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for x: 12 = -3(x - 2) + x",
+      "kind": "number",
+      "answer": {
+        "sympy": "-3",
+        "decimal": -3.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T043",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for t: 1.5t - 4 = 0.5t + 3",
+      "kind": "number",
+      "answer": {
+        "sympy": "7",
+        "decimal": 7.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T044",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve the formula A = (1/2)bh for h when A = 54 and b = 12.",
+      "kind": "number",
+      "answer": {
+        "sympy": "9",
+        "decimal": 9.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T045",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for x: |2x - 5| = 9",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "7",
+          "-2"
+        ],
+        "decimal": [
+          7.0,
+          -2.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T046",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve |x + 3| = 7",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-10",
+          "4"
+        ],
+        "decimal": [
+          -10.0,
+          4.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T047",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for C: F = (9/5)C + 32 when F = 95",
+      "kind": "number",
+      "answer": {
+        "sympy": "35",
+        "decimal": 35.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T048",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 2(3x - 1) - (x + 4) = 4",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T049",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve for x: 3/(x) = 12",
+      "kind": "number",
+      "answer": {
+        "sympy": "1/4",
+        "decimal": 0.25
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T050",
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 7 - x = 2x + 1",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T051",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 3x - 7 > 11",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval.open(6, oo)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T052",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve the inequality -2x + 5 ≤ 13",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval(-4, oo)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T053",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 4(x - 1) < 2x + 6",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval.open(-oo, 5)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T054",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve and give the answer in interval notation: x/3 + 2 ≥ 5",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval(9, oo)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T055",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve -3 < 2x + 1 ≤ 9",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval.Lopen(-2, 4)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T056",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 5 - 3x ≥ -10",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval(-oo, 5)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T057",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve |x - 4| < 3",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval.open(1, 7)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T058",
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 0.5x - 2 < 1.5x + 4",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval.open(-6, oo)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T059",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "solve system: 2x + 3y = 12, 1x - 1y = 1",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "3",
+          "2"
+        ],
+        "decimal": [
+          3.0,
+          2.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T060",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve the system: x + y = 10 and x - y = 4",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "7",
+          "3"
+        ],
+        "decimal": [
+          7.0,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T061",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve: 3x + 2y = 16, 2x - y = 6",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "4",
+          "2"
+        ],
+        "decimal": [
+          4.0,
+          2.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T062",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "y = 2x - 3 and y = -x + 9. Find x and y.",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "4",
+          "5"
+        ],
+        "decimal": [
+          4.0,
+          5.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T063",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve by elimination: 4x - 3y = 25 and 2x + 5y = -13",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "43/13",
+          "-51/13"
+        ],
+        "decimal": [
+          3.3076923076923075,
+          -3.923076923076923
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T064",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve by substitution: x = 3y + 2, 2x + y = 18",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "8",
+          "2"
+        ],
+        "decimal": [
+          8.0,
+          2.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T065",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve the system 5x + 2y = 1 and 3x - 4y = 24",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "2",
+          "-9/2"
+        ],
+        "decimal": [
+          2.0,
+          -4.5
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T066",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "x/2 + y/3 = 4 and x - y = 3",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "6",
+          "3"
+        ],
+        "decimal": [
+          6.0,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T067",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve the system 2x + 4y = 8 and x + 2y = 3. How many solutions?",
+      "kind": "text",
+      "answer": {
+        "accept": [
+          "no solution",
+          "inconsistent",
+          "parallel",
+          "empty set",
+          "∅",
+          "\\emptyset"
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T068",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 0.2x + 0.5y = 3.1 and x + y = 11",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "8",
+          "3"
+        ],
+        "decimal": [
+          8.0,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T069",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Find the intersection of the lines 3x - y = 7 and x + 2y = 7",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "3",
+          "2"
+        ],
+        "decimal": [
+          3.0,
+          2.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T070",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve: 6x - 5y = -4 and 4x + 3y = 26",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "59/19",
+          "86/19"
+        ],
+        "decimal": [
+          3.1052631578947367,
+          4.526315789473684
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T071",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Tickets cost $5 for kids and $9 for adults. 40 tickets sold for $276. How many adult tickets were sold?",
+      "kind": "number",
+      "answer": {
+        "sympy": "19",
+        "decimal": 19.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T072",
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Two numbers add to 52 and differ by 18. What is the larger number?",
+      "kind": "number",
+      "answer": {
+        "sympy": "35",
+        "decimal": 35.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T073",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify √72",
+      "kind": "number",
+      "answer": {
+        "sympy": "6*sqrt(2)",
+        "decimal": 8.48528137423857
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T074",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify sqrt(50) + sqrt(18)",
+      "kind": "number",
+      "answer": {
+        "sympy": "8*sqrt(2)",
+        "decimal": 11.313708498984761
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T075",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Evaluate 27^(2/3)",
+      "kind": "number",
+      "answer": {
+        "sympy": "9",
+        "decimal": 9.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T076",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "What is 2^-3?",
+      "kind": "number",
+      "answer": {
+        "sympy": "1/8",
+        "decimal": 0.125
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T077",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify (x^3)^4 · x^2",
+      "kind": "expr",
+      "answer": {
+        "sympy": "x**14"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T078",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify (6x^5)/(2x^2)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "3*x**3"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T079",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Rationalize the denominator: 6/√3",
+      "kind": "number",
+      "answer": {
+        "sympy": "2*sqrt(3)",
+        "decimal": 3.4641016151377544
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T080",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Evaluate 16^(-1/2)",
+      "kind": "number",
+      "answer": {
+        "sympy": "1/4",
+        "decimal": 0.25
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T081",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify (2√3)(5√6)",
+      "kind": "number",
+      "answer": {
+        "sympy": "30*sqrt(2)",
+        "decimal": 42.42640687119285
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T082",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve √(x + 7) = 5",
+      "kind": "number",
+      "answer": {
+        "sympy": "18",
+        "decimal": 18.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T083",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve √(2x - 1) = x - 2",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "5"
+        ],
+        "decimal": [
+          5.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "x = 1 is extraneous"
+    },
+    {
+      "id": "T084",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Write 0.00042 in scientific notation and give the exponent of 10.",
+      "kind": "number",
+      "answer": {
+        "sympy": "-4",
+        "decimal": -4.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T085",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify (3x^2 y)^3",
+      "kind": "expr",
+      "answer": {
+        "sympy": "27*x**6*y**3"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T086",
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Evaluate ∛(-125)",
+      "kind": "number",
+      "answer": {
+        "sympy": "-5",
+        "decimal": -5.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T087",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Expand (x + 5)(x - 3)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "x**2 + 2*x - 15"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T088",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Multiply (2x - 1)^2",
+      "kind": "expr",
+      "answer": {
+        "sympy": "4*x**2 - 4*x + 1"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T089",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor x^2 + 7x + 12",
+      "kind": "factored",
+      "answer": {
+        "sympy": "(x + 3)*(x + 4)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T090",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor completely: 2x^2 - 8",
+      "kind": "factored",
+      "answer": {
+        "sympy": "2*(x - 2)*(x + 2)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T091",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor 6x^2 + x - 2",
+      "kind": "factored",
+      "answer": {
+        "sympy": "(2*x - 1)*(3*x + 2)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T092",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor x^3 - 27",
+      "kind": "factored",
+      "answer": {
+        "sympy": "(x - 3)*(x**2 + 3*x + 9)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T093",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor out the GCF: 12x^3 - 18x^2 + 6x",
+      "kind": "factored",
+      "answer": {
+        "sympy": "6*x*(x - 1)*(2*x - 1)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T094",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Simplify (3x^2 - 2x + 5) - (x^2 + 4x - 1)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "2*x**2 - 6*x + 6"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T095",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor x^2 - 10x + 25",
+      "kind": "factored",
+      "answer": {
+        "sympy": "(x - 5)**2"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T096",
+      "topic": "Polynomials",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Divide (x^2 + 5x + 6) by (x + 2)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "x + 3"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T097",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Factor by grouping: x^3 + 3x^2 + 2x + 6",
+      "kind": "factored",
+      "answer": {
+        "sympy": "(x + 3)*(x**2 + 2)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T098",
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Expand (x + 2)^3",
+      "kind": "expr",
+      "answer": {
+        "sympy": "x**3 + 6*x**2 + 12*x + 8"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T099",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "solve for x: x^2 - 7x + 12 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "3",
+          "4"
+        ],
+        "decimal": [
+          3.0,
+          4.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "offline",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T100",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "solve for x: x^2 + 3x - 10 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-5",
+          "2"
+        ],
+        "decimal": [
+          -5.0,
+          2.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "offline",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T101",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 2x^2 - 5x - 3 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-1/2",
+          "3"
+        ],
+        "decimal": [
+          -0.5,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T102",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve x^2 = 49",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-7",
+          "7"
+        ],
+        "decimal": [
+          -7.0,
+          7.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T103",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve using the quadratic formula: x^2 + 4x - 1 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-sqrt(5) - 2",
+          "-2 + sqrt(5)"
+        ],
+        "decimal": [
+          -4.23606797749979,
+          0.2360679774997897
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T104",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 3x^2 + 6x = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-2",
+          "0"
+        ],
+        "decimal": [
+          -2.0,
+          0.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T105",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve (x - 4)^2 = 25",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-1",
+          "9"
+        ],
+        "decimal": [
+          -1.0,
+          9.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T106",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 4x^2 - 9 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-3/2",
+          "3/2"
+        ],
+        "decimal": [
+          -1.5,
+          1.5
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T107",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve x^2 - 6x + 9 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "3"
+        ],
+        "decimal": [
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T108",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Find the real solutions of x^2 + 2x + 5 = 0",
+      "kind": "text",
+      "answer": {
+        "accept": [
+          "no real solution",
+          "no real roots",
+          "no real-number solution",
+          "complex",
+          "-1 + 2i",
+          "-1+2i",
+          "−1 ± 2i",
+          "-1 \\pm 2i",
+          "-1 \\pm 2 i"
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T109",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve 5x^2 + 2x - 7 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-7/5",
+          "1"
+        ],
+        "decimal": [
+          -1.4,
+          1.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T110",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Solve x(x - 3) = 18",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-3",
+          "6"
+        ],
+        "decimal": [
+          -3.0,
+          6.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T111",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve by completing the square: x^2 - 8x + 3 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "4 - sqrt(13)",
+          "sqrt(13) + 4"
+        ],
+        "decimal": [
+          0.3944487245360107,
+          7.60555127546399
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T112",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve x^4 - 13x^2 + 36 = 0",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-3",
+          "-2",
+          "2",
+          "3"
+        ],
+        "decimal": [
+          -3.0,
+          -2.0,
+          2.0,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T113",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "What is the vertex of y = x^2 - 6x + 5? Give the x-coordinate.",
+      "kind": "number",
+      "answer": {
+        "sympy": "3",
+        "decimal": 3.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T114",
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "How many real solutions does 3x^2 - 2x + 4 = 0 have?",
+      "kind": "number",
+      "answer": {
+        "sympy": "0",
+        "decimal": 0.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T115",
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve 3/x + 1/2 = 2",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T116",
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve (x + 1)/(x - 2) = 4",
+      "kind": "number",
+      "answer": {
+        "sympy": "3",
+        "decimal": 3.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T117",
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve x/(x - 3) = 3/(x - 3) + 2",
+      "kind": "text",
+      "answer": {
+        "accept": [
+          "no solution",
+          "extraneous",
+          "empty set",
+          "∅",
+          "\\emptyset",
+          "\\varnothing"
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "x = 3 is excluded"
+    },
+    {
+      "id": "T118",
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Simplify (x^2 - 9)/(x^2 + 6x + 9)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "(x - 3)/(x + 3)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T119",
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve 1/x + 1/(2x) = 1/4",
+      "kind": "number",
+      "answer": {
+        "sympy": "6",
+        "decimal": 6.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T120",
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Add and simplify: 2/(x + 1) + 3/(x - 1)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "(5*x + 1)/(x**2 - 1)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T121",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "evaluate log2(32)",
+      "kind": "number",
+      "answer": {
+        "sympy": "5",
+        "decimal": 5.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "offline",
+      "note": "worksheet-like"
+    },
+    {
+      "id": "T122",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve 2^x = 64",
+      "kind": "number",
+      "answer": {
+        "sympy": "6",
+        "decimal": 6.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T123",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve 3^(x + 1) = 81",
+      "kind": "number",
+      "answer": {
+        "sympy": "3",
+        "decimal": 3.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T124",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Evaluate log base 3 of 1/9",
+      "kind": "number",
+      "answer": {
+        "sympy": "-2",
+        "decimal": -2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T125",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve log(x) + log(x - 3) = 1 (log base 10)",
+      "kind": "number",
+      "answer": {
+        "sympy": "5",
+        "decimal": 5.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "x = -2 is extraneous"
+    },
+    {
+      "id": "T126",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve e^(2x) = 7. Give the exact answer.",
+      "kind": "number",
+      "answer": {
+        "sympy": "log(7)/2",
+        "decimal": 0.9729550745276566
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T127",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Expand ln(x^3 y) using log properties. What is the coefficient of ln(x)?",
+      "kind": "number",
+      "answer": {
+        "sympy": "3",
+        "decimal": 3.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T128",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve 5^(2x - 1) = 125",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T129",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Evaluate ln(e^4)",
+      "kind": "number",
+      "answer": {
+        "sympy": "4",
+        "decimal": 4.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "offline",
+      "note": null
+    },
+    {
+      "id": "T130",
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Solve log_2(x + 6) = 4",
+      "kind": "number",
+      "answer": {
+        "sympy": "10",
+        "decimal": 10.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T131",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "If f(x) = 3x^2 - 2x + 1, find f(-2).",
+      "kind": "number",
+      "answer": {
+        "sympy": "17",
+        "decimal": 17.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T132",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Find the slope of the line through (2, 5) and (6, -3).",
+      "kind": "number",
+      "answer": {
+        "sympy": "-2",
+        "decimal": -2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T133",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Write the equation of the line with slope 3 through (1, 4) in slope-intercept form.",
+      "kind": "expr",
+      "answer": {
+        "sympy": "3*x + 1"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": "answer is the right-hand side y = ..."
+    },
+    {
+      "id": "T134",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "What is the y-intercept of 4x - 2y = 10?",
+      "kind": "number",
+      "answer": {
+        "sympy": "-5",
+        "decimal": -5.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T135",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Find the slope of a line perpendicular to y = (2/3)x + 4.",
+      "kind": "number",
+      "answer": {
+        "sympy": "-3/2",
+        "decimal": -1.5
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T136",
+      "topic": "Functions & lines",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "If f(x) = 2x + 3 and g(x) = x^2, find f(g(3)).",
+      "kind": "number",
+      "answer": {
+        "sympy": "21",
+        "decimal": 21.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T137",
+      "topic": "Functions & lines",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Find the inverse of f(x) = (x - 5)/2. Give f^-1(x).",
+      "kind": "expr",
+      "answer": {
+        "sympy": "2*x + 5"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T138",
+      "topic": "Functions & lines",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "What is the domain of f(x) = √(x - 4)? Give it in interval notation.",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval(4, oo)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T139",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Find the x-intercept of y = -2x + 8.",
+      "kind": "number",
+      "answer": {
+        "sympy": "4",
+        "decimal": 4.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T140",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Line through (0, -2) and (3, 4): find its equation in the form y = mx + b.",
+      "kind": "expr",
+      "answer": {
+        "sympy": "2*x - 2"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T141",
+      "topic": "Functions & lines",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "f(x) = x^2 - 4x. Find f(a + 1) - f(a) when a = 2.",
+      "kind": "number",
+      "answer": {
+        "sympy": "1",
+        "decimal": 1.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T142",
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "What is the distance between (1, 2) and (4, 6)?",
+      "kind": "number",
+      "answer": {
+        "sympy": "5",
+        "decimal": 5.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T143",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Find the area of a rectangle 12 cm long and 7.5 cm wide.",
+      "kind": "number",
+      "answer": {
+        "sympy": "90",
+        "decimal": 90.0
+      },
+      "tol": null,
+      "units": "cm^2",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T144",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is the area of a triangle with base 14 and height 9?",
+      "kind": "number",
+      "answer": {
+        "sympy": "63",
+        "decimal": 63.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T145",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Find the circumference of a circle with radius 6. Leave the answer in terms of pi.",
+      "kind": "number",
+      "answer": {
+        "sympy": "12*pi",
+        "decimal": 37.69911184307752
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T146",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Area of a circle with diameter 10 (use exact value with π).",
+      "kind": "number",
+      "answer": {
+        "sympy": "25*pi",
+        "decimal": 78.53981633974483
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T147",
+      "topic": "Geometry",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A right triangle has legs 9 and 12. How long is the hypotenuse?",
+      "kind": "number",
+      "answer": {
+        "sympy": "15",
+        "decimal": 15.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T148",
+      "topic": "Geometry",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A right triangle has hypotenuse 13 and one leg 5. Find the other leg.",
+      "kind": "number",
+      "answer": {
+        "sympy": "12",
+        "decimal": 12.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T149",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Find the volume of a box 4 ft by 3 ft by 2.5 ft.",
+      "kind": "number",
+      "answer": {
+        "sympy": "30",
+        "decimal": 30.0
+      },
+      "tol": null,
+      "units": "ft^3",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T150",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Volume of a cylinder with radius 3 and height 10, exact answer.",
+      "kind": "number",
+      "answer": {
+        "sympy": "90*pi",
+        "decimal": 282.7433388230814
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T151",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Two angles are supplementary. One is 47°. What is the other?",
+      "kind": "number",
+      "answer": {
+        "sympy": "133",
+        "decimal": 133.0
+      },
+      "tol": null,
+      "units": "°",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T152",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "In a triangle two angles are 38° and 71°. Find the third angle.",
+      "kind": "number",
+      "answer": {
+        "sympy": "71",
+        "decimal": 71.0
+      },
+      "tol": null,
+      "units": "°",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T153",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "What is the perimeter of a square with area 64 square inches?",
+      "kind": "number",
+      "answer": {
+        "sympy": "32",
+        "decimal": 32.0
+      },
+      "tol": null,
+      "units": "in",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T154",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Find the area of a trapezoid with bases 8 and 14 and height 5.",
+      "kind": "number",
+      "answer": {
+        "sympy": "55",
+        "decimal": 55.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T155",
+      "topic": "Geometry",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Volume of a sphere with radius 3, in terms of pi.",
+      "kind": "number",
+      "answer": {
+        "sympy": "36*pi",
+        "decimal": 113.09733552923255
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T156",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Each interior angle of a regular hexagon measures how many degrees?",
+      "kind": "number",
+      "answer": {
+        "sympy": "120",
+        "decimal": 120.0
+      },
+      "tol": null,
+      "units": "°",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T157",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "The sum of the interior angles of a pentagon is how many degrees?",
+      "kind": "number",
+      "answer": {
+        "sympy": "540",
+        "decimal": 540.0
+      },
+      "tol": null,
+      "units": "°",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T158",
+      "topic": "Geometry",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A 20 ft ladder leans against a wall with its base 12 ft from the wall. How high up the wall does it reach?",
+      "kind": "number",
+      "answer": {
+        "sympy": "16",
+        "decimal": 16.0
+      },
+      "tol": null,
+      "units": "ft",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T159",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "Surface area of a cube with side 5 cm.",
+      "kind": "number",
+      "answer": {
+        "sympy": "150",
+        "decimal": 150.0
+      },
+      "tol": null,
+      "units": "cm^2",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T160",
+      "topic": "Geometry",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A rectangle's length is 3 more than its width and its perimeter is 46. What is the width?",
+      "kind": "number",
+      "answer": {
+        "sympy": "10",
+        "decimal": 10.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T161",
+      "topic": "Geometry",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "What is the midpoint of the segment from (-2, 7) to (6, -1)? Give the x-coordinate.",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T162",
+      "topic": "Geometry",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "Find the area of a circle with circumference 18π.",
+      "kind": "number",
+      "answer": {
+        "sympy": "81*pi",
+        "decimal": 254.46900494077326
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T163",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A phone plan costs $25 a month plus $0.10 per text. Last month the bill was $41.50. How many texts were sent?",
+      "kind": "number",
+      "answer": {
+        "sympy": "165",
+        "decimal": 165.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T164",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A train travels 270 miles in 4.5 hours. What is its average speed in miles per hour?",
+      "kind": "number",
+      "answer": {
+        "sympy": "60",
+        "decimal": 60.0
+      },
+      "tol": null,
+      "units": "mph",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T165",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Maria is 4 years older than twice her brother's age. Their ages add up to 31. How old is Maria?",
+      "kind": "number",
+      "answer": {
+        "sympy": "22",
+        "decimal": 22.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T166",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Two cars leave the same town in opposite directions at 55 mph and 65 mph. After how many hours are they 300 miles apart?",
+      "kind": "number",
+      "answer": {
+        "sympy": "5/2",
+        "decimal": 2.5
+      },
+      "tol": null,
+      "units": "hours",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T167",
+      "topic": "Word problems",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "You invest $2,000 at 4% simple interest per year. How much interest do you earn in 3 years?",
+      "kind": "number",
+      "answer": {
+        "sympy": "240",
+        "decimal": 240.0
+      },
+      "tol": null,
+      "units": "$",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T168",
+      "topic": "Word problems",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "$1,000 is invested at 5% interest compounded annually. How much is in the account after 2 years?",
+      "kind": "number",
+      "answer": {
+        "sympy": "2205/2",
+        "decimal": 1102.5
+      },
+      "tol": 0.01,
+      "units": "$",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T169",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "The sum of three consecutive integers is 72. What is the largest?",
+      "kind": "number",
+      "answer": {
+        "sympy": "25",
+        "decimal": 25.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T170",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A store marks up a $60 jacket by 35%. What is the selling price?",
+      "kind": "number",
+      "answer": {
+        "sympy": "81",
+        "decimal": 81.0
+      },
+      "tol": null,
+      "units": "$",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T171",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Pipe A fills a tank in 6 hours and pipe B in 3 hours. How many hours to fill it with both open?",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": "hours",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T172",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "How many liters of a 20% acid solution must be mixed with 10 liters of a 50% solution to get a 30% solution?",
+      "kind": "number",
+      "answer": {
+        "sympy": "20",
+        "decimal": 20.0
+      },
+      "tol": null,
+      "units": "liters",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T173",
+      "topic": "Word problems",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A map scale is 1 inch = 25 miles. Two cities are 3.2 inches apart on the map. How far apart are they?",
+      "kind": "number",
+      "answer": {
+        "sympy": "80",
+        "decimal": 80.0
+      },
+      "tol": null,
+      "units": "miles",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T174",
+      "topic": "Word problems",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "If 5 notebooks cost $8.75, how much do 12 notebooks cost?",
+      "kind": "number",
+      "answer": {
+        "sympy": "21",
+        "decimal": 21.0
+      },
+      "tol": null,
+      "units": "$",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T175",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "A rectangle's area is 96 and its length is 4 more than its width. Find the width.",
+      "kind": "number",
+      "answer": {
+        "sympy": "8",
+        "decimal": 8.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T176",
+      "topic": "Word problems",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "A ball is thrown up; its height is h = -16t^2 + 64t. After how many seconds does it hit the ground?",
+      "kind": "number",
+      "answer": {
+        "sympy": "4",
+        "decimal": 4.0
+      },
+      "tol": null,
+      "units": "seconds",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T177",
+      "topic": "Word problems",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A class has 12 boys and 18 girls. What fraction of the class are girls, in lowest terms?",
+      "kind": "number",
+      "answer": {
+        "sympy": "3/5",
+        "decimal": 0.6
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T178",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Jenna has $3.40 in dimes and quarters, 19 coins in all. How many quarters does she have?",
+      "kind": "number",
+      "answer": {
+        "sympy": "10",
+        "decimal": 10.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T179",
+      "topic": "Word problems",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "A car uses 12 gallons to drive 342 miles. How many miles per gallon does it get?",
+      "kind": "number",
+      "answer": {
+        "sympy": "57/2",
+        "decimal": 28.5
+      },
+      "tol": null,
+      "units": "mpg",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T180",
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "prompt": "Working alone, Sam paints a room in 5 hours. With Alex they take 3 hours. How long would Alex take alone?",
+      "kind": "number",
+      "answer": {
+        "sympy": "15/2",
+        "decimal": 7.5
+      },
+      "tol": null,
+      "units": "hours",
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T181",
+      "topic": "Word problems",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "prompt": "A population of 500 bacteria doubles every 3 hours. How many are there after 12 hours?",
+      "kind": "number",
+      "answer": {
+        "sympy": "8000",
+        "decimal": 8000.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T182",
+      "topic": "Word problems",
+      "source": "OpenStax Prealgebra 2e",
+      "prompt": "The average of 82, 90, 75 and x is 85. What is x?",
+      "kind": "number",
+      "answer": {
+        "sympy": "93",
+        "decimal": 93.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T183",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "derivative of 6x^3",
+      "kind": "expr",
+      "answer": {
+        "sympy": "18*x**2"
+      },
+      "tol": null,
+      "units": null,
+      "route": "offline",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T184",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find the derivative of f(x) = 4x^3 - 5x^2 + 7x - 2",
+      "kind": "expr",
+      "answer": {
+        "sympy": "12*x**2 - 10*x + 7"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T185",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Differentiate y = x^2 sin(x)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "x**2*cos(x) + 2*x*sin(x)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T186",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "What is d/dx of e^(3x)?",
+      "kind": "expr",
+      "answer": {
+        "sympy": "3*exp(3*x)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T187",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find dy/dx if y = ln(x^2 + 1)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "2*x/(x**2 + 1)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T188",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Derivative of (2x + 1)^5",
+      "kind": "expr",
+      "answer": {
+        "sympy": "10*(2*x + 1)**4"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T189",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Differentiate f(x) = (x^2 + 1)/(x - 1)",
+      "kind": "expr",
+      "answer": {
+        "sympy": "2*x/(x - 1) - (x**2 + 1)/(x - 1)**2"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T190",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find the slope of the tangent line to y = x^3 at x = 2.",
+      "kind": "number",
+      "answer": {
+        "sympy": "12",
+        "decimal": 12.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T191",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "integral of 8x^3",
+      "kind": "antiderivative",
+      "answer": {
+        "sympy": "2*x**4"
+      },
+      "tol": null,
+      "units": null,
+      "route": "offline",
+      "note": "worksheet format"
+    },
+    {
+      "id": "T192",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find the indefinite integral of 3x^2 + 4x - 5",
+      "kind": "antiderivative",
+      "answer": {
+        "sympy": "x**3 + 2*x**2 - 5*x"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T193",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Integrate cos(x) + 1/x",
+      "kind": "antiderivative",
+      "answer": {
+        "sympy": "log(x) + sin(x)"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T194",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Evaluate the definite integral of 2x from 1 to 4.",
+      "kind": "number",
+      "answer": {
+        "sympy": "15",
+        "decimal": 15.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T195",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Compute ∫ from 0 to π of sin(x) dx",
+      "kind": "number",
+      "answer": {
+        "sympy": "2",
+        "decimal": 2.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T196",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find ∫ e^(2x) dx",
+      "kind": "antiderivative",
+      "answer": {
+        "sympy": "exp(2*x)/2"
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T197",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find the limit as x approaches 3 of (x^2 - 9)/(x - 3)",
+      "kind": "number",
+      "answer": {
+        "sympy": "6",
+        "decimal": 6.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T198",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "lim x→0 of sin(5x)/x",
+      "kind": "number",
+      "answer": {
+        "sympy": "5",
+        "decimal": 5.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T199",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find the limit as x goes to infinity of (3x^2 + 1)/(2x^2 - x)",
+      "kind": "number",
+      "answer": {
+        "sympy": "3/2",
+        "decimal": 1.5
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    },
+    {
+      "id": "T200",
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "prompt": "Find the x-value where f(x) = x^2 - 8x + 1 has a minimum.",
+      "kind": "number",
+      "answer": {
+        "sympy": "4",
+        "decimal": 4.0
+      },
+      "tol": null,
+      "units": null,
+      "route": "server",
+      "note": null
+    }
+  ]
+}
