@@ -10,7 +10,8 @@ import {
   icon,
   hydrateIcons,
 } from '@dangling-dice/shared';
-import { GAMES_CATALOG, ACCESSORIES_CATALOG, SOFTWARE_GUIDE, AUDIO_SETUPS } from './gameData.js';
+import { GAMES_CATALOG, ACCESSORIES_CATALOG, SOFTWARE_GUIDE, AUDIO_SETUPS, EVIDENCE_LABELS } from './gameData.js';
+import { formatGain, bandLabel, apoConfigText, sonarValues, dolbyApproxValues } from './eq.js';
 
 // Swap <span data-icon> placeholders for stroke icons before any handlers run
 hydrateIcons();
@@ -258,52 +259,7 @@ function redrawCharts() {
   if (activeDashboardTab === 'audio') drawEqCurve(document.getElementById('eqCanvas'), game.audioProfile.bands);
 }
 
-const formatGain = (gain) => `${gain > 0 ? '+' : ''}${gain} dB`;
-
-// ============================================================================
-// EQ formats. The 10 bands in gameData.js are the only source; every export below is derived
-// from them so the slider view, files and copy buttons can't disagree.
-// ============================================================================
-const freqToHz = (freq) => {
-  const m = String(freq).trim().match(/^([\d.]+)\s*(k?)hz$/i);
-  if (!m) throw new Error(`Bad band frequency: ${freq}`);
-  return Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1));
-};
-
-// Plain frequency-range names (what an engineer would call them), not claims about game sounds
-function bandLabel(freq) {
-  const hz = freqToHz(freq);
-  if (hz < 60) return 'Sub-bass';
-  if (hz < 250) return 'Bass';
-  if (hz < 500) return 'Low mids';
-  if (hz < 2000) return 'Mids';
-  if (hz < 4000) return 'Upper mids';
-  if (hz < 6000) return 'Presence';
-  if (hz < 12000) return 'Treble';
-  return 'Air';
-}
-
-// Cut overall level by the largest boost so boosted bands can't clip
-const preampDb = (bands) => -Math.max(0, ...bands.map((b) => b.gain));
-
-const graphicEqLine = (bands) => `GraphicEQ: ${bands.map((b) => `${freqToHz(b.freq)} ${b.gain}`).join('; ')}`;
-
-function apoConfigText(bands) {
-  return `Preamp: ${preampDb(bands).toFixed(1)} dB\n${graphicEqLine(bands)}`;
-}
-
-// Octave-spaced bands: Q of about 1.41 gives each peak a one-octave width
-const sonarValues = (bands) =>
-  bands.map((b, i) => `Band ${i + 1}: ${freqToHz(b.freq)} Hz, ${b.gain > 0 ? '+' : ''}${b.gain.toFixed(1)} dB, Q 1.41`);
-
-const dolbyApproxValues = (bands) => bands.map((b) => `${b.freq} ${b.gain > 0 ? '+' : ''}${b.gain}`).join(' | ');
-
 // Test status pill: every profile says honestly whether it has been tested yet
-const EVIDENCE_LABELS = {
-  untested: 'Untested starting point',
-  measured: 'Measured',
-  'blind-tested': 'Blind-tested',
-};
 function evidencePill(game) {
   const ev = game.evidence || { status: 'untested' };
   const label = EVIDENCE_LABELS[ev.status] || EVIDENCE_LABELS.untested;

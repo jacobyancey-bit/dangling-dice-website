@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { findApiKeyRecord, incrementApiKeyUsage } from '../models/ApiKey.js';
 
 /**
@@ -69,6 +70,31 @@ export async function requireApiKey(req, res, next) {
   };
 
   next();
+}
+
+/**
+ * True only when RapidAPI's gateway sent the request: the X-RapidAPI-Proxy-Secret header must match
+ * RAPIDAPI_PROXY_SECRET. Header sniffing (isRapidApiRequest in analytics.js) is fine for analytics
+ * but anyone can send those headers, so it must never grant access.
+ */
+export function hasValidRapidApiProxySecret(req) {
+  const expected = process.env.RAPIDAPI_PROXY_SECRET;
+  const got = req.headers?.['x-rapidapi-proxy-secret'];
+  if (!expected || typeof got !== 'string') return false;
+  const a = Buffer.from(got);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/**
+ * For endpoints that write data: a real API key, or a request proxied by RapidAPI. No anonymous writes.
+ */
+export async function requireApiKeyOrRapidApi(req, res, next) {
+  if (hasValidRapidApiProxySecret(req)) {
+    req.apiKey = { key: null, tier: 'RAPIDAPI', monthlyQuota: null, requestsThisMonth: null };
+    return next();
+  }
+  return requireApiKey(req, res, next);
 }
 
 /**

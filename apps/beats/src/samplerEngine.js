@@ -43,6 +43,7 @@ class SamplerEngine {
   getAudioContext() {
     if (!this.audioCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null; // no Web Audio in this browser
       this.audioCtx = new AudioCtx();
     }
     if (this.audioCtx.state === 'suspended') {
@@ -260,6 +261,7 @@ class SamplerEngine {
    */
   generatePresetSample(type = 'grand-piano') {
     const ctx = this.getAudioContext();
+    if (!ctx) return;
     const sampleRate = ctx.sampleRate;
 
     if (type === 'grand-piano') {

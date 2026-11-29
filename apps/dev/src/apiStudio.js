@@ -163,9 +163,9 @@ export const API_ENDPOINTS = [
     method: 'POST',
     path: '/v1/games/leaderboard/submit',
     category: 'Gaming Engine',
-    desc: 'Submits verified player high scores and returns updated global standings with rank positioning.',
+    desc: 'Submits a player score and returns the top 10. Needs an API key; scores come from your game client, so they are stored as unverified.',
     payload: {
-      gameId: 'dice_battles',
+      gameId: 'my_game',
       playerName: 'PlayerOne',
       score: 4850,
       level: 12,

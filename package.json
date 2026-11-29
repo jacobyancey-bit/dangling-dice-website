@@ -17,8 +17,10 @@
     "dev:dev": "npm run dev --workspace=apps/dev",
     "dev:games": "npm run dev --workspace=apps/games",
     "seed": "npm run seed --workspace=apps/api",
-    "test": "npm run test --workspace=apps/api && node scripts/lint-design.js && node scripts/build-shell.js --check",
+    "test": "npm run test --workspace=apps/api && node scripts/lint-copy.js && node scripts/lint-design.js && node scripts/build-shell.js --check",
     "test:smoke": "node apps/api/tests/smokescreen.test.js",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:run": "playwright test",
     "smoke": "node scripts/smokescreen.js",
     "smoke:live": "node scripts/smokescreen.js",
     "smoke:local": "node scripts/smokescreen.js --local",
@@ -26,6 +28,8 @@
     "build:beats": "npm run build --workspace=apps/beats",
     "build:dev": "npm run build --workspace=apps/dev",
     "build:games": "npm run build --workspace=apps/games",
+    "lint:copy": "node scripts/lint-copy.js",
+    "lint:links": "node scripts/audit-links.js",
     "lint:design": "node scripts/lint-design.js",
     "lint:design:update": "node scripts/lint-design.js --update",
     "build:icons": "node scripts/build-icons.js",
@@ -53,6 +57,7 @@
     "compression": "^1.8.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "sharp": "^0.35.5"
   }
 }
