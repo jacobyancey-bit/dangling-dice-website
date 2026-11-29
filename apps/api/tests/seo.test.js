@@ -87,7 +87,7 @@ test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
 test('🎯 App install page guardrails', async (t) => {
   const root = path.join(__dirname, '..', '..', '..');
   const pages = [
-    'apps/web/index.html', 'apps/web/tools.html', 'apps/web/privacy.html', 'apps/web/terms.html',
+    'apps/web/index.html', 'apps/web/tools.html', 'apps/web/privacy.html', 'apps/web/terms.html', 'apps/web/about.html',
     'apps/web/public/tutor-calculator/index.html', 'apps/beats/index.html', 'apps/dev/index.html', 'apps/games/index.html',
   ];
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -117,7 +117,7 @@ test('🎯 App install page guardrails', async (t) => {
   });
 
   await t.test('APP-04: Draft legal pages stay noindex until approved', () => {
-    for (const rel of ['apps/web/privacy.html', 'apps/web/terms.html']) {
+    for (const rel of ['apps/web/privacy.html', 'apps/web/terms.html', 'apps/web/about.html']) {
       const html = read(rel);
       if (html.includes('DRAFT')) assert.ok(html.includes('content="noindex'), `${rel} is a draft and must be noindex`);
     }

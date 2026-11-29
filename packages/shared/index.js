@@ -146,28 +146,11 @@ export function initStaffCommandPalette() {
     });
   };
 
-  // 3. Mount / Remove the staff entry in the shell's top bar (staff only; never rendered for the public)
+  // 3. No visible staff entry in the top bar: staff mode can be switched on by anyone from the
+  // browser, so a "Staff" link looked like an exposed admin area. The palette stays on Ctrl+K only.
+  // (Server-side staff actions are still gated by STAFF_SECRET.)
   function updateRailItem() {
-    const slot = document.getElementById('ddsShellStaffSlot');
-    let staffItem = document.getElementById('ddsShellStaffBtn');
-
-    if (isStaff()) {
-      if (!staffItem && slot) {
-        staffItem = document.createElement('button');
-        staffItem.type = 'button';
-        staffItem.id = 'ddsShellStaffBtn';
-        staffItem.className = 'dds-shell-link dds-shell-staff';
-        staffItem.title = 'Staff command palette (Ctrl+K)';
-        staffItem.innerHTML = `${icon('command')}<span>Staff</span><kbd>Ctrl K</kbd>`;
-        staffItem.addEventListener('click', (e) => {
-          e.preventDefault();
-          openPalette();
-        });
-        slot.appendChild(staffItem);
-      }
-    } else if (staffItem) {
-      staffItem.remove();
-    }
+    document.getElementById('ddsShellStaffBtn')?.remove();
   }
 
   // 4. Toggle Staff-Only Sections in the Page (like Sandbox Playground in dev hub)

@@ -532,38 +532,8 @@ function renderHttpStatusMatrix() {
 }
 
 // ============================================================================
-// 4. Community Showcase & Cloud Tooling
+// 4. Community Showcase
 // ============================================================================
-async function loadAffiliates() {
-  const grid = document.getElementById('affiliatesGrid');
-  if (!grid) return;
-
-  try {
-    const res = await fetch('/api/affiliates');
-    if (!res.ok) return;
-    const partners = await res.json();
-    if (!Array.isArray(partners)) return;
-
-    grid.innerHTML = partners
-      .map(
-        (p) => `
-        <article class="card item-card">
-          <span class="tag">${escapeHtml(p.badge || 'Cloud infrastructure')}</span>
-          <h3 class="item-title">${escapeHtml(p.name)}</h3>
-          <p class="item-desc">${escapeHtml(p.description || '')}</p>
-          <div class="item-foot">
-            <span>${escapeHtml(p.perk || 'Verified partner')}</span>
-            <a href="${escapeHtml(safeHttpUrl(p.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
-              Explore${icon('external-link')}<span class="sr-only"> ${escapeHtml(p.name)} (opens in a new tab)</span>
-            </a>
-          </div>
-        </article>
-      `
-      )
-      .join('');
-  } catch (e) {}
-}
-
 async function loadShowcase() {
   const grid = document.getElementById('showcaseGrid');
   if (!grid) return;
@@ -865,65 +835,6 @@ window.copyActiveKey = copyActiveKey;
 window.handleStripeCheckout = handleStripeCheckout;
 window.openStripeCustomerPortal = openStripeCustomerPortal;
 
-function initRailwaySandboxUI() {
-  const runBtn = document.getElementById('runRailwaySandboxBtn');
-  const clearBtn = document.getElementById('clearSandboxTerminalBtn');
-  const presetSelect = document.getElementById('sandboxPresetSelect');
-  const terminal = document.getElementById('sandboxTerminalOutput');
-  if (!runBtn || !terminal) return;
-
-  clearBtn?.addEventListener('click', () => {
-    terminal.textContent = '';
-  });
-
-  runBtn.addEventListener('click', async () => {
-    const preset = presetSelect?.value || 'provably_fair';
-    runBtn.disabled = true;
-    runBtn.innerHTML = `${icon('loader-circle')} Executing in microVM...`;
-    terminal.textContent = `[Sandbox Gateway] Requesting ephemeral Railway microVM for preset '${preset}'...\n`;
-
-    // Staff token is never bundled into public JS. Staff paste it once per tab session.
-    let staffToken = sessionStorage.getItem('dds_staff_token') || '';
-    if (!staffToken) {
-      staffToken = (prompt('Enter staff sandbox token:') || '').trim();
-      if (!staffToken) {
-        terminal.textContent += '\nStaff token required to run sandboxes.';
-        runBtn.disabled = false;
-        runBtn.innerHTML = `${icon('play')} Run in Railway sandbox`;
-        return;
-      }
-      sessionStorage.setItem('dds_staff_token', staffToken);
-    }
-
-    try {
-      const res = await fetch('/api/ui/sandbox/run', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-staff-token': staffToken,
-        },
-        body: JSON.stringify({ preset }),
-      });
-      if (res.status === 403) sessionStorage.removeItem('dds_staff_token');
-
-      const data = await res.json();
-      if (data.success) {
-        terminal.textContent = data.output + `\n\n[Stats] Container: ${data.sandboxId} | Boot: ${data.bootMs}ms | Exec: ${data.execMs}ms | Mem: ${data.memoryUsedMb}`;
-        if (typeof showToast === 'function') {
-          showToast(`Sandbox microVM executed (${data.execMs}ms)`);
-        }
-      } else {
-        terminal.textContent += `\nError: ${data.error || 'Sandbox run failed.'}`;
-      }
-    } catch (err) {
-      terminal.textContent += `\nGateway network error: ${err.message}`;
-    } finally {
-      runBtn.disabled = false;
-      runBtn.innerHTML = `${icon('play')} Run in Railway sandbox`;
-    }
-  });
-}
-
 // Initialization
 document.addEventListener('DOMContentLoaded', () => {
   hydrateIcons();
@@ -933,7 +844,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initDataTypesStudio();
   initSystemSandbox();
   initBillingStudio();
-  loadAffiliates();
   if (SHOWCASE_ENABLED) {
     document.querySelector('#hubShowcaseBtn')?.removeAttribute('hidden');
     loadShowcase();
@@ -941,5 +851,4 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initStudioShell();
   initStaffCommandPalette();
-  initRailwaySandboxUI();
 });

@@ -18,6 +18,7 @@ const PAGES = [
   { site: 'web', file: 'apps/web/tools.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/privacy.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/terms.html', options: { landmark: true } },
+  { site: 'web', file: 'apps/web/about.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/showcase.html', options: { landmark: true } },
   { site: 'beats', file: 'apps/beats/index.html' },
   { site: 'dev', file: 'apps/dev/index.html', options: { landmark: true } }, // migrated (Phase 3)

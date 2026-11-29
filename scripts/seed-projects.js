@@ -54,8 +54,10 @@ const PROJECTS_TO_SEED = [
     isTool: true,
     toolType: 'api-service',
     price: 0,
-    isFeatured: true,
-    isAvailable: true,
+    // Unlisted: a scraping/proxy-rotation engine reads as off-brand next to the studio's products.
+    // The live DB record must be updated separately; re-seeding alone won't change production.
+    isFeatured: false,
+    isAvailable: false,
     liveUrl: 'https://github.com/jacobyancey-bit/daas-scraper',
     mediaUrl: 'https://github.com/jacobyancey-bit/daas-scraper',
     imageUrl: '/images/banner.jpg',

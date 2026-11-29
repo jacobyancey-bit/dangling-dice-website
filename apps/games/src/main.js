@@ -18,10 +18,6 @@ hydrateIcons();
 // Universal PWA Service Worker Registration
 initPwaServiceWorker();
 
-const API_GATEWAY_URL = (typeof window !== 'undefined' && window.location.hostname.includes('localhost'))
-  ? 'http://localhost:5000'
-  : 'https://api.dangling-dice-studios.com';
-
 const DISCORD_URL = 'https://discord.gg/uFYMQahNZz';
 
 // State
@@ -32,6 +28,10 @@ let activeAudioSetupId = 'analog-35mm';
 
 const currentGame = () => GAMES_CATALOG.find((g) => g.id === selectedGameId) || GAMES_CATALOG[0];
 const findGame = (gameId) => GAMES_CATALOG.find((g) => g.id === gameId);
+const stepDie = (i) =>
+  i < 6
+    ? icon(`dice-${i + 1}`, { className: 'step-die' })
+    : `<span class="step-die-num" aria-hidden="true">${i + 1}</span>`;
 const fileSlug = (name) => name.toLowerCase().replace(/\s+/g, '_');
 
 // Security Escape Helper
@@ -260,6 +260,58 @@ function redrawCharts() {
 
 const formatGain = (gain) => `${gain > 0 ? '+' : ''}${gain} dB`;
 
+// ============================================================================
+// EQ formats. The 10 bands in gameData.js are the only source; every export below is derived
+// from them so the slider view, files and copy buttons can't disagree.
+// ============================================================================
+const freqToHz = (freq) => {
+  const m = String(freq).trim().match(/^([\d.]+)\s*(k?)hz$/i);
+  if (!m) throw new Error(`Bad band frequency: ${freq}`);
+  return Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1));
+};
+
+// Plain frequency-range names (what an engineer would call them), not claims about game sounds
+function bandLabel(freq) {
+  const hz = freqToHz(freq);
+  if (hz < 60) return 'Sub-bass';
+  if (hz < 250) return 'Bass';
+  if (hz < 500) return 'Low mids';
+  if (hz < 2000) return 'Mids';
+  if (hz < 4000) return 'Upper mids';
+  if (hz < 6000) return 'Presence';
+  if (hz < 12000) return 'Treble';
+  return 'Air';
+}
+
+// Cut overall level by the largest boost so boosted bands can't clip
+const preampDb = (bands) => -Math.max(0, ...bands.map((b) => b.gain));
+
+const graphicEqLine = (bands) => `GraphicEQ: ${bands.map((b) => `${freqToHz(b.freq)} ${b.gain}`).join('; ')}`;
+
+function apoConfigText(bands) {
+  return `Preamp: ${preampDb(bands).toFixed(1)} dB\n${graphicEqLine(bands)}`;
+}
+
+// Octave-spaced bands: Q of about 1.41 gives each peak a one-octave width
+const sonarValues = (bands) =>
+  bands.map((b, i) => `Band ${i + 1}: ${freqToHz(b.freq)} Hz, ${b.gain > 0 ? '+' : ''}${b.gain.toFixed(1)} dB, Q 1.41`);
+
+const dolbyApproxValues = (bands) => bands.map((b) => `${b.freq} ${b.gain > 0 ? '+' : ''}${b.gain}`).join(' | ');
+
+// Test status pill: every profile says honestly whether it has been tested yet
+const EVIDENCE_LABELS = {
+  untested: 'Untested starting point',
+  measured: 'Measured',
+  'blind-tested': 'Blind-tested',
+};
+function evidencePill(game) {
+  const ev = game.evidence || { status: 'untested' };
+  const label = EVIDENCE_LABELS[ev.status] || EVIDENCE_LABELS.untested;
+  const n = ev.results?.testers ? ` (n=${Number(ev.results.testers)})` : '';
+  const date = ev.testedOn ? ` · ${escapeHtml(ev.testedOn)}` : '';
+  return `<span class="tag" title="Our own test status for this profile">${escapeHtml(label)}${n}${date}</span>`;
+}
+
 // Hero tool: live footstep EQ preview for the selected game
 function renderHeroEq() {
   const game = currentGame();
@@ -277,7 +329,7 @@ function renderHeroEq() {
       .filter((b) => b.gain > 0)
       .sort((a, b) => b.gain - a.gain)
       .slice(0, 3)
-      .map((b) => `<li><span class="mono muted">${escapeHtml(b.freq)}</span><span class="mono ink">${formatGain(b.gain)}</span><span class="muted">${escapeHtml(b.label)}</span></li>`)
+      .map((b) => `<li><span class="mono muted">${escapeHtml(b.freq)}</span><span class="mono ink">${formatGain(b.gain)}</span><span class="muted">${escapeHtml(bandLabel(b.freq))}</span></li>`)
       .join('');
   }
   requestAnimationFrame(() => drawEqCurve(document.getElementById('heroEqCanvas'), game.audioProfile.bands));
@@ -380,7 +432,7 @@ function renderSearchDropdown(query = '') {
   if (matches.length === 0) {
     dropdown.innerHTML = `
       <div class="search-empty">
-        <p class="ink">No calibrated profile matching "${escapeHtml(q)}"</p>
+        <p class="ink">No profile matching "${escapeHtml(q)}"</p>
         <p class="muted small">Request this title's EQ curves and configs in our <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Discord community<span class="sr-only"> (opens in a new tab)</span></a>.</p>
       </div>
     `;
@@ -400,7 +452,7 @@ function renderSearchDropdown(query = '') {
         .map(
           (g, idx) => `
         <li class="search-option${idx === 0 ? ' focused' : ''}" role="option" id="searchOpt-${g.id}" aria-selected="${idx === 0}" data-game-id="${g.id}" data-index="${idx}" onclick="window.selectGameFromSearch('${g.id}')">
-          <span class="search-option-title"><span class="ink">${escapeHtml(g.title)}</span><span class="tag">${escapeHtml(g.badge)}</span></span>
+          <span class="search-option-title"><span class="ink">${escapeHtml(g.title)}</span></span>
           <span class="muted small">${escapeHtml(g.audioProfile.profileName)} · <code>${escapeHtml(g.configProfile.fileName)}</code></span>
         </li>`
         )
@@ -444,7 +496,7 @@ function renderGamesCatalog(query = '') {
       <div class="card empty-state">
         <p class="ink">No games found matching "${escapeHtml(query)}"</p>
         <p class="muted small">
-          Want calibrated sound profiles and configs for this game?
+          Want a profile for this game?
           <a href="${DISCORD_URL}" target="_blank" rel="noopener noreferrer">Request it in Discord<span class="sr-only"> (opens in a new tab)</span></a>
         </p>
       </div>
@@ -457,7 +509,6 @@ function renderGamesCatalog(query = '') {
     .map(
       (g) => `
     <article class="card game-card${g.id === selectedGameId ? ' is-selected' : ''}">
-      <span class="tag">${escapeHtml(g.badge)}</span>
       <h3 class="game-card-title">
         <button type="button" class="game-card-link" onclick="window.selectGame('${g.id}')">${escapeHtml(g.title)}</button>
       </h3>
@@ -483,13 +534,13 @@ const DASHBOARD_TABS = [
   { id: 'sens', label: 'Sens & crosshairs', icon: 'crosshair', panel: 'tabContentSens' },
 ];
 
-// PS5 Tempest 3D headphone EQ: one calibrated 5-band curve for every title
+// PS5 Tempest 3D headphone EQ: one general 5-band starting curve, the same for every title
 const PS5_BANDS = [
-  { freq: '100 Hz', gain: -3, label: 'Mud cut' },
-  { freq: '400 Hz', gain: -1, label: 'Debris' },
-  { freq: '1 kHz', gain: 0, label: 'Comms' },
-  { freq: '4 kHz', gain: 6, label: 'Footsteps' },
-  { freq: '10 kHz', gain: -3, label: 'Gun ring' },
+  { freq: '100 Hz', gain: -3 },
+  { freq: '400 Hz', gain: -1 },
+  { freq: '1 kHz', gain: 0 },
+  { freq: '4 kHz', gain: 6 },
+  { freq: '10 kHz', gain: -3 },
 ];
 
 const specGrid = (items) => `
@@ -505,7 +556,7 @@ const bandGrid = (bands, extraClass = '') => `
       <li class="band${b.gain > 0 ? ' is-boost' : ''}">
         <span class="band-freq mono">${escapeHtml(b.freq)}</span>
         <span class="band-gain mono">${formatGain(b.gain)}</span>
-        <span class="band-label" title="${escapeHtml(b.label)}">${escapeHtml(b.label)}</span>
+        <span class="band-label">${escapeHtml(bandLabel(b.freq))}</span>
       </li>`
       )
       .join('')}
@@ -514,18 +565,18 @@ const bandGrid = (bands, extraClass = '') => `
 function gearCardHtml(item, { compact = false } = {}) {
   return `
     <article class="card gear-card">
-      <p class="eyebrow mono">${escapeHtml(item.categoryLabel)}</p>
+      <p class="muted small">${escapeHtml(item.categoryLabel)}</p>
       <h3 class="gear-title">${escapeHtml(item.title)}</h3>
       <p class="small ink">${escapeHtml(item.tag)}</p>
       <p class="muted small">${escapeHtml(item.desc)}</p>
-      ${compact ? '' : `<p class="muted small mono gear-specs">${escapeHtml(item.specs)}</p>`}
+      ${compact ? '' : `<p class="muted small gear-specs">${escapeHtml(item.specs)}</p>`}
       <div class="gear-foot">
-        <span class="gear-price mono">${escapeHtml(item.price)}</span>
-        <span class="gear-rating small muted">${icon('star')}<span class="sr-only">Rated </span>${escapeHtml(item.rating)}</span>
+        <span class="gear-price mono" title="Typical price; check the retailer">${escapeHtml(item.price)}</span>
         <a href="${sanitizeUrl(item.link)}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-primary btn-sm push-right">
-          Check deal<span class="sr-only"> for ${escapeHtml(item.title)} (opens in a new tab)</span>
+          View on Amazon<span class="sr-only"> for ${escapeHtml(item.title)} (affiliate link, opens in a new tab)</span>
         </a>
       </div>
+      <p class="muted small gear-disclosure">Affiliate link: we may earn a commission. As an Amazon Associate I earn from qualifying purchases.</p>
     </article>`;
 }
 
@@ -535,7 +586,7 @@ function renderContextualGearHtml(gearIds = [], category, heading) {
   if (items.length === 0) return '';
   return `
     <div class="dash-block">
-      <h4 class="eyebrow mono">${escapeHtml(heading)}</h4>
+      <h4 class="feature-title">${escapeHtml(heading)}</h4>
       <div class="gear-grid gear-grid-compact">${items.map((item) => gearCardHtml(item, { compact: true })).join('')}</div>
     </div>`;
 }
@@ -552,11 +603,14 @@ function renderGameDashboard() {
   dashboard.innerHTML = `
     <div class="section-head section-head-row">
       <div>
-        <p class="eyebrow mono">Selected game · ${escapeHtml(game.genre)} · ${escapeHtml(game.engine)}</p>
         <h2 class="section-title" id="dashboardGameTitle" tabindex="-1">${escapeHtml(game.title)}</h2>
+        <p class="muted small">${escapeHtml(game.genre)} · ${escapeHtml(game.engine)}</p>
       </div>
-      <span class="tag">${escapeHtml(game.badge)}</span>
+      ${evidencePill(game)}
     </div>
+    ${(game.evidence?.status || 'untested') === 'untested'
+      ? `<p class="note">${icon('info')}<span>We haven't measured or blind-tested this profile yet. Treat these numbers as a starting point and adjust by ear.</span></p>`
+      : ''}
 
     <div class="tabs" role="tablist" aria-label="${escapeHtml(game.shortName)} profiles" id="dashboardTabs">
       ${DASHBOARD_TABS.map((t) => {
@@ -580,10 +634,10 @@ function renderGameDashboard() {
         <button type="button" class="btn" onclick="window.downloadPeaceConfig('${game.id}')">${icon('download')}Download .peace (Peace GUI)</button>
         <button type="button" class="btn" onclick="window.copyApoTxtConfig('${game.id}')">${icon('copy')}Copy config.txt code</button>
         <button type="button" class="btn" onclick="window.copySonarValues('${game.id}')">${icon('copy')}Copy Sonar values</button>
-        <button type="button" class="btn" onclick="window.copyDolbyValues('${game.id}')">${icon('copy')}Copy Dolby Atmos</button>
+        <button type="button" class="btn" onclick="window.copyDolbyValues('${game.id}')">${icon('copy')}Copy Dolby Access EQ (approximate)</button>
       </div>
 
-      <p class="note">${icon('info')}<span>New to Equalizer APO or Peace GUI? <a href="#softwareSection">Read the 2-minute setup guide</a>.</span></p>
+      <p class="note">${icon('info')}<span>New to Equalizer APO or Peace GUI? <a href="#softwareSection">Read the setup guide</a>.</span></p>
 
       ${renderContextualGearHtml(game.recommendedGear, 'audio', 'Recommended audio gear for this profile')}
     </div>
@@ -591,7 +645,7 @@ function renderGameDashboard() {
     <!-- Tab 2: Controller -->
     <div class="tab-panel" id="tabContentController" role="tabpanel" aria-labelledby="dashTab-controller" tabindex="0"${activeDashboardTab === 'controller' ? '' : ' hidden'}>
       <h3 class="panel-title">${escapeHtml(cp.profileName)}</h3>
-      <p class="muted">Optimized deadzone threshold and acceleration curve targeting micro-adjustments with zero stick drift.</p>
+      <p class="muted">Starting values for deadzone and response curve. If your sticks drift, raise the deadzone a step at a time until the drift stops.</p>
       ${specGrid([
         ['Response curve', cp.curveType],
         ['Left stick deadzone', cp.leftStickDeadzoneMin],
@@ -599,7 +653,6 @@ function renderGameDashboard() {
         ['Trigger threshold', cp.leftTriggerDeadzone],
       ])}
       <div class="button-row">
-        ${cp.steamConfigCode ? `<a href="${sanitizeUrl(cp.steamConfigCode)}" class="btn btn-primary">${icon('external-link')}Apply Steam Input config</a>` : ''}
         ${cp.ds4xmlSnippet ? `<button type="button" class="btn" onclick="window.copyDs4Config('${game.id}')">${icon('copy')}Copy DS4Windows XML</button>` : ''}
         <button type="button" class="btn" onclick="window.copyControllerValues('${game.id}')">${icon('copy')}Copy deadzone specs</button>
       </div>
@@ -617,14 +670,14 @@ function renderGameDashboard() {
         <div class="card console-card">
           <div class="console-card-head">
             <h4 class="feature-title">PlayStation 5 (Tempest 3D)</h4>
-            <span class="tag">Native 5-band EQ</span>
+            <span class="tag">Built-in 5-band EQ</span>
           </div>
           <ol class="step-list">
-            <li>Plug your headset into the DualSense controller jack or a PS5 USB port.</li>
-            <li>Go to <strong class="ink">Settings &gt; Sound &gt; Audio Output &gt; Headphone Equalizer</strong>.</li>
-            <li>Select a <strong class="ink">Custom Preset</strong> and set the 5 sliders:</li>
+            <li>${stepDie(0)}<span>Plug your headset into the DualSense controller jack or a PS5 USB port.</span></li>
+            <li>${stepDie(1)}<span>Go to <strong class="ink">Settings &gt; Sound &gt; Audio Output &gt; Headphone Equalizer</strong>.</span></li>
+            <li>${stepDie(2)}<span>Select a <strong class="ink">Custom Preset</strong> and set the 5 sliders:</span></li>
           </ol>
-          <p class="eyebrow mono">Calibrated PS5 sliders for ${escapeHtml(game.shortName)}</p>
+          <p class="muted small">General starting curve (the same for every game; the PS5 only has 5 bands):</p>
           ${bandGrid(PS5_BANDS, 'band-grid-5')}
           <p class="muted small">In-game mix: open ${escapeHtml(game.shortName)} settings &gt; Audio and set Master Audio Mix to <strong class="ink">${escapeHtml(ap.targetMix)}</strong>.</p>
         </div>
@@ -632,21 +685,21 @@ function renderGameDashboard() {
         <div class="card console-card">
           <div class="console-card-head">
             <h4 class="feature-title">Xbox Series X|S and One (Dolby Access)</h4>
-            <span class="tag">10-band Atmos EQ</span>
+            <span class="tag">Dolby Access app</span>
           </div>
           <ol class="step-list">
-            <li>Download the free <strong class="ink">Dolby Access</strong> app from the Xbox Store.</li>
-            <li>In Xbox Settings &gt; General &gt; Volume &amp; audio output, set Headset audio to <strong class="ink">Dolby Atmos for Headphones</strong>.</li>
-            <li>Open Dolby Access &gt; Settings &gt; Custom 1 and enter this 10-band curve:</li>
+            <li>${stepDie(0)}<span>Download the free <strong class="ink">Dolby Access</strong> app from the Xbox Store.</span></li>
+            <li>${stepDie(1)}<span>In Xbox Settings &gt; General &gt; Volume &amp; audio output, set Headset audio to <strong class="ink">Dolby Atmos for Headphones</strong>.</span></li>
+            <li>${stepDie(2)}<span>If your version of Dolby Access has a custom equalizer, set its sliders as close to these values as it allows:</span></li>
           </ol>
-          <p class="eyebrow mono">Calibrated Dolby Access settings</p>
-          <pre class="code-block code-block-wrap"><code>${escapeHtml(ap.dolbyValues)}</code></pre>
+          <p class="muted small">Approximate: Dolby's sliders may not sit at exactly these frequencies.</p>
+          <pre class="code-block code-block-wrap"><code>${escapeHtml(dolbyApproxValues(ap.bands))}</code></pre>
           <p class="muted small">In-game mix: open ${escapeHtml(game.shortName)} settings &gt; Audio and set Master Audio Mix to <strong class="ink">${escapeHtml(ap.targetMix)}</strong>.</p>
         </div>
       </div>
 
       <div class="dash-block">
-        <h4 class="eyebrow mono">In-game controller settings (PS5 / Xbox menu)</h4>
+        <h4 class="feature-title">In-game controller settings (PS5 / Xbox menu)</h4>
         ${specGrid([
           ['Response curve type', cp.curveType],
           ['Left stick min deadzone', cp.leftStickDeadzoneMin],
@@ -666,8 +719,9 @@ function renderGameDashboard() {
       <div class="config-head">
         <h3 class="panel-title mono">${escapeHtml(game.configProfile.fileName)}</h3>
         <span class="tag">${escapeHtml(game.engine)}</span>
-        <span class="tag push-right">Plain-text preset · no ban risk</span>
+        <span class="tag push-right">Plain-text settings file</span>
       </div>
+      <p class="note">${icon('info')}<span>Back up your original file first. Games can reset or ignore these settings after a patch.</span></p>
       <p class="config-path small muted">
         <span>Target path:</span>
         <code>${escapeHtml(game.configProfile.targetPath)}</code>
@@ -693,7 +747,7 @@ function renderGameDashboard() {
       </div>
 
       <div class="dash-block">
-        <h4 class="eyebrow mono">Installation and performance tips</h4>
+        <h4 class="feature-title">Installation and performance tips</h4>
         <ul class="tips-list">
           ${game.configProfile.fpsTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}
         </ul>
@@ -702,8 +756,8 @@ function renderGameDashboard() {
 
     <!-- Tab 5: Sens & Crosshairs -->
     <div class="tab-panel" id="tabContentSens" role="tabpanel" aria-labelledby="dashTab-sens" tabindex="0"${activeDashboardTab === 'sens' ? '' : ' hidden'}>
-      <h3 class="panel-title">Sensitivity and pro crosshair codes</h3>
-      <p class="muted">Verified competitive sensitivity multipliers and ready-to-import crosshair codes.</p>
+      <h3 class="panel-title">Sensitivity starting points</h3>
+      <p class="muted">Suggested starting points, not specific pro players' settings. Adjust to your own aim.</p>
       ${specGrid([
         ['Horizontal / base sens', cp.horizontalSens],
         ['Vertical / ADS multiplier', cp.verticalSens],
@@ -750,18 +804,18 @@ function renderSoftwareGuide() {
       </div>
 
       <p class="muted small">${escapeHtml(tool.description)}</p>
-      <p class="small"><strong class="ink">Why you need it:</strong> <span class="muted">${escapeHtml(tool.whyNeedIt)}</span></p>
+      <p class="small muted">${escapeHtml(tool.whyNeedIt)}</p>
 
-      <h4 class="eyebrow mono">Step-by-step setup</h4>
+      <h4 class="feature-title">Setup</h4>
       <ol class="step-list">
-        ${tool.steps.map((s) => `<li>${s}</li>`).join('')}
+        ${tool.steps.map((s, i) => `<li>${stepDie(i)}<span>${s}</span></li>`).join('')}
       </ol>
 
       ${
         tool.troubleshooting && tool.troubleshooting.length > 0
           ? `
         <div class="callout is-warn">
-          <strong class="ink">Tips and troubleshooting</strong>
+          <strong class="ink">If it doesn't work</strong>
           <ul class="tips-list">
             ${tool.troubleshooting.map((t) => `<li>${t}</li>`).join('')}
           </ul>
@@ -797,7 +851,7 @@ function renderAudioSetupWizard() {
     return `
     <button type="button" class="setup-option${active ? ' active' : ''}" aria-pressed="${active}" onclick="window.selectAudioSetup('${s.id}')">
       ${icon(s.icon)}
-      <span class="eyebrow mono">${escapeHtml(s.category)}</span>
+      <span class="muted small">${escapeHtml(s.category)}</span>
       <span class="setup-option-title">${escapeHtml(s.shortTitle)}</span>
       <span class="muted small">${escapeHtml(s.badge)}</span>
     </button>`;
@@ -824,13 +878,13 @@ function renderAudioSetupWizard() {
 
     <div class="setup-columns">
       <div>
-        <h4 class="eyebrow mono">Installation steps</h4>
+        <h4 class="feature-title">Installation steps</h4>
         <ol class="step-list">
-          ${setup.steps.map((st) => `<li>${st}</li>`).join('')}
+          ${setup.steps.map((st, i) => `<li>${stepDie(i)}<span>${st}</span></li>`).join('')}
         </ol>
       </div>
       <div>
-        <h4 class="eyebrow mono">Windows sound settings (mmsys.cpl)</h4>
+        <h4 class="feature-title">Windows sound settings (mmsys.cpl)</h4>
         <ul class="tips-list">
           ${setup.windowsSettings.map((ws) => `<li>${ws}</li>`).join('')}
         </ul>
@@ -914,6 +968,7 @@ window.downloadApoTxtConfig = function (gameId) {
 # Game: ${game.title}
 # Profile: ${game.audioProfile.profileName}
 # Target Mix: ${game.audioProfile.targetMix}
+# Status: untested starting point. Adjust by ear for your headphones.
 #
 # QUICK INSTALLATION:
 # Option 1: Open C:\\Program Files\\EqualizerAPO\\config\\config.txt in Notepad,
@@ -923,8 +978,7 @@ window.downloadApoTxtConfig = function (gameId) {
 #           Include: ${fileSlug(game.shortName)}_eq.txt
 # ==============================================================================
 
-Preamp: -3.0 dB
-${game.audioProfile.peaceConfig}
+${apoConfigText(game.audioProfile.bands)}
 `;
   downloadTextFile(`${fileSlug(game.shortName)}_eq.txt`, content);
 };
@@ -932,9 +986,8 @@ ${game.audioProfile.peaceConfig}
 window.copyApoTxtConfig = function (gameId) {
   const game = findGame(gameId);
   if (!game) return;
-  const content = `# Dangling Dice Gaming Lab™ — ${game.shortName} Footstep Audio EQ
-Preamp: -3.0 dB
-${game.audioProfile.peaceConfig}`;
+  const content = `# Dangling Dice — ${game.shortName} footstep EQ (untested starting point)
+${apoConfigText(game.audioProfile.bands)}`;
   copyToClipboard(content, `Copied Equalizer APO config text for ${game.shortName}`);
 };
 
@@ -947,9 +1000,8 @@ Discord: https://discord.gg/uFYMQahNZz
 
 WHAT IS EQUALIZER APO?
 ----------------------
-Equalizer APO is a 100% free, open-source 32-bit floating-point parametric
-audio engine that hooks directly into the Windows audio pipeline with 0ms
-latency and zero CPU overhead.
+Equalizer APO is a free, open-source system-wide equalizer for Windows.
+It adds very little delay or CPU load.
 
 WHAT IS PEACE GUI?
 ------------------
@@ -988,7 +1040,7 @@ STEP 3: HOW TO USE THE .TXT OR .PEACE FILES
     3. Open "config.txt" in Notepad from that same folder.
     4. Add this single line to the bottom:
        Include: warzone_eq.txt
-    5. Press Ctrl + S. The changes take effect immediately in real-time!
+    5. Press Ctrl + S. The change applies straight away.
 
 ------------------------------------------------------------------------------
 TROUBLESHOOTING & COMMON FIXES
@@ -1003,8 +1055,8 @@ FIX:
 
 PROBLEM: "My volume is clipping or distorting when firing weapons."
 FIX:
-  Always keep the "Preamp" slider set to at least -3.0 dB to give the audio
-  stream digital headroom for our footstep frequency boosts.
+  Set the "Preamp" slider at least as low as the biggest boost in the
+  profile (our files do this for you) so boosted bands can't clip.
 
 Need help or want custom EQ for your specific headset?
 Join our Discord: https://discord.gg/uFYMQahNZz
@@ -1016,19 +1068,19 @@ Join our Discord: https://discord.gg/uFYMQahNZz
 window.downloadPeaceConfig = function (gameId) {
   const game = findGame(gameId);
   if (!game) return;
-  downloadTextFile(`${fileSlug(game.shortName)}_peace_eq.peace`, game.audioProfile.peaceConfig);
+  downloadTextFile(`${fileSlug(game.shortName)}_peace_eq.peace`, apoConfigText(game.audioProfile.bands));
 };
 
 window.copySonarValues = function (gameId) {
   const game = findGame(gameId);
   if (!game) return;
-  copyToClipboard(game.audioProfile.sonarValues.join('\n'), 'Copied SteelSeries Sonar parametric values');
+  copyToClipboard(sonarValues(game.audioProfile.bands).join('\n'), 'Copied SteelSeries Sonar parametric values');
 };
 
 window.copyDolbyValues = function (gameId) {
   const game = findGame(gameId);
   if (!game) return;
-  copyToClipboard(game.audioProfile.dolbyValues, 'Copied Dolby Atmos settings');
+  copyToClipboard(dolbyApproxValues(game.audioProfile.bands), 'Copied approximate Dolby Access EQ values');
 };
 
 window.copyDs4Config = function (gameId) {
@@ -1081,14 +1133,14 @@ function buildConsoleGuide(game) {
     `================================================================================\n\n` +
     `[PLAYSTATION 5] TEMPEST 3D NATIVE 5-BAND EQ\n` +
     `Location: Settings > Sound > Audio Output > Headphone Equalizer > Custom\n` +
-    `  • 100 Hz:  -3 dB (Cuts sub-bass mud and explosion artillery rumble)\n` +
-    `  • 400 Hz:  -1 dB (Clears voice / debris clutter)\n` +
-    `  • 1 kHz:    0 dB (Natural team comms & weapon reloads)\n` +
-    `  • 4 kHz:   +6 dB (CRITICAL: Isolates footsteps, tile clicks & broken glass)\n` +
-    `  • 10 kHz:  -3 dB (Tames shrill gunshot ear fatigue)\n\n` +
-    `[XBOX] SERIES X|S & ONE (DOLBY ACCESS 10-BAND EQ)\n` +
-    `Location: Xbox Store > Dolby Access app > Settings > Custom 1\n` +
-    `  • Values: ${game.audioProfile.dolbyValues}\n\n` +
+    `  • 100 Hz:  -3 dB (less low-end rumble)\n` +
+    `  • 400 Hz:  -1 dB (slightly less boxy)\n` +
+    `  • 1 kHz:    0 dB (unchanged)\n` +
+    `  • 4 kHz:   +6 dB (upper mids, where much footstep detail sits)\n` +
+    `  • 10 kHz:  -3 dB (softens harsh treble)\n\n` +
+    `[XBOX] SERIES X|S & ONE (DOLBY ACCESS)\n` +
+    `Location: Xbox Store > Dolby Access app\n` +
+    `  • Approximate values (if your Dolby Access version has a custom EQ): ${dolbyApproxValues(game.audioProfile.bands)}\n\n` +
     `[CONTROLLER] CONSOLE IN-GAME CONTROLLER SETTINGS\n` +
     `  • Response Curve: ${cp.curveType}\n` +
     `  • Left Stick Deadzone: ${cp.leftStickDeadzoneMin}\n` +
@@ -1292,281 +1344,6 @@ document.addEventListener('DOMContentLoaded', () => {
     resizeFrame = requestAnimationFrame(redrawCharts);
   });
 });
-
-// ============================================================================
-// Provably Fair Dice Arena & Duels Engine
-// Commit-reveal: the SHA-256 of the next server seed is published before the roll,
-// the seed itself is revealed after, and both rolls derive from HMAC-SHA256(seed, clientSeed:nonce).
-// ============================================================================
-let arenaState = {
-  playerScore: 0,
-  botScore: 0,
-  streak: Number(localStorage.getItem('dds_dice_streak') || 0),
-  nonce: 1,
-  isRolling: false,
-  clientSeed: '',
-  nextServerSeed: null,
-  nextServerHash: null,
-};
-
-const randomHex = (bytes) =>
-  Array.from(crypto.getRandomValues(new Uint8Array(bytes)))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-
-function setText(id, text) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
-}
-
-function updateStreakBadge() {
-  setText('arenaStreakCount', arenaState.streak);
-}
-
-function randomizeClientSeed() {
-  const input = document.getElementById('arenaClientSeed');
-  if (input) {
-    input.value = `seed_${randomHex(8)}`;
-    showToast('New random client seed generated');
-  }
-}
-
-function toggleProofDetails() {
-  const content = document.getElementById('proofDetailsContent');
-  const btn = document.getElementById('proofToggleBtn');
-  if (content) {
-    const isHidden = content.style.display === 'none';
-    content.style.display = isHidden ? 'grid' : 'none';
-    if (btn) {
-      btn.setAttribute('aria-expanded', String(isHidden));
-      btn.classList.toggle('is-open', isHidden);
-    }
-  }
-}
-
-async function computeHmacSha256Browser(keyStr, messageStr) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(keyStr),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const signature = await crypto.subtle.sign('HMAC', key, enc.encode(messageStr));
-  return Array.from(new Uint8Array(signature))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-async function computeSha256Browser(text) {
-  const enc = new TextEncoder();
-  const hash = await crypto.subtle.digest('SHA-256', enc.encode(text));
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-// Generate and publish the commitment for the next roll
-async function prepareNextCommitment() {
-  arenaState.nextServerSeed = randomHex(32);
-  arenaState.nextServerHash = await computeSha256Browser(arenaState.nextServerSeed);
-  setText('proofNextHash', arenaState.nextServerHash);
-}
-
-async function playDiceDuel() {
-  if (arenaState.isRolling) return;
-  arenaState.isRolling = true;
-
-  const diceSides = parseInt(document.getElementById('arenaDiceType')?.value || '20', 10);
-  const clientSeed = document.getElementById('arenaClientSeed')?.value?.trim() || 'default_seed';
-  arenaState.clientSeed = clientSeed;
-
-  const rollBtn = document.getElementById('rollDiceDuelBtn');
-  const pBox = document.getElementById('playerDiceBox');
-  const bBox = document.getElementById('botDiceBox');
-  const pRoll = document.getElementById('playerRollNum');
-  const bRoll = document.getElementById('botRollNum');
-  const pCard = document.getElementById('playerOneCard');
-  const bCard = document.getElementById('playerTwoCard');
-  const banner = document.getElementById('duelMatchBanner');
-  const bannerText = document.getElementById('duelMatchText');
-
-  if (rollBtn) rollBtn.disabled = true;
-  if (pBox) pBox.classList.add('is-rolling');
-  if (bBox) bBox.classList.add('is-rolling');
-  if (pCard) pCard.className = 'duel-player';
-  if (bCard) bCard.className = 'duel-player';
-  if (banner) banner.style.display = 'none';
-
-  // Haptic feedback
-  if ('vibrate' in navigator) navigator.vibrate(50);
-
-  // Animate rolls for ~750ms
-  const shakeInterval = setInterval(() => {
-    if (pRoll) pRoll.textContent = Math.floor(Math.random() * diceSides) + 1;
-    if (bRoll) bRoll.textContent = Math.floor(Math.random() * diceSides) + 1;
-  }, 75);
-
-  if (!arenaState.nextServerSeed) await prepareNextCommitment();
-  const serverSeed = arenaState.nextServerSeed;
-  const serverHash = arenaState.nextServerHash;
-  const nonce = arenaState.nonce;
-  const message = `${clientSeed}:${nonce}`;
-  const hmacSig = await computeHmacSha256Browser(serverSeed, message);
-
-  setTimeout(async () => {
-    clearInterval(shakeInterval);
-    if (pBox) pBox.classList.remove('is-rolling');
-    if (bBox) bBox.classList.remove('is-rolling');
-
-    // Deterministic dice derivation from HMAC
-    const pVal = (parseInt(hmacSig.slice(0, 8), 16) % diceSides) + 1;
-    const bVal = (parseInt(hmacSig.slice(8, 16), 16) % diceSides) + 1;
-
-    if (pRoll) pRoll.textContent = pVal;
-    if (bRoll) bRoll.textContent = bVal;
-
-    arenaState.nonce++;
-
-    // Reveal this roll's proof, then commit to the next one
-    setText('proofServerHash', serverHash);
-    setText('proofServerSeed', serverSeed);
-    setText('proofMessage', message);
-    setText('proofHmac', hmacSig);
-    prepareNextCommitment();
-
-    // Evaluate Round
-    if (pVal > bVal) {
-      arenaState.playerScore++;
-      if (pCard) pCard.classList.add('is-winner');
-      if (bCard) bCard.classList.add('is-loser');
-      showToast(`Round won: you rolled ${pVal} vs Byte's ${bVal}`, 'success');
-    } else if (bVal > pVal) {
-      arenaState.botScore++;
-      if (bCard) bCard.classList.add('is-winner');
-      if (pCard) pCard.classList.add('is-loser');
-      showToast(`Round lost: Byte rolled ${bVal} vs your ${pVal}`);
-    } else {
-      showToast(`Tie at ${pVal}`);
-    }
-
-    setText('playerScoreBadge', `Rounds won: ${arenaState.playerScore}`);
-    setText('botScoreBadge', `Rounds won: ${arenaState.botScore}`);
-
-    // Check Match Completion (Best of 3)
-    if (arenaState.playerScore >= 2 || arenaState.botScore >= 2) {
-      if (banner) banner.style.display = 'block';
-      if (arenaState.playerScore >= 2) {
-        arenaState.streak++;
-        localStorage.setItem('dds_dice_streak', arenaState.streak);
-        if (banner) {
-          banner.className = 'callout duel-banner is-ok';
-          bannerText.textContent = `Match victory: you beat Byte 2-${arenaState.botScore}. Streak: ${arenaState.streak}`;
-        }
-        submitLeaderboardScore(arenaState.streak);
-      } else {
-        arenaState.streak = 0;
-        localStorage.setItem('dds_dice_streak', 0);
-        if (banner) {
-          banner.className = 'callout duel-banner is-error';
-          bannerText.textContent = `Match defeat: Byte took it 2-${arenaState.playerScore}. Streak reset.`;
-        }
-      }
-      updateStreakBadge();
-      // Reset match scores
-      arenaState.playerScore = 0;
-      arenaState.botScore = 0;
-    }
-
-    if (rollBtn) rollBtn.disabled = false;
-    arenaState.isRolling = false;
-  }, 750);
-}
-
-/**
- * Global Dice Duel Leaderboard API Integration
- */
-const leaderboardMessage = (text) => `<li class="muted small">${escapeHtml(text)}</li>`;
-
-async function loadLeaderboardStandings() {
-  const container = document.getElementById('arenaLeaderboardList');
-  if (!container) return;
-
-  try {
-    const res = await fetch(`${API_GATEWAY_URL}/v1/games/leaderboard/dice_duel`);
-    if (!res.ok) {
-      container.innerHTML = leaderboardMessage('Leaderboard ready for new champion rolls.');
-      return;
-    }
-    const json = await res.json();
-    const list = json?.data?.leaderboard || [];
-    renderLeaderboardUi(list);
-  } catch (err) {
-    container.innerHTML = leaderboardMessage('Standings are temporarily unavailable.');
-  }
-}
-
-function renderLeaderboardUi(standings = []) {
-  const container = document.getElementById('arenaLeaderboardList');
-  if (!container) return;
-
-  if (!standings || standings.length === 0) {
-    container.innerHTML = leaderboardMessage('No duel champions recorded yet. Claim rank #1.');
-    return;
-  }
-
-  // Player names come from the API (user-submitted): always escape
-  container.innerHTML = standings
-    .slice(0, 5)
-    .map((item, idx) => `
-      <li class="leaderboard-row${idx === 0 ? ' is-first' : ''}">
-        <span class="mono muted">#${idx + 1}</span>
-        <span class="ink">${escapeHtml(String(item.playerName || 'Anonymous').slice(0, 18))}</span>
-        <span class="mono push-right">Streak ${Number(item.score) || 0}</span>
-      </li>
-    `)
-    .join('');
-}
-
-async function submitLeaderboardScore(streak) {
-  if (!streak || streak < 1) return;
-  const storedName = localStorage.getItem('dds_player_callsign') || 'Studio Champion';
-
-  try {
-    const res = await fetch(`${API_GATEWAY_URL}/v1/games/leaderboard/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        gameId: 'dice_duel',
-        playerName: storedName,
-        score: streak,
-        stats: {
-          clientSeed: arenaState.clientSeed,
-          roundsWon: arenaState.playerScore,
-          mode: 'provably-fair',
-        },
-      }),
-    });
-    if (res.ok) {
-      showToast(`Win streak of ${streak} recorded to the global leaderboard`, 'success');
-      loadLeaderboardStandings();
-    }
-  } catch (err) {
-    console.debug('[Leaderboard Submit]', err.message);
-  }
-}
-
-// Global Exports
-window.randomizeClientSeed = randomizeClientSeed;
-window.toggleProofDetails = toggleProofDetails;
-window.playDiceDuel = playDiceDuel;
-window.refreshLeaderboard = loadLeaderboardStandings;
-
-// Initialize streak count, the first fairness commitment and the live leaderboard on boot
-updateStreakBadge();
-prepareNextCommitment();
-loadLeaderboardStandings();
 
 // Shared ecosystem shell behavior + hidden staff command palette (Ctrl+K)
 initStudioShell();

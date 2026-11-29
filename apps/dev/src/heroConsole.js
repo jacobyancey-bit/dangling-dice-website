@@ -25,8 +25,7 @@ async function checkHealth(statusEl) {
     const data = await res.json().catch(() => ({}));
     const healthy = res.ok && data.status === 'healthy';
     setState(statusEl, healthy ? 'is-ok' : 'is-error');
-    const engines = Array.isArray(data.engines) ? `, ${data.engines.length} engines` : '';
-    statusEl.textContent = healthy ? `Online · ${ms} ms${engines}` : `Degraded (HTTP ${res.status})`;
+    statusEl.textContent = healthy ? `Online · ${ms} ms` : `Degraded (HTTP ${res.status})`;
   } catch {
     setState(statusEl, 'is-error');
     statusEl.textContent = 'Unreachable';

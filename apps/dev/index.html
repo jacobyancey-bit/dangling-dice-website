@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Free Developer APIs &amp; Online Sandboxes: Schema, GIS, PII Redaction | Dangling Dice Dev</title>
-  <meta name="description" content="Try REST APIs for JSON-to-Zod schema inference, land acreage math, PII redaction, loan amortization and music theory in your browser. Also on RapidAPI." />
+  <title>Schema Converter &amp; PII Redaction APIs | Dangling Dice Dev</title>
+  <meta name="description" content="REST APIs to turn JSON or SQL into TypeScript, Zod and SQL schemas, and to mask emails, phone numbers and card numbers in logs. Try them in your browser. Also on RapidAPI." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="https://dev.dangling-dice-studios.com/" />
 
@@ -28,8 +28,8 @@
   <!-- Open Graph / Social SEO -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dev.dangling-dice-studios.com/" />
-  <meta property="og:title" content="Free developer APIs &amp; online sandboxes | Dangling Dice Dev" />
-  <meta property="og:description" content="REST APIs for schema inference, GIS acreage, PII redaction, finance and music, with free in-browser sandboxes." />
+  <meta property="og:title" content="Schema converter &amp; PII redaction APIs | Dangling Dice Dev" />
+  <meta property="og:description" content="REST APIs for schema conversion and personal-data redaction, with in-browser test requests." />
   <meta property="og:image" content="https://dangling-dice-studios.com/images/banner.jpg" />
 
   <!-- Schema.org Structured Metadata (JSON-LD) -->
@@ -40,12 +40,12 @@
       {
         "@type": "WebApplication",
         "@id": "https://dev.dangling-dice-studios.com/#app",
-        "name": "Dangling Dice Dev Suite™",
+        "name": "Dangling Dice Dev",
         "url": "https://dev.dangling-dice-studios.com/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "All",
         "browserRequirements": "Requires JavaScript",
-        "description": "Developer sandboxes, REST API microservices, GIS land parcel calculators, schema transformers, and Railway microservice execution.",
+        "description": "REST APIs for converting JSON and SQL schemas and for redacting personal data from text and logs, with in-browser test requests.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -65,7 +65,7 @@
   <header class="dds-shell" data-dds-shell="dev">
     <div class="dds-shell-inner">
       <a class="dds-shell-brand" href="https://dangling-dice-studios.com/">
-        <svg class="icon icon-dice-5 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M16 8h.01" /><path d="M8 8h.01" /><path d="M8 16h.01" /><path d="M16 16h.01" /><path d="M12 12h.01" /></svg>
+        <svg class="icon icon-dice-4 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M16 8h.01" /><path d="M8 8h.01" /><path d="M8 16h.01" /><path d="M16 16h.01" /></svg>
         <span class="dds-shell-name">Dangling Dice Studios</span><span class="dds-shell-sep" aria-hidden="true">/</span><span class="dds-shell-site">dev</span>
       </a>
       <nav class="dds-shell-nav" aria-label="Studio subdomains">
@@ -93,11 +93,10 @@
     <!-- Asymmetric split hero: value proposition left, live gateway console right -->
     <section class="container hero-split" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="eyebrow mono">REST compute · OpenAPI 3.0 · no cold starts</p>
-        <h1 id="heroTitle">Serverless developer sandboxes and a cloud API gateway</h1>
+        <h1 id="heroTitle">Small APIs for schema conversion and PII redaction</h1>
         <p class="lead">
-          Test schema inference, GIS acreage polygons, PII log redaction and loan amortization against the live
-          production gateway, straight from your browser. No account, no card.
+          Turn JSON into TypeScript, Zod or SQL, and mask emails, phone numbers and card numbers in logs before you store
+          them. Try both here with real requests. No account needed to try them.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#sandboxes"><span data-icon="terminal"></span>Open the sandboxes</a>
@@ -105,19 +104,18 @@
         </div>
         <dl class="hero-stats">
           <div class="hero-stat"><dt>Documented endpoints</dt><dd class="metric">%DDS_ENDPOINT_COUNT%</dd></div>
-          <div class="hero-stat"><dt>Interactive sandboxes</dt><dd class="metric">4</dd></div>
+          <div class="hero-stat"><dt>Main APIs</dt><dd class="metric">2</dd></div>
           <div class="hero-stat"><dt>Free tier</dt><dd class="metric">100 req/mo</dd></div>
         </dl>
       </div>
 
       <div class="card hero-tool" aria-labelledby="consoleTitle">
         <div class="console-head">
-          <h2 id="consoleTitle" class="console-title">Live gateway console</h2>
+          <h2 id="consoleTitle" class="console-title">Try a request</h2>
           <span id="heroGatewayStatus" class="status-dot is-pending" role="status">Checking…</span>
         </div>
         <div class="segmented" role="group" aria-label="Request preset">
           <button type="button" class="segmented-btn" data-hero-preset="privacy_redact" aria-pressed="true">Redact PII</button>
-          <button type="button" class="segmented-btn" data-hero-preset="games_dice" aria-pressed="false">Roll dice</button>
           <button type="button" class="segmented-btn" data-hero-preset="schema_infer" aria-pressed="false">Infer schema</button>
         </div>
         <div class="console-request mono" id="heroRequestLine">POST /v1/privacy/redact</div>
@@ -137,15 +135,13 @@
     <section id="rapidapi" class="container panel-section" aria-labelledby="rapidapiTitle">
       <header class="section-head section-head-row">
         <div>
-          <p class="eyebrow mono">RapidAPI marketplace</p>
-          <h2 class="section-title" id="rapidapiTitle">Developer APIs</h2>
-          <p class="muted">Each API is listed on RapidAPI with free and paid plans. Try any of them here first.</p>
+          <h2 class="section-title" id="rapidapiTitle">The APIs</h2>
+          <p class="muted">Both are also listed on RapidAPI with free and paid plans. Try them here first.</p>
         </div>
         <a href="https://rapidapi.com/user/JacobYancey-zSna1bjQ-" target="_blank" rel="noopener noreferrer" class="btn btn-sm">All APIs on RapidAPI<span class="sr-only"> (opens in a new tab)</span></a>
       </header>
       <div class="engine-grid">
         <article class="card engine-card">
-          <p class="eyebrow mono">Schema & database tools</p>
           <h3 class="tool-title">JSON &amp; SQL schema converter</h3>
           <p class="muted small">Generate TypeScript types, Zod validators and SQL table definitions from JSON or SQL input.</p>
           <div class="engine-actions">
@@ -155,17 +151,6 @@
           </div>
         </article>
         <article class="card engine-card">
-          <p class="eyebrow mono">Maps &amp; GPS</p>
-          <h3 class="tool-title">Land acreage &amp; GPS calculator</h3>
-          <p class="muted small">Calculate acreage, hectares, square footage, perimeter and GPS distance from map coordinates.</p>
-          <div class="engine-actions">
-            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/gis-land-acreage-polygon-math-and-gps-api" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View on RapidAPI<span class="sr-only"> (Land acreage and GPS calculator, opens in a new tab)</span></a>
-            <button type="button" class="btn btn-sm" onclick="openCloudSandbox('geo')"><span data-icon="play"></span>Test live</button>
-            <a href="/openapi-geo.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
-          </div>
-        </article>
-        <article class="card engine-card">
-          <p class="eyebrow mono">Data privacy</p>
           <h3 class="tool-title">Sensitive data &amp; log redactor</h3>
           <p class="muted small">Mask emails, SSNs, card numbers, phone numbers and secret keys in text and logs.</p>
           <div class="engine-actions">
@@ -174,34 +159,15 @@
             <a href="/openapi-privacy.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
           </div>
         </article>
-        <article class="card engine-card">
-          <p class="eyebrow mono">Finance</p>
-          <h3 class="tool-title">Loan payoff &amp; ROI calculator</h3>
-          <p class="muted small">Loan amortization schedules, extra-payment savings, compound interest and cash-flow projections.</p>
-          <div class="engine-actions">
-            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/financial-math-loan-amortization-and-cashflow-api" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View on RapidAPI<span class="sr-only"> (Loan payoff and ROI calculator, opens in a new tab)</span></a>
-            <button type="button" class="btn btn-sm" onclick="openCloudSandbox('finance')"><span data-icon="play"></span>Test live</button>
-            <a href="/openapi-finance.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
-          </div>
-        </article>
-        <article class="card engine-card">
-          <p class="eyebrow mono">Music theory</p>
-          <h3 class="tool-title">Chord progression &amp; MIDI generator</h3>
-          <p class="muted small">Chord progressions, scales, delay and reverb timing, and MIDI files from a key and style.</p>
-          <div class="engine-actions">
-            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/music-theory-chord-progression-and-midi-api" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View on RapidAPI<span class="sr-only"> (Chord progression and MIDI generator, opens in a new tab)</span></a>
-            <button type="button" class="btn btn-sm" onclick="openCloudSandbox('music')"><span data-icon="play"></span>Test live</button>
-            <a href="/openapi-music.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
-          </div>
-        </article>
       </div>
+      <p class="muted small">Also on RapidAPI: <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/gis-land-acreage-polygon-math-and-gps-api" target="_blank" rel="noopener noreferrer">land acreage &amp; GPS</a>, <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/financial-math-loan-amortization-and-cashflow-api" target="_blank" rel="noopener noreferrer">loan &amp; ROI</a> and <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/music-theory-chord-progression-and-midi-api" target="_blank" rel="noopener noreferrer">chord &amp; MIDI</a> APIs.</p>
       <noscript><p class="small muted">&ldquo;Test live&rdquo; needs JavaScript. The RapidAPI and OpenAPI links work without it.</p></noscript>
 
       <!-- Interactive cloud sandbox (runs against the live /v1/* API) -->
       <div id="cloudSandboxDrawer" class="card sandbox" style="display: none;" aria-labelledby="sandboxTitle">
         <div class="sandbox-head">
           <div>
-            <p id="sandboxBadge" class="eyebrow mono">Live cloud sandbox</p>
+            <p id="sandboxBadge" class="muted small">Live request</p>
             <h3 id="sandboxTitle" class="tool-title">API sandbox</h3>
           </div>
           <div class="button-row">
@@ -249,7 +215,7 @@
     <section id="sectionApiStudio" class="container panel-section" role="tabpanel" aria-labelledby="hubApiStudioBtn">
       <header class="section-head">
         <h2 class="section-title">Request runner &amp; multi-language code generator</h2>
-        <p class="muted">Calls the machine API gateway at <code>https://api.dangling-dice-studios.com</code> across origins with live CORS headers.</p>
+        <p class="muted">Sends real requests to <code>https://api.dangling-dice-studios.com</code> and shows the response, plus ready-to-copy code.</p>
       </header>
 
       <div class="toolbar">
@@ -308,7 +274,7 @@
         <div class="subcard-head">
           <div>
             <h3 class="subcard-title">Webhook tester &amp; HMAC-SHA256 inspector</h3>
-            <p class="muted small">Compute <code>X-Signature-SHA256</code> signatures and verify them with timing-safe comparisons to stop replay and spoofing attacks.</p>
+            <p class="muted small">Compute the <code>X-Signature-SHA256</code> header for a sample webhook so you can check your own verification code.</p>
           </div>
           <button type="button" class="btn" onclick="window.generateWebhookSignature()">Recompute signature</button>
         </div>
@@ -322,7 +288,7 @@
           </div>
           <div class="field">
             <label class="label" for="webhookSecretInput">Signing secret (shared key)</label>
-            <input type="text" id="webhookSecretInput" class="input mono" value="whsec_dangling_dice_live_secret_2026" oninput="window.generateWebhookSignature()" />
+            <input type="text" id="webhookSecretInput" class="input mono" value="whsec_example_not_a_real_secret" oninput="window.generateWebhookSignature()" />
           </div>
         </div>
 
@@ -331,7 +297,6 @@
           <div id="webhookSigDisplay" class="readout-value mono">sha256=computing...</div>
         </div>
 
-        <p class="note"><span data-icon="info"></span><span><strong>Defensive tip:</strong> always verify signatures with constant-time comparisons (<code>crypto.timingSafeEqual</code> in Node or <code>hmac.compare_digest</code> in Python) to prevent byte-by-byte timing attacks.</span></p>
       </div>
     </section>
 
@@ -383,7 +348,7 @@
 
         <div class="field">
           <label class="label" for="regexTestString">Test string</label>
-          <textarea id="regexTestString" class="textarea mono" rows="3" oninput="window.runRegexEvaluation()">Customer contact: admin@dangling-dice-studios.com and support@danglingdice.com.</textarea>
+          <textarea id="regexTestString" class="textarea mono" rows="3" oninput="window.runRegexEvaluation()">Customer contact: alex@example.com and support@example.org.</textarea>
         </div>
 
         <div id="regexRedosAlert" class="callout is-ok" role="status">ReDoS check: safe linear matching complexity O(n).</div>
@@ -418,7 +383,7 @@
       <div class="card subcard">
         <div class="subcard-head">
           <h3 class="subcard-title">Token bucket rate limiter</h3>
-          <span class="tag">Simulates backend rateLimiter.js</span>
+          <span class="tag">Same algorithm our API uses</span>
         </div>
 
         <div class="grid-2">
@@ -489,8 +454,8 @@
          ====================================================================== -->
     <section id="sectionBilling" class="container panel-section" role="tabpanel" aria-labelledby="hubBillingBtn" hidden>
       <header class="section-head">
-        <h2 class="section-title">API key provisioning &amp; Stripe billing</h2>
-        <p class="muted">Generate keys for all 21+ production microservices. Stripe pricing matches RapidAPI 1:1.</p>
+        <h2 class="section-title">API keys and plans</h2>
+        <p class="muted">Get a free key, or subscribe for higher limits. The same plans are available on RapidAPI.</p>
       </header>
 
       <div class="card subcard">
@@ -525,15 +490,14 @@
       <div class="plans">
         <article class="card plan">
           <div class="plan-head">
-            <h3 class="plan-name">Free basic</h3>
-            <span class="tag">Hobby</span>
+            <h3 class="plan-name">Free</h3>
           </div>
           <div class="plan-price"><span class="metric">$0</span> <span class="muted">/ month</span></div>
           <p class="muted small">For sandbox testing, prototyping and personal learning projects.</p>
           <ul class="checklist">
             <li><strong>100 requests</strong> / month</li>
             <li>60 requests / minute rate limit</li>
-            <li>Access to all 21+ /v1/* endpoints</li>
+            <li>Every /v1 endpoint</li>
             <li>No credit card required</li>
           </ul>
           <button type="button" class="btn plan-cta" disabled>Included by default</button>
@@ -541,16 +505,14 @@
 
         <article class="card plan card-featured">
           <div class="plan-head">
-            <h3 class="plan-name">PRO developer</h3>
-            <span class="tag">Most popular</span>
+            <h3 class="plan-name">Pro</h3>
           </div>
           <div class="plan-price"><span class="metric">$9.99</span> <span class="muted">/ month</span></div>
-          <p class="muted small">For active Discord bots, personal production apps and studio toolkits.</p>
+          <p class="muted small">For bots and small production apps.</p>
           <ul class="checklist">
             <li><strong>5,000 requests</strong> / month</li>
             <li>300 requests / minute burst</li>
             <li>Commercial rights &amp; bot integration</li>
-            <li>Matches the RapidAPI $9.99 tier</li>
             <li>$0.005 / overage request</li>
           </ul>
           <button type="button" class="btn btn-primary plan-cta" onclick="window.handleStripeCheckout('pro')">Subscribe with Stripe ($9.99/mo)</button>
@@ -558,86 +520,29 @@
 
         <article class="card plan">
           <div class="plan-head">
-            <h3 class="plan-name">Commercial ULTRA</h3>
-            <span class="tag">High volume</span>
+            <h3 class="plan-name">Ultra</h3>
           </div>
           <div class="plan-price"><span class="metric">$29.99</span> <span class="muted">/ month</span></div>
-          <p class="muted small">For high-volume scrapers, media pipelines and commercial SaaS platforms.</p>
+          <p class="muted small">For higher-volume and commercial use.</p>
           <ul class="checklist">
             <li><strong>25,000 requests</strong> / month</li>
             <li>1,200 requests / minute burst</li>
-            <li>High-priority queue processing</li>
-            <li>Matches the RapidAPI $29.99 tier</li>
             <li>$0.0025 / overage request</li>
           </ul>
           <button type="button" class="btn plan-cta" onclick="window.handleStripeCheckout('ultra')">Subscribe with Stripe ($29.99/mo)</button>
         </article>
       </div>
 
-      <ul class="trust-strip">
-        <li><span data-icon="lock"></span><span><strong>256-bit SSL</strong> Stripe encryption</span></li>
-        <li><span data-icon="zap"></span><span><strong>Instant key provisioning</strong></span></li>
-        <li><span data-icon="credit-card"></span><span><strong>1-click cancel</strong> via billing portal</span></li>
-        <li><span data-icon="list"></span><span><strong>VAT &amp; GST invoicing</strong> with automated receipts</span></li>
-      </ul>
+      <p class="muted small">Payments are handled by Stripe. Cancel any time from the billing portal.</p>
 
       <div class="card subcard callout-row">
         <div>
-          <h3 class="subcard-title"><span data-icon="globe"></span>Identical pricing on Stripe &amp; RapidAPI</h3>
+          <h3 class="subcard-title"><span data-icon="globe"></span>Prefer RapidAPI?</h3>
           <p class="muted small">Prefer consolidated billing? Subscribe on RapidAPI with the same tiers and endpoints.</p>
         </div>
         <a href="https://rapidapi.com/user/JacobYancey-zSna1bjQ-" target="_blank" rel="noopener noreferrer" class="btn">
           Open on RapidAPI<span data-icon="external-link"></span><span class="sr-only"> (opens in a new tab)</span>
         </a>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         Staff-only Railway microVM sandbox (hidden from public users)
-         ======================================================================== -->
-    <section id="staffSandboxPlayground" class="container panel-section" style="display: none;" data-staff-only="true">
-      <header class="section-head">
-        <div class="button-row">
-          <span class="tag">STAFF ONLY</span>
-          <span class="tag">RAILWAY MICROVM ENGINE</span>
-        </div>
-        <h2 class="section-title">Railway sandbox microVM playground</h2>
-        <p class="muted">Isolated ephemeral microVM environment for scripts, crypto audits and algorithm benchmarks.</p>
-      </header>
-
-      <div class="card subcard">
-        <div class="toolbar">
-          <div class="field field-inline">
-            <label class="label" for="sandboxPresetSelect">Execution preset</label>
-            <select id="sandboxPresetSelect" class="select">
-              <option value="provably_fair">Provably fair HMAC-SHA256 dice audit</option>
-              <option value="music_theory">Music theory &amp; SMF0 MIDI synthesizer</option>
-              <option value="gis_acreage">GIS geodesic land acreage engine</option>
-              <option value="custom">Custom microservice script</option>
-            </select>
-          </div>
-          <div class="button-row">
-            <button type="button" id="runRailwaySandboxBtn" class="btn btn-primary"><span data-icon="play"></span>Run in Railway sandbox</button>
-            <button type="button" id="clearSandboxTerminalBtn" class="btn">Clear terminal</button>
-          </div>
-        </div>
-
-        <div id="sandboxTerminalBox" class="terminal mono">
-          <div class="muted"># Railway microVM console ready. Click "Run in Railway sandbox" to execute.</div>
-          <pre id="sandboxTerminalOutput" class="terminal-output"></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- Verified cloud tooling -->
-    <section id="tooling" class="container panel-section">
-      <header class="section-head">
-        <h2 class="section-title">Verified cloud infrastructure &amp; tech stack</h2>
-        <p class="muted">The technologies and cloud providers powering Dangling Dice Studios™.</p>
-      </header>
-      <noscript><p class="small muted">See the services we use on our <a href="https://dangling-dice-studios.com/tools#cloud">tools page</a>.</p></noscript>
-      <div id="affiliatesGrid" class="card-grid">
-        <!-- Rendered dynamically from /api/affiliates -->
       </div>
     </section>
 
@@ -658,19 +563,18 @@
     <!-- Studio Android apps cross-promotion -->
     <section class="container promo-section" aria-labelledby="appsPromoTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Dangling Dice mobile apps</p>
-        <h2 class="section-title" id="appsPromoTitle">Android apps on Google Play</h2>
+        <h2 class="section-title" id="appsPromoTitle">Also from Dangling Dice</h2>
       </div>
       <div class="promo-grid">
         <article class="card card-featured promo-card">
           <div class="promo-head">
             <img src="https://dangling-dice-studios.com/tutor-calculator/icon.png" alt="Tutor Math Solver app icon" width="48" height="48" class="promo-icon" loading="lazy" />
             <div>
-              <p class="eyebrow mono">Free · Google Play</p>
               <h3 class="promo-title">Tutor Math Solver</h3>
+              <p class="muted small">Free on Google Play</p>
             </div>
           </div>
-          <p class="muted small">Powered by our Railway compute solver. Step-by-step algebra, calculus and unit conversions with no paywalls.</p>
+          <p class="muted small">Step-by-step help with algebra, calculus and unit conversions. Free to start.</p>
           <div class="button-row">
             <a href="https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&amp;utm_source=website&amp;utm_campaign=dev_apps_tutor" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
               <span data-icon="smartphone"></span>Google Play<span class="sr-only"> Tutor Math Solver (opens in a new tab)</span>
@@ -679,36 +583,6 @@
           </div>
         </article>
 
-        <article class="card promo-card">
-          <div class="promo-head">
-            <img src="https://dangling-dice-studios.com/rx-savings-watch/icon.png" alt="Rx Savings Watch app icon" width="48" height="48" class="promo-icon" loading="lazy" />
-            <div>
-              <p class="eyebrow mono">Free · Google Play</p>
-              <h3 class="promo-title">Rx Savings Watch</h3>
-            </div>
-          </div>
-          <p class="muted small">Offline-first medication cabinets, refill reminders and FDA generic savings lookups. Zero tracking or accounts.</p>
-          <div class="button-row">
-            <a href="https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx&amp;utm_source=website&amp;utm_campaign=dev_apps_rx" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-              <span data-icon="smartphone"></span>Google Play<span class="sr-only"> Rx Savings Watch (opens in a new tab)</span>
-            </a>
-            <a href="https://rx.dangling-dice-studios.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Web app<span class="sr-only"> Rx Savings Watch (opens in a new tab)</span></a>
-          </div>
-        </article>
-
-        <article class="card promo-card">
-          <div class="promo-head">
-            <div class="promo-icon-box" aria-hidden="true"><span data-icon="shield-check"></span></div>
-            <div>
-              <p class="eyebrow mono">Coming soon on Google Play</p>
-              <h3 class="promo-title">Dangling Dice VPN</h3>
-            </div>
-          </div>
-          <p class="muted small">A WireGuard VPN app for Android, coming soon to Google Play.</p>
-          <div class="button-row">
-            <span class="tag">Coming soon</span>
-                      </div>
-        </article>
       </div>
     </section>
   </main>
@@ -773,10 +647,12 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <nav class="footer-links" aria-label="Footer">
-        <a href="https://dangling-dice-studios.com/">Central studio hub</a>
-        <a href="https://beats.dangling-dice-studios.com/">Dangling Beats Studio</a>
+        <a href="https://dangling-dice-studios.com/">Dangling Dice Studios</a>
+        <a href="https://dangling-dice-studios.com/about">About</a>
+        <a href="https://beats.dangling-dice-studios.com/">Dangling Beats</a>
         <a href="/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI spec</a>
         <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>
+        <a href="https://dangling-dice-studios.com/terms">Terms</a>
         <a href="https://github.com/jacobyancey-bit" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <p class="privacy-note"><span data-icon="shield-check"></span><span><strong>Privacy by Design:</strong> Cookie-free analytics. IP addresses in our request logs are shortened. See our <a href="https://dangling-dice-studios.com/privacy">privacy policy</a>.</span></p>

@@ -78,6 +78,7 @@ import {
 import { projectTransport } from './projectTransport.js';
 import { initStudioCatalog } from './studioCatalog.js';
 import { initQuickPads } from './quickPads.js';
+import { keyboardOwner, initKeyboardOwner } from './keyboardOwner.js';
 
 window.touchController = touchController;
 window.projectTransport = projectTransport;
@@ -971,6 +972,8 @@ function playGuitarKey(action) {
 window.addEventListener('keydown', (e) => {
   // CRITICAL: Immediately yield to native browser typing if user is in an input, textarea, or dropdown!
   if (isTypingInField() || e.ctrlKey || e.metaKey || e.altKey) return;
+  // The quick pads or the chopper own the keys while they're the thing on screen
+  if (keyboardOwner() !== 'instrument') return;
 
   const keyUpper = e.key.toUpperCase();
   const rawKey = e.key;
@@ -2013,7 +2016,7 @@ function playFullLoop() {
 
 // Global Keyboard Trigger for Slices
 window.addEventListener('keydown', (e) => {
-  if (currentTheoryTab !== 'chopper') return;
+  if (currentTheoryTab !== 'chopper' || keyboardOwner() !== 'chopper') return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
   if (e.repeat) return; // Prevent repeated triggers on sustained key press
 
@@ -3016,6 +3019,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Studio catalog and free sounds (moved from the homepage)
   initStudioCatalog();
   initQuickPads();
+  initKeyboardOwner();
   initTheoryTools();
   renderInstrumentSettingsRack();
   loadDemoBreakbeat(); // Pre-slice demo breakbeat for immediate Bank B slice auditioning

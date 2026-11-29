@@ -63,7 +63,7 @@
   <div class="dds-shell" data-dds-shell="beats">
     <div class="dds-shell-inner">
       <a class="dds-shell-brand" href="https://dangling-dice-studios.com/">
-        <svg class="icon icon-dice-5 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M16 8h.01" /><path d="M8 8h.01" /><path d="M8 16h.01" /><path d="M16 16h.01" /><path d="M12 12h.01" /></svg>
+        <svg class="icon icon-dice-2 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M15 9h.01" /><path d="M9 15h.01" /></svg>
         <span class="dds-shell-name">Dangling Dice Studios</span><span class="dds-shell-sep" aria-hidden="true">/</span><span class="dds-shell-site">beats</span>
       </a>
       <nav class="dds-shell-nav" aria-label="Studio subdomains">
@@ -91,7 +91,6 @@
     <!-- Asymmetric split hero: what the studio is (left), the project transport (right) -->
     <section class="container hero-split" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="eyebrow mono">Web Audio 44.1kHz · in-browser DSP · no streaming</p>
         <h1 id="heroTitle">Dangling Beats Studio: a music workstation in your browser</h1>
         <p class="lead">
           Sequence drums and piano, build chord progressions, slice breakbeats, design tuned 808s and plug in any USB MIDI
@@ -115,7 +114,7 @@
       <!-- Project transport -->
       <div class="card hero-tool transport" aria-labelledby="transportTitle">
         <div class="transport-head">
-          <h2 id="transportTitle" class="eyebrow mono">Project transport</h2>
+          <h2 id="transportTitle" class="tool-title">Project transport</h2>
           <div class="playhead mono" aria-label="Playhead position">
             <span class="playhead-label">Bar</span><span id="playheadBarDisplay" class="playhead-value">1</span>
             <span class="playhead-label">Beat</span><span id="playheadBeatDisplay" class="playhead-value">1</span>
@@ -164,7 +163,6 @@
     <!-- Instrument rack + multitrack sequencer & MIDI piano roll -->
     <section class="container panel-section workspace" aria-labelledby="workspaceTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Studio workspace</p>
         <h2 class="section-title" id="workspaceTitle">Sequencer, instrument and take recorder</h2>
       </div>
 
@@ -285,9 +283,8 @@
          ====================================================================== -->
     <section id="theoryTools" class="container panel-section theory" aria-labelledby="theoryTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Producer micro-studio</p>
-        <h2 class="section-title" id="theoryTitle">Producer tools &amp; sound design lab</h2>
-        <p class="muted">Chord progressions, audio engineering math, sample chopping, Euclidean rhythms and tuned 808 design.</p>
+        <h2 class="section-title" id="theoryTitle">Tools</h2>
+        <p class="muted">Extras for when you need them: chord progressions, audio math, sample chopping, rhythm patterns and 808 tuning.</p>
       </div>
 
       <div class="tabs theory-tabs" role="tablist" aria-label="Producer tools" id="theoryTabBar">
@@ -1018,9 +1015,13 @@
     <!-- Free sounds: downloads are plain links (work without JavaScript); quick pads moved from the homepage -->
     <section id="freeSounds" class="container panel-section" aria-labelledby="freeSoundsTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Free downloads</p>
         <h2 class="section-title" id="freeSoundsTitle">Free sounds</h2>
         <p class="muted">Free for your own beats and videos. Not for resale as a sample pack.</p>
+        <p class="muted small">
+          Where the sounds come from: the free loop and one-shots below are synthesized by our own script, not taken from
+          other sample packs. The in-browser instruments load public sample sets (the FluidR3 GM SoundFont, Tone.js drum
+          samples and the JavaScript30 drum kit), which belong to their creators.
+        </p>
       </div>
       <div class="free-sounds">
         <div class="card free-sounds-card">
@@ -1054,7 +1055,7 @@
       <div class="section-head section-head-row">
         <div>
           <h2 class="section-title" id="catalogTitle">Studio catalog</h2>
-          <p class="muted">Beats, apps, tools and videos from Dangling Dice Studios.</p>
+          <p class="muted">Beats and audio releases from Dangling Beats.</p>
         </div>
         <span id="countBadge" class="tag" aria-live="polite"></span>
       </div>
@@ -1077,14 +1078,6 @@
         </div>
       </div>
 
-      <div class="filter-row" role="group" aria-label="Filter by category">
-        <button type="button" class="btn btn-sm pill-btn active" data-cat="All" aria-pressed="true" onclick="filterCategory('All')">All content</button>
-        <button type="button" class="btn btn-sm pill-btn" data-cat="Developer Tools" aria-pressed="false" onclick="filterCategory('Developer Tools')"><span data-icon="code"></span>Dev tools &amp; web apps</button>
-        <button type="button" class="btn btn-sm pill-btn" data-cat="Studio Games" aria-pressed="false" onclick="filterCategory('Studio Games')"><span data-icon="gamepad-2"></span>Studio games</button>
-        <button type="button" class="btn btn-sm pill-btn" data-cat="Mobile Apps" aria-pressed="false" onclick="filterCategory('Mobile Apps')"><span data-icon="smartphone"></span>Mobile apps</button>
-        <button type="button" class="btn btn-sm pill-btn" data-cat="Beats & Audio" aria-pressed="false" onclick="filterCategory('Beats & Audio')"><span data-icon="headphones"></span>Beats &amp; audio</button>
-      </div>
-
       <noscript>
         <div class="card empty-state">
           <p class="small">The searchable catalog needs JavaScript. You can find our releases on
@@ -1102,45 +1095,39 @@
     <!-- Pro audio gear & studio deals -->
     <section class="container panel-section" aria-labelledby="gearTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Verified producer tools</p>
-        <h2 class="section-title" id="gearTitle">Pro audio hardware &amp; DAW perks</h2>
+        <h2 class="section-title" id="gearTitle">Other tools producers use</h2>
+        <p class="muted small">Links marked "sponsored" are affiliate links: we may earn a commission. As an Amazon Associate I earn from qualifying purchases.</p>
       </div>
       <div class="tool-grid">
         <article class="card tool-card">
-          <p class="eyebrow mono">Music distribution</p>
           <h3 class="tool-title">DistroKid music distribution</h3>
-          <p class="muted small">Upload unlimited beats and albums to Spotify, Apple Music, TikTok and YouTube. Keep 100% of royalties.</p>
-          <div class="tool-foot"><span class="tag">7% artist discount</span><a href="https://distrokid.com/vip/seven/danglingdice" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm push-right">Claim 7% off<span class="sr-only"> (opens in a new tab)</span></a></div>
+          <p class="muted small">Puts your releases on Spotify, Apple Music, TikTok and YouTube for a yearly fee. Our link gives 7% off (affiliate).</p>
+          <div class="tool-foot"><span class="tag">Affiliate · 7% off</span><a href="https://distrokid.com/vip/seven/danglingdice" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm push-right">Claim 7% off<span class="sr-only"> (opens in a new tab)</span></a></div>
         </article>
         <article class="card tool-card">
-          <p class="eyebrow mono">Industry DAWs</p>
           <h3 class="tool-title">FL Studio &amp; Ableton Live</h3>
-          <p class="muted small">The production suites behind Dangling Beats releases, with fast piano rolls and multi-track sequencing.</p>
+          <p class="muted small">Full desktop DAWs, for when you outgrow a browser studio.</p>
           <div class="tool-foot"><span class="tag">Music production</span><a href="https://www.image-line.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm push-right">Explore DAWs<span class="sr-only"> (opens in a new tab)</span></a></div>
         </article>
         <article class="card tool-card">
-          <p class="eyebrow mono">Samples &amp; loops</p>
           <h3 class="tool-title">Splice Sounds &amp; Looperman</h3>
-          <p class="muted small">Royalty-free one-shots, 808 basslines and synth melodies cleared for commercial streaming.</p>
+          <p class="muted small">Large sample libraries. Check each site's licence before releasing music with their sounds.</p>
           <div class="tool-foot"><span class="tag">Royalty-free</span><a href="https://splice.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm push-right">Browse sounds<span class="sr-only"> (opens in a new tab)</span></a></div>
         </article>
         <article class="card tool-card">
-          <p class="eyebrow mono">Mixing &amp; mastering</p>
           <h3 class="tool-title">FabFilter &amp; Plugin Boutique</h3>
-          <p class="muted small">Mastering plugins including FabFilter Pro-Q, RC-20 Retro Color and virtual synth expansions.</p>
+          <p class="muted small">Plugin stores for EQ, mastering and synths.</p>
           <div class="tool-foot"><span class="tag">VST / AU / AAX</span><a href="https://www.pluginboutique.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm push-right">View plugins<span class="sr-only"> (opens in a new tab)</span></a></div>
         </article>
         <article class="card tool-card">
-          <p class="eyebrow mono">Studio monitoring</p>
           <h3 class="tool-title">JBL Tune 680NC adaptive ANC headphones</h3>
-          <p class="muted small">Wireless adaptive noise cancelling with JBL Pure Bass, beamforming mics and 70 hours of battery for long sessions.</p>
-          <div class="tool-foot"><span class="tag">Amazon Prime</span><a href="https://dangling-dice-studios.com/go/gear-jbl-680nc?src=beats_hub" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm push-right">View on Amazon<span class="sr-only"> (opens in a new tab)</span></a></div>
+          <p class="muted small">Comfortable wireless noise-cancelling headphones for long sessions. Bass-heavy, so check mixes on other speakers too.</p>
+          <div class="tool-foot"><span class="tag">Affiliate</span><a href="https://dangling-dice-studios.com/go/gear-jbl-680nc?src=beats_hub" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm push-right">View on Amazon<span class="sr-only"> (opens in a new tab)</span></a></div>
         </article>
         <article class="card tool-card">
-          <p class="eyebrow mono">Studio hardware</p>
           <h3 class="tool-title">Amazon pro audio &amp; studio gear</h3>
           <p class="muted small">Studio monitors, Focusrite interfaces, Shure microphones, MIDI keyboards and studio headphones.</p>
-          <div class="tool-foot"><span class="tag">Studio essentials</span><a href="https://dangling-dice-studios.com/go/amazon?src=beats_hub" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm push-right">Explore gear<span class="sr-only"> (opens in a new tab)</span></a></div>
+          <div class="tool-foot"><span class="tag">Affiliate</span><a href="https://dangling-dice-studios.com/go/amazon?src=beats_hub" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm push-right">Explore gear<span class="sr-only"> (opens in a new tab)</span></a></div>
         </article>
       </div>
     </section>
@@ -1148,19 +1135,18 @@
     <!-- Studio Android apps cross-promotion -->
     <section class="container promo-section" aria-labelledby="promoTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Dangling Dice mobile apps</p>
-        <h2 class="section-title" id="promoTitle">Android apps on Google Play</h2>
+        <h2 class="section-title" id="promoTitle">Also from Dangling Dice</h2>
       </div>
       <div class="promo-grid">
         <article class="card card-featured promo-card">
           <div class="promo-head">
             <img src="https://dangling-dice-studios.com/tutor-calculator/icon.png" alt="Tutor Math Solver app icon" width="48" height="48" class="promo-icon" loading="lazy" />
             <div>
-              <p class="eyebrow mono">Free · Google Play</p>
               <h3 class="promo-title">Tutor Math Solver</h3>
+              <p class="muted small">Free on Google Play</p>
             </div>
           </div>
-          <p class="muted small">Studying with our beats? Solve algebra, calculus and homework with step-by-step explanations. Free with no paywalls.</p>
+          <p class="muted small">Studying with our beats? Step-by-step help with algebra and calculus. Free to start.</p>
           <div class="button-row">
             <a href="https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&amp;utm_source=website&amp;utm_campaign=beats_apps_tutor" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
               <span data-icon="smartphone"></span>Google Play<span class="sr-only"> Tutor Math Solver (opens in a new tab)</span>
@@ -1173,8 +1159,8 @@
           <div class="promo-head">
             <img src="https://dangling-dice-studios.com/rx-savings-watch/icon.png" alt="Rx Savings Watch app icon" width="48" height="48" class="promo-icon" loading="lazy" />
             <div>
-              <p class="eyebrow mono">Free · Google Play</p>
               <h3 class="promo-title">Rx Savings Watch</h3>
+              <p class="muted small">Free on Google Play</p>
             </div>
           </div>
           <p class="muted small">Private on-device medication lists, refill reminders and FDA generic savings lookups. No accounts or ads.</p>
@@ -1186,19 +1172,6 @@
           </div>
         </article>
 
-        <article class="card promo-card">
-          <div class="promo-head">
-            <div class="promo-icon-box" aria-hidden="true"><span data-icon="shield-check"></span></div>
-            <div>
-              <p class="eyebrow mono">Coming soon on Google Play</p>
-              <h3 class="promo-title">Dangling Dice VPN</h3>
-            </div>
-          </div>
-          <p class="muted small">A WireGuard VPN app for Android, coming soon to Google Play.</p>
-          <div class="button-row">
-            <span class="tag">Coming soon</span>
-                      </div>
-        </article>
       </div>
     </section>
   </main>
@@ -1206,17 +1179,19 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <nav class="footer-links" aria-label="Footer">
-        <a href="https://dangling-dice-studios.com/">Dangling Dice Studios™</a>
+        <a href="https://dangling-dice-studios.com/">Dangling Dice Studios</a>
+        <a href="https://dangling-dice-studios.com/about">About</a>
+        <a href="https://dangling-dice-studios.com/privacy">Privacy</a>
+        <a href="https://dangling-dice-studios.com/terms">Terms</a>
         <a href="https://buymeacoffee.com/danglingdicestudios" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
         <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/music-theory-chord-progression-and-midi-api" target="_blank" rel="noopener noreferrer">Music theory &amp; MIDI API on RapidAPI</a>
         <a href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer">Discord community</a>
       </nav>
       <p class="muted small">
-        <strong class="ink">Dangling Beats Studio™</strong> is a division of Dangling Dice Studios™: an in-browser digital audio
-        workstation, Web MIDI controller and sound design lab. No ads or cloud tracking.
+        Dangling Beats is a free music workstation that runs in your browser, made by Dangling Dice Studios. No ads.
       </p>
       <p class="muted small">
-        <strong>Affiliate notice:</strong> Dangling Dice Studios™ participates in affiliate marketing programs, earning referral commissions on qualifying gear and subscriptions at zero cost to you.
+        <strong>Affiliate notice:</strong> some links on this page are affiliate links. We may earn a commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.
       </p>
     </div>
   </footer>

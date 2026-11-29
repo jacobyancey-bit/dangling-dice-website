@@ -23,7 +23,7 @@ export const ICONS = [
   'circle-check', 'circle-x', 'triangle-alert', 'info', 'loader-circle', 'activity', 'clock',
   // Domain
   'settings', 'user', 'lock', 'key-round', 'shield-check', 'zap', 'server', 'database', 'cloud', 'terminal',
-  'dice-5', 'smartphone', 'calculator', 'sun', 'moon', 'credit-card', 'mail', 'qr-code', 'globe',
+  'dice-1', 'dice-2', 'dice-3', 'dice-4', 'dice-5', 'dice-6', 'smartphone', 'calculator', 'sun', 'moon', 'credit-card', 'mail', 'qr-code', 'globe',
   'chart-column', 'file-audio', 'headphones', 'mic', 'disc-3', 'trophy', 'list', 'book-open', 'archive',
   'clipboard-paste', 'film', 'coffee', 'tag', 'gift',
   // Games: hardware, setup and dashboard tabs

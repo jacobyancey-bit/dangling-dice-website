@@ -1734,7 +1734,7 @@ class TouchControllerEngine {
   getModesForInstrument() {
     if (this.activeInstrument === 'drums') {
       return [
-        { id: 'notes', name: 'Single Hits', icon: '', desc: '16-Pad MPC one-shot drum hits' },
+        { id: 'notes', name: 'Single Hits', icon: '', desc: '16-pad one-shot drum hits' },
         { id: 'chords', name: 'Grooves & Fills', icon: '', desc: 'Dynamic drum rolls, groove stems, and rhythm fills' },
         { id: 'slices', name: 'Genre Beats', icon: '', desc: 'Live genre-based breakbeats, chops, and drum loops' },
       ];
@@ -2077,22 +2077,13 @@ class TouchControllerEngine {
       <!-- Top Directional Carousel Header -->
       <div class="ctrl-carousel-header">
         <div class="ctrl-brand-group">
-          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-            <span class="calc-panel-badge" style="background: var(--dds-surface-subtle); color: var(--dds-ink); border-color: var(--dds-border-color);">
-              Hardware &amp; Touch Controller
-            </span>
-            <span class="calc-panel-badge" style="background: var(--dds-surface-subtle); color: var(--dds-ink); border-color: var(--dds-border-color); display: inline-flex; align-items: center; gap: 0.35rem;">
-              <span style="width: 6px; height: 6px; border-radius: var(--dds-radius-dot);"></span>
-              Studio SoundFonts Active
-            </span>
-          </div>
           <h3 class="ctrl-title">
             ${this.getInstrumentIcon()} ${this.getInstrumentName()} Surface
           </h3>
           <p class="ctrl-sub">
             ${this.activeInstrument === 'drums' 
-              ? 'Dynamic drum computer: 4×4 pad hits, sequenced rhythm fills &amp; rolls, and live genre breakbeats.' 
-              : 'Interactive workstation: switch instruments, edit single notes, trigger rich chords, and perform genre-based slices.'}
+              ? '16 drum pads, pattern fills and genre breakbeats. Click a pad or use the keys shown below.' 
+              : 'Play single notes or chords with the mouse, a touchscreen or your keyboard.'}
           </p>
         </div>
 
@@ -2181,9 +2172,6 @@ class TouchControllerEngine {
       <!-- Dynamic Active Instrument QWERTY HUD -->
       ${this.renderActiveInstrumentHudHtml()}
       
-      <p style="font-size: 0.72rem; color: var(--dds-ink-muted); text-align: center; margin-top: 0.65rem;">
-        <em>Active Instrument Isolation: Whichever instrument is selected exclusively controls the computer keyboard. Clicking text inputs restores standard typing.</em>
-      </p>
     `;
   }
 
@@ -2217,7 +2205,7 @@ class TouchControllerEngine {
         ? (is4m 
             ? '4-Measure Fills (64-Step Buildups)' 
             : (is1m ? '1-Measure Fills (16-Step Transitions)' : 'Main Parts (Core Grooves)'))
-        : (this.activeMode === 'slices' ? 'Genre Breakbeat Chops' : '16-Pad MPC One-Shots');
+        : (this.activeMode === 'slices' ? 'Genre Breakbeat Chops' : '16-Pad One-Shots');
       const badgeDesc = this.activeMode === 'chords' 
         ? (is4m ? '4-Bar Extended Buildups' : (is1m ? '1-Bar Transition Fills' : 'Foundational Grooves'))
         : (this.activeMode === 'slices' ? `${this.activeGenre.toUpperCase()} Breakbeats` : 'Velocity One-Shots');
@@ -3119,7 +3107,7 @@ class TouchControllerEngine {
       return `
         <div class="ctrl-editor-panel">
           <div class="ctrl-editor-title">
-            <span>MPC Drum Kit &amp; Pad Velocity Rack</span>
+            <span>Drum kit &amp; pad velocity</span>
             <span style="font-size: 0.72rem; color: var(--dds-ink-muted);">Select kit acoustic timbre and trigger velocity</span>
           </div>
           <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
