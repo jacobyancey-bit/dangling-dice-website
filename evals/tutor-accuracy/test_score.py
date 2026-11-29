@@ -100,6 +100,16 @@ class ScoreTest(unittest.TestCase):
                                  "$x > 1$ and $x < 7$ can be written as the interval \\( 1 < x < 7 \\)."), "correct")
         self.assertEqual(verdict("Solve |x - 4| < 3", "$x > 1$ and $x < 8$"), "wrong")
 
+    def test_run3_formats(self):
+        # Run 3 (2026-11-29): a unit with an exponent, and photo answers under a bold "Final Answer" label
+        self.assertEqual(verdict("Find the area of a rectangle 12 cm long and 7.5 cm wide.",
+                                 "\\[ A = 90 \\text{ cm}^2 \\]"), "correct")
+        p = PROBLEMS["Differentiate y = x^2 sin(x)"]
+        bold = "Step 1: product rule.\n\n**Final Answer**\n\ndy/dx = 2xsin(x) + x^2cos(x)"
+        self.assertEqual(grade(p, {"full_text": bold, "error": None})["verdict"], "correct")
+        wrong = "Step 1.\n\n**Final Answer**\n\ndy/dx = 2xcos(x)"
+        self.assertEqual(grade(p, {"full_text": wrong, "error": None})["verdict"], "wrong")
+
     def test_text_and_failures(self):
         self.assertEqual(verdict("Solve 3(x + 2) = 3x - 7", "There is **no solution**."), "correct")
         self.assertEqual(verdict("Solve 3(x + 2) = 3x - 7", "$x = 0$"), "wrong")
