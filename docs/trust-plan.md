@@ -300,7 +300,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Methodology page
 - [ ] Changelog page
 - [ ] Corrections log
-- [ ] Homepage: accuracy report, real ratings, sample solution
+- [ ] Homepage: accuracy report, real ratings, sample solution (accuracy section added 2026-11-29: 199/200 typed, 10/14 photos, links to RESULTS.md; ratings and sample solution still to do)
 - [ ] About: link the Methodology and Changelog pages, add a dated "Recently" line
 - [ ] Beats: demo video, example .MID, "Works in" table, free taster pack
 - [ ] Games: per-game static pages with `pushState`
