@@ -31,3 +31,7 @@ yarn-error.log*
 # Playwright
 test-results/
 playwright-report/
+
+# Tutor accuracy runs (raw model output; publish the summary, not every run)
+evals/tutor-accuracy/results/
+__pycache__/
