@@ -268,7 +268,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Check an exported .MID in MuseScore or Reaper
 - [ ] Measure key-to-sound latency per browser
 - [ ] 5 producer sessions (r/WeAreTheMusicMakers, r/makinghiphop) with screen recordings
-- [ ] Audit the source and licence of every sample and SoundFont (`packages/shared/licenses`)
+- [x] Audit the source and licence of every sample and SoundFont (`packages/shared/licenses`) (packages/shared/licenses/SOUNDS.md, 2026-11-29: FluidR3 CC BY 3.0, credited; 10 drum samples from Tone.js/JavaScript30 have no licence, plus 1 unknown; the free kit had a copied JavaScript30 clap, now synthesized)
 
 ### 2C. Games (Warzone first, then CS2, Valorant)
 - [ ] Record footsteps, gunfire and explosions with OBS/Audacity; log the patch

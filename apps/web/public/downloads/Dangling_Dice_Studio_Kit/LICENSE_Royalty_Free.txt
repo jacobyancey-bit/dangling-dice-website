@@ -16,7 +16,7 @@ Included in this pack:
 - 02_Dangling_Crisp_Snare.wav
 - 03_Dangling_Tight_HiHat.wav
 - 04_Dangling_Deep_808_Sub.wav
-- 05_Dangling_Stereo_Clap.wav
+- 05_Dangling_Clap.wav
 - 06_Dangling_LoFi_Beat_Loop_85BPM.wav (Full 8-Bar Beat Loop @ 85 BPM)
 
 Produced with love by Dangling Dice Studios™
