@@ -1,6 +1,47 @@
 # Results
 
-## Run 2: the live version, Standard persona, 2026-11-29
+## Run 3: the current live version, 2026-11-29 (the figure to publish)
+
+**Typed problems: 199 of 200 fully correct (99.5%).** Photos: **10 of 14 correct.**
+
+The run used a local copy of the exact version students use, with an empty cache. That version includes the final-answer fixes, the factoring fix, and an automatic check on factored and simplified answers. Standard persona.
+
+| Topic | Correct |
+|---|---|
+| Arithmetic & order of operations | 12/12 |
+| Fractions, decimals & percents | 18/18 |
+| Linear equations | 20/20 |
+| Linear inequalities | 8/8 |
+| Systems of equations | **13/14** |
+| Exponents & radicals | 14/14 |
+| Polynomials | 12/12 |
+| Quadratic equations | 16/16 |
+| Rational equations | 6/6 |
+| Exponents & logarithms | 10/10 |
+| Functions & lines | 12/12 |
+| Geometry | 20/20 |
+| Word problems | 20/20 |
+| Calculus | 18/18 |
+
+**The one miss (T060):** `x + y = 10` and `x - y = 4` was answered `(3, 7)`, with x and y swapped. The right answer is `(7, 3)`.
+
+**Photos (14 handwritten problems): 10 correct, 4 not.**
+- P04: a system solved wrong.
+- P05: a factoring sign slip, `(3x - 2)(2x + 1)`.
+- P13: kept the extraneous root `x = 1`.
+- P14: misread `2½ + 3⅔`.
+
+Photo reading is the weaker part of the Tutor. The same 14 photos scored 12/14 on an earlier development build, so photo accuracy varies from run to run more than typed accuracy does.
+
+**Manual review: 3 overrides.**
+- Marked correct where the scorer couldn't read the format:
+  - T084: `4.2 × 10^{-4}` for "give the exponent".
+  - T114: "No real solutions" for "how many".
+- T060 confirmed wrong.
+
+The automatic factoring check found nothing to correct in this run, and it raised no false alarms.
+
+## Run 2: the live version before the factoring fix, Standard persona, 2026-11-29
 
 **198 of 200 problems fully correct (99.0%).** All 200 were answered by the version of the Tutor that students get, run on a local copy with an empty cache.
 
