@@ -19,9 +19,6 @@
 
   <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32" />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
-  <!-- Resource hints: API gateway (leaderboard) -->
-  <link rel="preconnect" href="https://api.dangling-dice-studios.com" crossorigin />
-  <link rel="dns-prefetch" href="https://api.dangling-dice-studios.com" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0A0B0B" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -33,7 +30,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://games.dangling-dice-studios.com/" />
   <meta property="og:title" content="Footstep EQ settings, game configs &amp; gaming audio guides" />
-  <meta property="og:description" content="Free competitive game audio settings: 10-band footstep EQ curves for SteelSeries Sonar &amp; Equalizer APO, controller deadzones &amp; response curves, and verified gaming accessories." />
+  <meta property="og:description" content="Free competitive game audio settings: 10-band footstep EQ curves for SteelSeries Sonar &amp; Equalizer APO, controller deadzones &amp; response curves, and gear notes." />
   <meta property="og:image" content="https://dangling-dice-studios.com/images/banner.jpg" />
 
   <!-- Schema.org Structured Metadata (JSON-LD) -->
@@ -44,7 +41,7 @@
       {
         "@type": "WebApplication",
         "@id": "https://games.dangling-dice-studios.com/#app",
-        "name": "Dangling Dice Gaming Lab™",
+        "name": "Dangling Dice Games",
         "url": "https://games.dangling-dice-studios.com/",
         "applicationCategory": "GameApplication",
         "operatingSystem": "All",
@@ -69,7 +66,7 @@
   <header class="dds-shell" data-dds-shell="games">
     <div class="dds-shell-inner">
       <a class="dds-shell-brand" href="https://dangling-dice-studios.com/">
-        <svg class="icon icon-dice-5 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M16 8h.01" /><path d="M8 8h.01" /><path d="M8 16h.01" /><path d="M16 16h.01" /><path d="M12 12h.01" /></svg>
+        <svg class="icon icon-dice-3 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M16 8h.01" /><path d="M12 12h.01" /><path d="M8 16h.01" /></svg>
         <span class="dds-shell-name">Dangling Dice Studios</span><span class="dds-shell-sep" aria-hidden="true">/</span><span class="dds-shell-site">games</span>
       </a>
       <nav class="dds-shell-nav" aria-label="Studio subdomains">
@@ -97,11 +94,10 @@
     <!-- Asymmetric split hero: find your game left, a live footstep EQ preview right -->
     <section class="container hero-split" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="eyebrow mono">Footstep EQ · controller curves · config files</p>
-        <h1 id="heroTitle">Dial in your game: audio EQ, controller curves and config files</h1>
+        <h1 id="heroTitle">Footstep EQ, controller settings and config files for 20 games</h1>
         <p class="lead">
-          Search a competitive shooter or sports title for calibrated footstep EQ curves, anti-drift controller deadzones,
-          FPS config files and studio-tested gear. Free, no account.
+          Pick a game to get a starting EQ curve for hearing footsteps, controller deadzones and a commented config file.
+          We haven't lab-tested these yet, and each profile says so. Free, no account.
         </p>
 
         <div class="search" role="search">
@@ -125,7 +121,7 @@
         </div>
 
         <div class="quick-chips">
-          <span class="eyebrow mono quick-chips-label" id="quickChipsLabel">Most played</span>
+          <span class="muted small quick-chips-label" id="quickChipsLabel">Most played</span>
           <div class="chip-row" id="gameChipsRow" role="group" aria-labelledby="quickChipsLabel">
             <!-- Injected via JS -->
           </div>
@@ -159,49 +155,46 @@
     <section class="container panel-section" id="gamesCatalogSection" aria-labelledby="catalogTitle">
       <div class="section-head section-head-row">
         <div>
-          <h2 class="section-title" id="catalogTitle">Supported competitive games</h2>
-          <p class="muted">Select a title to open its calibrated settings and downloadable config files.</p>
+          <h2 class="section-title" id="catalogTitle">Games</h2>
+          <p class="muted">Select a title to open its settings and downloadable config files.</p>
         </div>
-        <span class="tag mono" id="gamesCountBadge" aria-live="polite">20 games calibrated</span>
+        <span class="muted small" id="gamesCountBadge" aria-live="polite">20 games</span>
       </div>
       <div class="games-grid" id="gamesGrid">
         <!-- Populated via JS -->
       </div>
     </section>
 
-    <!-- OmniSound Suite: in-house desktop app -->
+    <!-- OmniSound: our own Windows app -->
     <section class="container panel-section" id="omniSoundSection" aria-labelledby="omniTitle">
       <div class="card card-featured omni">
         <div class="omni-copy">
-          <p class="eyebrow mono">Official Dangling Dice Studios™ software</p>
-          <h2 class="section-title" id="omniTitle">OmniSound Suite™</h2>
-          <p class="omni-tagline">360° spatial audio direction radar, threat classification and hearing protection</p>
+          <h2 class="section-title" id="omniTitle">OmniSound</h2>
+          <p class="omni-tagline">A Windows overlay that points toward loud sounds in your game</p>
           <p class="muted">
-            Tired of 50 cryptic sliders in Equalizer APO or paying $12 for basic 180° tools? <strong class="ink">OmniSound Suite</strong>
-            is our all-in-one native Windows desktop application that visualizes in-game footsteps, gunfire and reloads in full
-            360° space around your HUD with zero input lag.
+            OmniSound listens to your PC's audio output and draws a small overlay showing roughly where footsteps, gunfire and
+            reloads are coming from. It can also turn down sudden loud noises. It's our own app, it's free, and it's an early
+            release (v1.0.0), so expect rough edges.
           </p>
-          <ul class="tag-list" aria-label="Highlights">
-            <li class="tag">Anti-cheat safe (WASAPI)</li>
-            <li class="tag">0ms audio delay</li>
-            <li class="tag">Free standalone app</li>
-          </ul>
         </div>
 
         <div class="omni-download">
-          <p class="eyebrow mono">Standalone desktop app · no installer</p>
-          <p class="omni-version">OmniSound Suite v1.0.0</p>
-          <p class="muted small">Windows 10 / 11 (64-bit) · single-file executable (134 MB)</p>
+          <p class="omni-version">OmniSound v1.0.0</p>
+          <p class="muted small">Windows 10 / 11 (64-bit) · single-file executable (134 MB) · no installer</p>
           <a
             href="https://github.com/jacobyancey-bit/dangling-dice-website/releases/download/v1.0.0-omnisound/AudioRadarSuite.exe"
             class="btn btn-primary omni-download-btn"
           ><span data-icon="download"></span>Download free (Windows x64)</a>
-          <p class="muted small">SHA-256 verified · portable · plug and play</p>
+          <p class="muted small">The file is currently named AudioRadarSuite.exe (the app's old name).</p>
+          <p class="muted small">
+            SHA-256: <code class="mono omni-sha">6e5b03b0813a6b346e3715839def407a239961a4d04901f94412bfd08cb99819</code><br />
+            Check it in PowerShell with <code class="mono">Get-FileHash .\AudioRadarSuite.exe</code>; it should match the
+            digest GitHub lists on the <a href="https://github.com/jacobyancey-bit/dangling-dice-website/releases/tag/v1.0.0-omnisound" target="_blank" rel="noopener noreferrer">release page<span class="sr-only"> (opens in a new tab)</span></a>.
+          </p>
           <div class="callout omni-smartscreen">
-            <strong class="ink">Windows SmartScreen note:</strong>
-            this new release has no $400/yr EV code-signing certificate yet, so SmartScreen shows an
-            <em>"Unrecognized app"</em> prompt on first run. To launch, click <strong class="ink">More info</strong> then
-            <strong class="ink">Run anyway</strong>.
+            <strong class="ink">Windows SmartScreen will warn you.</strong>
+            The app isn't code-signed yet, so Windows shows an <em>"Unrecognized app"</em> prompt on first run. If you choose
+            to run it, click <strong class="ink">More info</strong> then <strong class="ink">Run anyway</strong>.
           </div>
         </div>
 
@@ -209,80 +202,51 @@
           <li>
             <span data-icon="radar"></span>
             <div>
-              <h3 class="feature-title">True 360° directional spatial radar</h3>
+              <h3 class="feature-title">Direction overlay</h3>
               <p class="muted small">
-                Distinguish ahead from behind with HRTF spectral notch filtering. Five HUD modes: 360° circular radar, forward
-                petals, Warzone compass ribbon, edge threat glow and minimalist dots.
+                Shows which way loud sounds are coming from. Five display styles: circle, forward arcs, compass ribbon, edge glow
+                and dots. Front and back are easier to tell apart when the game outputs 5.1/7.1 surround.
               </p>
             </div>
           </li>
           <li>
             <span data-icon="shield-check"></span>
             <div>
-              <h3 class="feature-title">Smart hearing protection and limiter</h3>
-              <p class="muted small">
-                The built-in dynamic compressor tames close-range muzzle blasts and mortar explosions while lifting faint enemy
-                footsteps.
-              </p>
+              <h3 class="feature-title">Volume limiter</h3>
+              <p class="muted small">Turns down sudden loud sounds such as close gunfire and explosions.</p>
             </div>
           </li>
           <li>
             <span data-icon="audio-lines"></span>
             <div>
-              <h3 class="feature-title">Color-coded threat classification</h3>
+              <h3 class="feature-title">Sound types by color</h3>
               <p class="muted small">
-                Real-time DSP isolates acoustic transients: <strong class="ink">cyan</strong> for footsteps and sprint rustles,
-                <strong class="ink">red</strong> for gunshots and grenades, <strong class="ink">yellow</strong> for reloads and
-                shield heals.
+                Tries to sort sounds into three colors: cyan for footsteps, red for gunfire and explosions, yellow for reloads and
+                heals. It guesses from the sound itself, so it will sometimes get it wrong.
               </p>
             </div>
           </li>
           <li>
             <span data-icon="lock"></span>
             <div>
-              <h3 class="feature-title">Anti-cheat safe (zero injection)</h3>
+              <h3 class="feature-title">What it does and doesn't touch</h3>
               <p class="muted small">
-                OmniSound Suite works only through Windows WASAPI loopback capture. It never injects DLLs, alters game memory or
-                hooks processes, so it is safe alongside Ricochet, BattlEye, EAC and Vanguard.
+                It only reads the audio your PC is already playing. It doesn't read or change game files or game memory. That
+                said, no anti-cheat vendor has approved it, and some games' rules ban tools that give an audio advantage. Check
+                the game's rules and use it at your own risk, especially in games with kernel anti-cheat.
               </p>
             </div>
           </li>
         </ul>
-
-        <div class="omni-compare">
-          <h3 class="feature-title">How OmniSound compares</h3>
-          <div class="table-scroll">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th scope="col">Capability</th>
-                  <th scope="col">Equalizer APO + Peace</th>
-                  <th scope="col">SoundSight ($12)</th>
-                  <th scope="col" class="is-ours">OmniSound Suite™</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">Interface</th><td>Cryptic 1990s UI, 50+ sliders</td><td>Basic sliders</td><td class="is-ours">Dark UI, one-click presets</td></tr>
-                <tr><th scope="row">Spatial detection</th><td>None (audio only)</td><td>180° only (confuses front and rear)</td><td class="is-ours">Full 360° ahead and behind (HRTF)</td></tr>
-                <tr><th scope="row">Threat classification</th><td>None</td><td>Footsteps only (mono filter)</td><td class="is-ours">Three cues: steps, gunfire, tactical</td></tr>
-                <tr><th scope="row">Hearing protection</th><td>Manual complex limiter</td><td>None</td><td class="is-ours">Automatic muzzle compression</td></tr>
-                <tr><th scope="row">Overlay HUD modes</th><td>None</td><td>1 arc mode</td><td class="is-ours">5 modes: radar, compass, arcs, petals, dots</td></tr>
-                <tr><th scope="row">Price and licensing</th><td>Free open source</td><td>$12 paid license</td><td class="is-ours">Free standalone</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </section>
 
     <!-- Required software & setup guide -->
     <section class="container panel-section" id="softwareSection" aria-labelledby="softwareTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Free and open-source toolkit</p>
-        <h2 class="section-title" id="softwareTitle">What software do you need? (full setup guide)</h2>
+        <h2 class="section-title" id="softwareTitle">Software you need (setup guide)</h2>
         <p class="muted">
-          To apply system-wide zero-latency footstep EQ curves and pro controller response curves on Windows, install these
-          battle-tested free utilities.
+          To use the EQ and controller settings on Windows you need one or two free programs. Here's what each does and how to set it up.
         </p>
       </div>
       <div class="software-grid" id="softwareGrid">
@@ -293,7 +257,6 @@
     <!-- Headset audio setup wizard -->
     <section class="container panel-section" id="audioWizardSection" aria-labelledby="wizardTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Hardware setup</p>
         <h2 class="section-title" id="wizardTitle">Set up your exact headset connection</h2>
         <p class="muted">
           Headsets, external USB DACs and wireless dongles interact differently with Windows drivers. Pick your audio
@@ -311,9 +274,11 @@
     <!-- Gaming gear directory -->
     <section class="container panel-section" id="gearSection" aria-labelledby="gearTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Verified hardware</p>
-        <h2 class="section-title" id="gearTitle">Studio-tested gaming gear and accessories</h2>
-        <p class="muted">In-ear monitors (IEMs), anti-drift Hall-effect controllers, precision stick grips and rapid-trigger keyboards.</p>
+        <h2 class="section-title" id="gearTitle">Gear that works well with these profiles</h2>
+        <p class="muted">
+          Popular, fairly priced picks: in-ear monitors, Hall-effect controllers, stick extenders and rapid-trigger keyboards.
+          We haven't reviewed these ourselves yet; the notes on each card say why it's on the list.
+        </p>
       </div>
       <div class="filter-row" id="gearFilterPills" role="group" aria-label="Filter gear by category">
         <button type="button" class="btn btn-sm gear-filter-pill active" data-cat="all" aria-pressed="true">All gear</button>
@@ -325,99 +290,7 @@
       <div class="gear-grid" id="accessoriesGrid" aria-live="polite">
         <!-- Populated via JS -->
       </div>
-      <p class="muted small affiliate-note">Some gear links are affiliate links: we may earn a commission at no extra cost to you.</p>
-    </section>
-
-    <!-- Provably fair dice arena -->
-    <section class="container panel-section" id="diceDuelArenaSection" aria-labelledby="arenaTitle">
-      <div class="section-head section-head-row">
-        <div>
-          <p class="eyebrow mono">Studio games · HMAC-SHA256 rolls</p>
-          <h2 class="section-title" id="arenaTitle">Provably fair dice arena</h2>
-          <p class="muted">
-            Duel the studio bot, best of three. The hash of each roll's server seed is shown before you roll and the seed is
-            revealed after, so you can verify every result yourself.
-          </p>
-        </div>
-        <span class="tag mono" id="arenaStreakBadge"><span data-icon="trophy"></span>Streak: <span id="arenaStreakCount">0</span> wins</span>
-      </div>
-
-      <div class="card arena">
-        <div class="arena-controls">
-          <div class="field">
-            <label for="arenaDiceType" class="label">Dice type</label>
-            <select id="arenaDiceType" class="select">
-              <option value="6">Classic d6 (1 - 6)</option>
-              <option value="20" selected>RPG d20 (1 - 20)</option>
-              <option value="100">Percentile d100 (1 - 100)</option>
-            </select>
-          </div>
-          <div class="field arena-seed">
-            <label for="arenaClientSeed" class="label">Client seed (your entropy)</label>
-            <div class="input-row">
-              <input type="text" id="arenaClientSeed" class="input mono" value="dds_player_entropy" spellcheck="false" />
-              <button type="button" class="btn btn-icon" onclick="window.randomizeClientSeed()" aria-label="Generate a random client seed"><span data-icon="refresh-cw"></span></button>
-            </div>
-          </div>
-          <button type="button" id="rollDiceDuelBtn" class="btn btn-primary arena-roll" onclick="window.playDiceDuel()"><span data-icon="dice-5"></span>Roll &amp; duel</button>
-        </div>
-
-        <div class="duel">
-          <div class="duel-player" id="playerOneCard">
-            <div class="duel-player-head">
-              <span data-icon="user"></span>
-              <div>
-                <div class="duel-name">You</div>
-                <div class="muted small" id="playerStatus">Ready</div>
-              </div>
-            </div>
-            <div class="duel-die" id="playerDiceBox"><span class="duel-roll mono" id="playerRollNum">-</span></div>
-            <div class="muted small mono" id="playerScoreBadge">Rounds won: 0</div>
-          </div>
-          <div class="duel-vs">
-            <span class="mono">VS</span>
-            <span class="muted small" id="arenaRoundIndicator">Best of 3 rounds</span>
-          </div>
-          <div class="duel-player" id="playerTwoCard">
-            <div class="duel-player-head">
-              <span data-icon="bot"></span>
-              <div>
-                <div class="duel-name">Byte (studio bot)</div>
-                <div class="muted small" id="botStatus">Challenging</div>
-              </div>
-            </div>
-            <div class="duel-die" id="botDiceBox"><span class="duel-roll mono" id="botRollNum">-</span></div>
-            <div class="muted small mono" id="botScoreBadge">Rounds won: 0</div>
-          </div>
-        </div>
-
-        <div id="duelMatchBanner" class="callout duel-banner" role="status" style="display: none;">
-          <span id="duelMatchText">Match in progress</span>
-        </div>
-
-        <div class="proof">
-          <button type="button" class="proof-toggle" id="proofToggleBtn" aria-expanded="false" aria-controls="proofDetailsContent" onclick="window.toggleProofDetails()">
-            <span data-icon="lock"></span>Fairness proof for the last roll<span id="proofToggleIcon" class="proof-chevron"><span data-icon="chevron-down"></span></span>
-          </button>
-          <dl id="proofDetailsContent" class="proof-content" style="display: none;">
-            <div class="proof-row"><dt>Next roll commitment (SHA-256 of the next server seed)</dt><dd><code id="proofNextHash">Generating...</code></dd></div>
-            <div class="proof-row"><dt>Last roll server seed hash</dt><dd><code id="proofServerHash">Roll to generate</code></dd></div>
-            <div class="proof-row"><dt>Last roll server seed (revealed)</dt><dd><code id="proofServerSeed">Roll to generate</code></dd></div>
-            <div class="proof-row"><dt>Message (client seed : nonce)</dt><dd><code id="proofMessage">Roll to generate</code></dd></div>
-            <div class="proof-row"><dt>HMAC-SHA256 (key = server seed)</dt><dd><code id="proofHmac">Roll to generate</code></dd></div>
-            <div class="proof-row"><dt>How rolls are derived</dt><dd class="small muted">Your roll = first 8 hex digits of the HMAC mod sides + 1; Byte's = the next 8 digits. Check that SHA-256(server seed) equals the hash shown before the roll.</dd></div>
-          </dl>
-        </div>
-
-        <div class="leaderboard">
-          <div class="leaderboard-head">
-            <h3 class="feature-title"><span data-icon="trophy"></span>Global duel champions</h3>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="window.refreshLeaderboard()"><span data-icon="refresh-cw"></span>Refresh</button>
-          </div>
-          <noscript><p class="muted small">Live standings need JavaScript.</p></noscript>
-          <ol id="arenaLeaderboardList" class="leaderboard-list" aria-live="polite"></ol>
-        </div>
-      </div>
+      <p class="muted small affiliate-note">The "View on Amazon" links are affiliate links. As an Amazon Associate I earn from qualifying purchases, at no extra cost to you.</p>
     </section>
 
     <!-- Support and custom profile requests -->
@@ -427,10 +300,9 @@
         <div class="card support-card">
           <span data-icon="coffee"></span>
           <div>
-            <h3 class="feature-title">Free and open, no microtransactions</h3>
+            <h3 class="feature-title">Free, no account</h3>
             <p class="muted small">
-              I'm an independent developer building Dangling Dice to make essential tools accessible without paywalls or
-              predatory microcharges. If these presets helped you win a match or dial in your setup, tips keep the servers running.
+              I'm one developer building these in my spare time. Everything here is free; if a profile helped, a tip pays for hosting.
             </p>
           </div>
           <a href="https://buymeacoffee.com/danglingdicestudios" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
@@ -442,8 +314,7 @@
           <div>
             <h3 class="feature-title">Don't see your game or headset?</h3>
             <p class="muted small">
-              We build custom 10-band curves and controller configs for any game or gear setup on request. Join the Discord and
-              post in the #gear-request channel.
+              Ask in the Discord #gear-request channel and we'll look at adding it.
             </p>
           </div>
           <a href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer" class="btn">
@@ -456,7 +327,6 @@
     <!-- Studio Android apps cross-promotion -->
     <section class="container promo-section" aria-labelledby="promoTitle">
       <div class="section-head">
-        <p class="eyebrow mono">Dangling Dice mobile apps</p>
         <h2 class="section-title" id="promoTitle">Android apps on Google Play</h2>
       </div>
       <div class="promo-grid">
@@ -464,11 +334,11 @@
           <div class="promo-head">
             <img src="https://dangling-dice-studios.com/tutor-calculator/icon.png" alt="Tutor Math Solver app icon" width="48" height="48" class="promo-icon" loading="lazy" />
             <div>
-              <p class="eyebrow mono">Free · Google Play</p>
               <h3 class="promo-title">Tutor Math Solver</h3>
+              <p class="muted small">Free on Google Play</p>
             </div>
           </div>
-          <p class="muted small">Finish math homework fast so you can get back to gaming. Step-by-step algebra and calculus, free with no paywalls.</p>
+          <p class="muted small">Finish math homework fast so you can get back to gaming. Step-by-step algebra and calculus. Free to start.</p>
           <div class="button-row">
             <a href="https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&amp;utm_source=website&amp;utm_campaign=games_apps_tutor" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
               <span data-icon="smartphone"></span>Google Play<span class="sr-only"> Tutor Math Solver (opens in a new tab)</span>
@@ -481,8 +351,8 @@
           <div class="promo-head">
             <img src="https://dangling-dice-studios.com/rx-savings-watch/icon.png" alt="Rx Savings Watch app icon" width="48" height="48" class="promo-icon" loading="lazy" />
             <div>
-              <p class="eyebrow mono">Free · Google Play</p>
               <h3 class="promo-title">Rx Savings Watch</h3>
+              <p class="muted small">Free on Google Play</p>
             </div>
           </div>
           <p class="muted small">Private on-device medication lists, refill reminders and FDA generic savings lookups. No accounts or ads.</p>
@@ -494,19 +364,6 @@
           </div>
         </article>
 
-        <article class="card promo-card">
-          <div class="promo-head">
-            <div class="promo-icon-box" aria-hidden="true"><span data-icon="shield-check"></span></div>
-            <div>
-              <p class="eyebrow mono">Coming soon on Google Play</p>
-              <h3 class="promo-title">Dangling Dice VPN</h3>
-            </div>
-          </div>
-          <p class="muted small">A WireGuard VPN app for Android, coming soon to Google Play.</p>
-          <div class="button-row">
-            <span class="tag">Coming soon</span>
-                      </div>
-        </article>
       </div>
     </section>
   </main>
@@ -521,12 +378,14 @@
         <a href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer">Discord community</a>
       </nav>
       <p class="muted small">
-        <strong class="ink">Dangling Dice Gaming Lab™</strong> is an official division of Dangling Dice Studios™.
+        Dangling Dice Games is part of <a href="https://dangling-dice-studios.com/">Dangling Dice Studios</a>.
+        <a href="https://dangling-dice-studios.com/about">About</a> ·
+        <a href="https://dangling-dice-studios.com/privacy">Privacy</a> ·
+        <a href="https://dangling-dice-studios.com/terms">Terms</a>
       </p>
       <p class="muted small">
         Disclaimer: game titles, logos and trademarks (Call of Duty, Counter-Strike 2, Apex Legends, Valorant, Rocket League)
-        belong to their respective publishers. Dangling Dice Gaming Lab™ is an independent software and audio research studio
-        providing performance optimizations and configuration utilities.
+        belong to their respective publishers. This site is not affiliated with or endorsed by any of them.
       </p>
     </div>
   </footer>

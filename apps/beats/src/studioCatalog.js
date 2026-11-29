@@ -155,6 +155,8 @@ function logMessage(msg, type = "info") {
 let allResources = [];
 let renderedResources = [];
 let selectedCategory = "All";
+// Item categories (see ITEM_CATEGORIES in @dangling-dice/shared) that belong on the Beats site
+const BEATS_CATEGORIES = ["Beats & Audio"];
 let searchQuery = "";
 let sortOption = "newest";
 let isCatalogExpanded = false;
@@ -243,14 +245,11 @@ function renderCatalog() {
   const toggleBtn = document.getElementById("toggleCatalogBtn");
   if (!grid) return;
 
-  // 1. Filter to strictly Dangling Dice Studios™ In-House Releases (exclude partner/affiliate items & dead legacy placeholders)
+  // 1. Beats only shows its own audio releases. The /api/items feed is studio-wide (dev tools,
+  // games, apps), and showing those here put unrelated projects (e.g. a web scraper) on a music page.
   const studioOnlyResources = allResources.filter((item) => {
     if (item.isAffiliate) return false;
-    const url = (item.liveUrl || item.mediaUrl || "").toLowerCase();
-    if (url.includes("vpn.danglingdice.com") || url === "#mongoinspector") return false;
-    // Temporarily hide Coding Tutorials until dedicated Dangling Dice Coding YouTube is connected
-    if (item.category === "Coding Tutorials") return false;
-    return true;
+    return BEATS_CATEGORIES.includes(item.category);
   });
 
   // 2. Filter by Category & Search Query

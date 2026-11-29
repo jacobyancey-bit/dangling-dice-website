@@ -48,7 +48,7 @@ const PARTNER_DIRECTORY = {
     name: 'Rx Savings Watch on Google Play',
     targetUrl: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx',
     category: 'Mobile Apps',
-    description: 'Android medication tracker for caregivers: medication lists for everyone you care for, refill reminders and generic savings lookup.',
+    description: 'Android medication tracker with dose and refill reminders, plus live alerts when active generics become available.',
     perkBadge: 'Official Google Play App',
     icon: '💊',
     featured: true,

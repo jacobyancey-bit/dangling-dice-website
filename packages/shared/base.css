@@ -233,6 +233,18 @@
 .dds .lead { margin-top: var(--dds-space-4); color: var(--dds-ink-muted); font-size: var(--dds-text-md); }
 /* ---------- Sections ---------- */
 .dds .panel-section { padding-block: var(--dds-space-6); scroll-margin-top: var(--dds-shell-height); }
+.dds .panel-section + .panel-section::before {
+  content: '· · ·';
+  display: block;
+  text-align: center;
+  letter-spacing: 0.5em;
+  padding-left: 0.5em;
+  margin-bottom: var(--dds-space-6);
+  color: var(--dds-border-control);
+  font-size: var(--dds-text-lg);
+  line-height: 1;
+  user-select: none;
+}
 .dds .panel-section[hidden] { display: none; }
 .dds .section-head { display: grid; gap: var(--dds-space-2); margin-bottom: var(--dds-space-5); }
 .dds .section-head-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--dds-space-4); }

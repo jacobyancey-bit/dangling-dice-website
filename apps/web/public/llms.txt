@@ -4,8 +4,8 @@
 Dangling Dice Studios™ is an independent studio founded by Jacob Yancey.
 
 ## Android apps
-- **Tutor Math Solver & Calculator**: step-by-step math solver for Android. Type or photograph a problem to see every step for algebra, fractions, geometry and calculus; includes scientific and graphing calculators and a unit converter. Free to start, with an optional Pro upgrade. Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
-- **Rx Savings Watch**: medication tracker for caregivers. Keep medication lists for everyone you care for. Free to start, with an optional Caregiver Plus subscription. Web: https://rx.dangling-dice-studios.com/ · Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
+- **Tutor Math Solver**: step-by-step math solver for Android. Type or photograph a problem to see every step for algebra, fractions, geometry and calculus; includes scientific and graphing calculators and a unit converter. Free to start; optional Pro is $2.99/month or $29.99/year after a 3-day free trial. Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
+- **Rx Savings Watch**: medication tracker for Android with dose and refill reminders, plus live alerts when active generics become available. Web: https://rx.dangling-dice-studios.com/ · Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
 - **Dangling Dice VPN**: coming soon to Google Play.
 
 ## Websites

@@ -169,6 +169,8 @@ window.addEventListener("keydown", (e) => {
   const tag = e.target.tagName?.toLowerCase();
   if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) return;
   if (!isPadsInView()) return;
+  // Only when the quick pads own the keyboard (see keyboardOwner.js), so a key never also hits a drum pad
+  if (window.ddsKeyboardOwner && window.ddsKeyboardOwner() !== "quickpads") return;
 
   const key = e.key.toLowerCase();
   if (key === "1" || key === "q") triggerSamplerPad("kick");

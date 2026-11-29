@@ -29,6 +29,7 @@ export default defineConfig({
         tools: './tools.html',
         privacy: './privacy.html',
         terms: './terms.html',
+        about: './about.html',
         ...showcaseInput,
       },
     },

@@ -80,7 +80,7 @@
 .dds .band.is-boost { border-top-color: var(--dds-accent); }
 .dds .band-freq { color: var(--dds-ink-muted); font-size: var(--dds-text-xs); }
 .dds .band-gain { color: var(--dds-ink); font-weight: 600; }
-.dds .band-label { overflow: hidden; color: var(--dds-ink-muted); font-size: var(--dds-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.dds .band-label { color: var(--dds-ink-muted); font-size: var(--dds-text-xs); overflow-wrap: anywhere; }
 
 .dds .spec-grid {
   display: grid;
@@ -100,7 +100,10 @@
 .dds .console-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--dds-space-2); }
 .dds .console-card .eyebrow { margin: 0; }
 
-.dds .step-list,
+.dds .step-list { display: grid; gap: var(--dds-space-2); margin: 0; padding-left: 0; list-style: none; color: var(--dds-ink-muted); font-size: var(--dds-text-sm); }
+.dds .step-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--dds-space-2); align-items: start; }
+.dds .step-die { width: 18px; height: 18px; margin-top: 2px; color: var(--dds-accent); flex: none; }
+.dds .step-die-num { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-top: 2px; border: 1.5px solid var(--dds-accent); border-radius: var(--dds-radius-sm); color: var(--dds-accent); font-family: var(--dds-font-mono); font-size: 11px; font-weight: 600; line-height: 1; }
 .dds .tips-list { display: grid; gap: var(--dds-space-2); margin: 0; padding-left: 1.25rem; color: var(--dds-ink-muted); font-size: var(--dds-text-sm); }
 .dds .step-list strong,
 .dds .tips-list strong { color: var(--dds-ink); }
@@ -141,6 +144,7 @@
 .dds .tag-list { display: flex; flex-wrap: wrap; gap: var(--dds-space-2); margin: 0; padding: 0; list-style: none; }
 .dds .omni-download { display: grid; align-content: start; gap: var(--dds-space-2); padding: var(--dds-space-4); border: var(--dds-border); border-radius: var(--dds-radius-panel); background: var(--dds-surface-subtle); }
 .dds .omni-download .eyebrow { margin: 0; }
+.dds .omni-sha { word-break: break-all; }
 .dds .omni-version { color: var(--dds-ink); font-size: var(--dds-text-md); font-weight: 600; }
 .dds .omni-download-btn { justify-content: center; min-height: 44px; }
 .dds .omni-smartscreen { margin: var(--dds-space-2) 0 0; color: var(--dds-ink-muted); }
@@ -204,52 +208,9 @@
 .dds .gear-foot { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--dds-space-2); margin-top: auto; padding-top: var(--dds-space-3); border-top: var(--dds-border); }
 .dds .gear-foot .btn { flex-shrink: 0; white-space: nowrap; }
 .dds .gear-price { color: var(--dds-ink); font-weight: 600; }
-.dds .gear-rating { display: inline-flex; align-items: center; gap: var(--dds-space-1); }
-.dds .gear-rating .icon { width: 14px; height: 14px; }
+.dds .gear-disclosure { margin: var(--dds-space-2) 0 0; font-size: var(--dds-text-xs); }
 .dds .affiliate-note { margin-top: var(--dds-space-3); }
 
-/* ---------- Dice arena ---------- */
-.dds #arenaStreakBadge .icon { width: 14px; height: 14px; }
-.dds .arena { display: grid; gap: var(--dds-space-5); padding: var(--dds-space-5); }
-.dds .arena-controls { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(220px, 2fr) auto; align-items: end; gap: var(--dds-space-3); }
-.dds .input-row { display: flex; gap: var(--dds-space-2); }
-.dds .input-row .input { flex: 1; min-width: 0; }
-.dds .arena-roll { min-height: 40px; }
-.dds .duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--dds-space-4); }
-.dds .duel-player { display: grid; gap: var(--dds-space-3); padding: var(--dds-space-4); border: var(--dds-border); border-radius: var(--dds-radius-panel); background: var(--dds-surface-subtle); transition: border-color var(--dds-duration-fast) var(--dds-ease); }
-.dds .duel-player.is-winner { border-color: var(--dds-status-ok); }
-.dds .duel-player.is-loser { opacity: 0.7; }
-.dds .duel-player-head { display: flex; align-items: center; gap: var(--dds-space-2); }
-.dds .duel-player-head .icon { width: 20px; height: 20px; }
-.dds .duel-name { font-weight: 600; }
-.dds .duel-die { display: grid; place-items: center; height: 96px; border: var(--dds-border); border-radius: var(--dds-radius-panel); background: var(--dds-canvas); }
-.dds .duel-roll { font-size: 2.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.dds .duel-die.is-rolling .duel-roll { animation: dice-shake 150ms linear infinite; }
-@keyframes dice-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-2px); }
-  75% { transform: translateX(2px); }
-}
-.dds .duel-vs { display: grid; justify-items: center; gap: var(--dds-space-1); text-align: center; }
-.dds .duel-vs .mono { color: var(--dds-ink); font-size: var(--dds-text-lg); font-weight: 600; }
-.dds .duel-banner { margin: 0; font-weight: 600; }
-
-.dds .proof { border: var(--dds-border); border-radius: var(--dds-radius-panel); }
-.dds .proof-toggle { display: flex; align-items: center; gap: var(--dds-space-2); width: 100%; padding: var(--dds-space-3) var(--dds-space-4); border: 0; border-radius: var(--dds-radius-panel); background: none; color: var(--dds-ink); font: inherit; font-size: var(--dds-text-sm); font-weight: 600; text-align: left; cursor: pointer; }
-.dds .proof-toggle .icon { width: 16px; height: 16px; }
-.dds .proof-chevron { display: inline-flex; margin-left: auto; transition: transform var(--dds-duration-fast) var(--dds-ease); }
-.dds .proof-toggle.is-open .proof-chevron { transform: rotate(180deg); }
-.dds .proof-content { gap: var(--dds-space-3); margin: 0; padding: 0 var(--dds-space-4) var(--dds-space-4); }
-.dds .proof-row { display: grid; gap: var(--dds-space-1); }
-.dds .proof-row dt { color: var(--dds-ink-muted); font-size: var(--dds-text-xs); }
-.dds .proof-row dd { margin: 0; }
-.dds .proof-row code { display: block; word-break: break-all; }
-
-.dds .leaderboard { display: grid; gap: var(--dds-space-3); }
-.dds .leaderboard-head { display: flex; align-items: center; justify-content: space-between; gap: var(--dds-space-2); }
-.dds .leaderboard-list { display: grid; gap: var(--dds-space-1); margin: 0; padding: 0; list-style: none; }
-.dds .leaderboard-row { display: flex; align-items: center; gap: var(--dds-space-3); padding: var(--dds-space-2) var(--dds-space-3); border: var(--dds-border); border-radius: var(--dds-radius-control); font-size: var(--dds-text-sm); }
-.dds .leaderboard-row.is-first { border-left: var(--dds-accent-bar) solid var(--dds-accent); }
 
 /* ---------- Support row ---------- */
 .dds .support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--dds-space-4); }
@@ -271,9 +232,6 @@
   .dds .chip-row .btn { flex: none; }
   .dds .search-results-head span:last-child { display: none; }
   .dds .software-grid { grid-template-columns: minmax(0, 1fr); }
-  .dds .arena-controls { grid-template-columns: minmax(0, 1fr); }
-  .dds .duel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .dds .duel-vs { grid-column: 1 / -1; grid-row: 1; grid-auto-flow: column; }
   .dds .band-grid-5 { gap: var(--dds-space-1); }
   .dds .band-grid-5 .band { padding: var(--dds-space-1); }
   .dds .band-grid-5 .band-label { display: none; }

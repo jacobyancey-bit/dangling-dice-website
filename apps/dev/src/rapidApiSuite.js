@@ -11,7 +11,7 @@ const SANDBOX_PRESETS = {
       rootName: "UserAccount",
       jsonInput: {
         id: "550e8400-e29b-41d4-a716-446655440000",
-        email: "creator@dangling-dice-studios.com",
+        email: "creator@example.com",
         plan: "PRO",
         credits: 2500,
         active: true,
@@ -35,7 +35,7 @@ const SANDBOX_PRESETS = {
     endpoint: "/v1/privacy/redact",
     payload: {
       mode: "mask",
-      text: "Customer email is jacob@dangling-dice-studios.com, phone (615) 555-0199, SSN 123-45-6789.",
+      text: "Customer email is alex@example.com, phone (555) 010-0199, SSN 000-00-0000 (not a valid SSN).",
     },
   },
   music: {

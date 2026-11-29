@@ -148,6 +148,10 @@ describe('🌐 Crawler Discovery & Health Telemetry Suite', () => {
     const flagsLayer = router.stack.find((l) => l.route && l.route.path === '/ui/flags' && l.route.methods.get);
     assert.ok(flagsLayer, 'Expected /ui/flags route on api router');
 
+    // The old simulated "microVM sandbox" returned canned output; it must not come back
+    const sandboxLayer = router.stack.find((l) => l.route && l.route.path === '/ui/sandbox/run');
+    assert.equal(sandboxLayer, undefined, 'The fake /ui/sandbox/run route should stay removed');
+
     // Public request (no staff credentials)
     let publicStatus = null;
     let publicJson = null;
@@ -160,7 +164,7 @@ describe('🌐 Crawler Discovery & Health Telemetry Suite', () => {
     assert.strictEqual(publicJson.success, true);
     assert.strictEqual(publicJson.isStaff, false);
     assert.strictEqual(publicJson.flags.commandPalette, false);
-    assert.strictEqual(publicJson.flags.sandboxRunner, false);
+    assert.strictEqual(publicJson.flags.experimentalAudio, false);
 
     const call = (req) => {
       let out = null;
@@ -184,7 +188,7 @@ describe('🌐 Crawler Discovery & Health Telemetry Suite', () => {
       assert.strictEqual(staffJson.success, true);
       assert.strictEqual(staffJson.isStaff, true);
       assert.strictEqual(staffJson.flags.commandPalette, true);
-      assert.strictEqual(staffJson.flags.sandboxRunner, true);
+      assert.strictEqual(staffJson.flags.experimentalAudio, true);
     } finally {
       if (prevSecret === undefined) delete process.env.STAFF_SECRET;
       else process.env.STAFF_SECRET = prevSecret;

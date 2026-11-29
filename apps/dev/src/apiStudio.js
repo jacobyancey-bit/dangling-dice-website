@@ -47,7 +47,7 @@ export const API_ENDPOINTS = [
       rootName: 'UserAccount',
       jsonInput: {
         id: 'usr_7f8a9b0c',
-        email: 'dev@dangling-dice-studios.com',
+        email: 'dev@example.com',
         role: 'admin',
         credits: 5000,
         settings: {
@@ -82,7 +82,7 @@ export const API_ENDPOINTS = [
     desc: 'Detects and masks valid Luhn credit cards, SSNs, phone numbers, and emails.',
     payload: {
       mode: 'mask',
-      text: 'Order 9042 from customer jacob@dangling-dice-studios.com, phone (615) 555-0199, card 4532-0150-1234-5678.',
+      text: 'Order 9042 from customer alex@example.com, phone (555) 010-0199, card 4242 4242 4242 4242 (a standard test number).',
     },
   },
   {
@@ -256,7 +256,7 @@ export const WEBHOOK_PRESETS = [
       timestamp: new Date().toISOString(),
       data: {
         orderId: 'ord_live_4492',
-        customerEmail: 'creator@dangling-dice-studios.com',
+        customerEmail: 'creator@example.com',
         amountCents: 2500,
         currency: 'usd',
         items: ['Studio Beat License - Lo-Fi Drive #1'],
