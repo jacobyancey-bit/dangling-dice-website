@@ -246,7 +246,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [x] API test: `/ui/sandbox/run` returns 404 (apps/api/tests/phase1Api.test.js)
 - [x] API test: forged leaderboard score rejected (or endpoint removed) (anonymous, spoofed RapidAPI and impossible scores all rejected)
 - [x] API test: rate limits on anonymous `/v1/*` calls (301st request gets 429; X-Forwarded-For does not reset it)
-- [x] CI: build all 4 apps and run lint-copy, Playwright and `audit-links.js` (.github/workflows/ci.yml; not yet run on GitHub)
+- [x] CI: build all 4 apps and run lint-copy, Playwright and `audit-links.js` (.github/workflows/ci.yml; green on GitHub for PR #3 on 2026-11-29: 141 Playwright tests passed across 5 browser setups; actions on v7, Node 22)
 
 ## Phase 2: Real-world testing
 
