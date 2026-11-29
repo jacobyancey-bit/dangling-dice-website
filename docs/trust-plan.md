@@ -252,7 +252,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 
 ### 2A. Homepage / Tutor Math Solver
 - [x] Build a 200-problem test set (Khan Academy and OpenStax) (evals/tutor-accuracy: 200 original problems on OpenStax topics, answers computed with SymPy)
-- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md: 200/200 after the final-answer fix; do one full run on the deployed version before publishing)
+- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md: 198/200 on the live version on 2026-11-29; misses are 2 factoring answers that lead with roots; photos 12/14 on a development build)
 - [ ] Firebase Test Lab run on real Android devices
 - [ ] Review the Play pre-launch report
 - [ ] 5–8 student usability sessions (Prolific, Maze or Lookback)

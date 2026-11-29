@@ -287,8 +287,9 @@ def grade_pair(ans, exp):
     ans = re.sub(r"\(\s*x\s*,\s*y\s*\)\s*=", " ", ans)  # "(x, y) = (59/19, 86/19)"
     cand = find_pair(ans)
     if cand is None:
-        mx = re.search(r"x\s*=\s*([^,;\n]+)", ans)
-        my = re.search(r"y\s*=\s*([^,;\n]+)", ans)
+        # "x = 4 and y = 2": stop each value at a comma, semicolon, "and" or the end of the line
+        mx = re.search(r"\bx\s*=\s*(.+?)(?=\s*(?:,|;|\band\b|\.?\s*$))", ans, re.M)
+        my = re.search(r"\by\s*=\s*(.+?)(?=\s*(?:,|;|\band\b|\.?\s*$))", ans, re.M)
         if mx and my:
             cand = (mx.group(1), my.group(1))
     if cand is None:
@@ -307,7 +308,9 @@ def grade_pair(ans, exp):
 
 
 def parse_interval(ans: str):
-    s = ans.replace(" ", "")
+    # Drop prose ("can be written as the interval") so only the math is matched
+    # (a ";" separator, so "x < 7 ... 1 < x < 7" doesn't fuse into "x<71<x<7")
+    s = re.sub(r"\b(?!(?:sqrt|pi|oo)\b)[A-Za-z]{2,}\b", ";", ans).replace(" ", "")
     m = re.search(r"([(\[])(-?[^,()\[\]]+),(-?[^,()\[\]]+)([)\]])", s)
     if m and "x" not in m.group(0):
         lo, hi = to_expr(m.group(2)), to_expr(m.group(3))
@@ -331,10 +334,20 @@ def parse_interval(ans: str):
 
 
 def grade_interval(ans, exp):
+    text = clean(ans)
     try:
-        got = parse_interval(clean(ans))
+        got = parse_interval(text)
     except Exception:
         got = None
+    # "x > -2 and x <= 4": both halves are one interval, so intersect them
+    halves = [h for h in re.split(r"\band\b", text, maxsplit=1) if h.strip()]
+    if len(halves) == 2:
+        try:
+            a, b = parse_interval(halves[0]), parse_interval(halves[1])
+            if a is not None and b is not None and a.intersect(b) != S.EmptySet:
+                got = a.intersect(b)
+        except Exception:
+            pass
     if got is None:
         return "needs_review", None
     return ("correct" if got == exp else "wrong"), str(got)

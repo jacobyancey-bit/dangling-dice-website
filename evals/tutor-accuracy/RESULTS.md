@@ -1,25 +1,18 @@
 # Results
 
-## Standard persona, 2026-11-29: 200 of 200 correct
+## Run 2: the live version, Standard persona, 2026-11-29
 
-The 200 problems ran on a local copy of the Tutor server with an empty cache, in two passes:
-
-- **Run 1: all 200 problems.**
-  - 181 of the 186 that got an answer were correct.
-  - The other 5 were inequalities whose final answer dropped the inequality sign, for example `6` instead of `x > 6`, even though the working was right.
-  - 14 calculus problems got no answer because of a usage limit on the language model account, since raised.
-- **Fix:** the Tutor's instructions now ask for the final answer as a complete statement. That means the variable and the inequality sign, every solution, and an ordered pair for systems.
-- **Run 1b: the 36 affected problems re-run with the fix.** These were the 8 inequalities, the 14 systems and the 14 unanswered calculus problems. All 36 were correct, and none that were right before went wrong.
+**198 of 200 problems fully correct (99.0%).** All 200 were answered by the version of the Tutor that students get, run on a local copy with an empty cache.
 
 | Topic | Correct |
 |---|---|
 | Arithmetic & order of operations | 12/12 |
 | Fractions, decimals & percents | 18/18 |
 | Linear equations | 20/20 |
-| Linear inequalities | 8/8 (3/8 before the fix) |
+| Linear inequalities | 8/8 |
 | Systems of equations | 14/14 |
 | Exponents & radicals | 14/14 |
-| Polynomials | 12/12 |
+| Polynomials | **10/12** |
 | Quadratic equations | 16/16 |
 | Rational equations | 6/6 |
 | Exponents & logarithms | 10/10 |
@@ -28,11 +21,43 @@ The 200 problems ran on a local copy of the Tutor server with an empty cache, in
 | Word problems | 20/20 |
 | Calculus | 18/18 |
 
-**Manual review: 9 overrides.**
-- 5 inequality answers in run 1 were marked wrong: they gave a bare number.
-- 4 answers were marked correct where the scorer couldn't read the format: T084, T104, T057 and T190.
-  - T057 and T190 put a sentence on the final-answer line, for example "…can be written as the interval 1 < x < 7".
+All 6 answers from the app's offline worksheet library were correct. Model answers took a median of 12.9 s (slowest 33.9 s).
+
+### Where it struggles
+
+**"Factor" problems answered with roots (2).** For `Factor x^2 + 7x + 12`, the final answer starts with the roots `x = -3 or x = -4`, then gives `(x + 3)(x + 4)`. `Factor x^2 - 10x + 25` does the same. Both count as wrong, because the first thing a student reads isn't what was asked for.
+
+This is a side effect of the change that fixed inequalities. That change asks the model to name the variable in equation answers, and it now does that for factoring too. Run 1 had all 12 factoring answers clean.
+
+**Follow-up (run 2b, 30 problems):** a further change asks for only the resulting expression on factoring, expanding and simplifying problems. It was re-checked on a development build:
+- Every factoring answer is now just the expression.
+- 29 of 30 were correct, including 10 spot checks across other topics.
+- The one miss is a sign slip on `6x^2 + x - 2`, written as `(2x + 1)(3x - 2)`. The model makes this slip on roughly 1 in 5 tries on that problem, with or without the change. Over 15 samples each, the old instructions were right 13 times and the new ones 11 times, which is within chance.
+- Factoring is the Tutor's weakest spot. Checking factored answers by multiplying them back out would catch these slips.
+
+**Manual review: 4 overrides.**
+- 2 marked correct where the scorer couldn't read the format:
+  - T084: "The exponent of 10 is −4".
+  - T114: "No real solutions", where the answer key expects the number 0.
+- The 2 factoring answers above, confirmed as wrong.
+
+### Photos (14 problems)
+
+The photo set is 14 problems from the main set drawn as handwritten photos: three handwriting-style fonts on lined paper, with a slight tilt, blur and JPEG compression. It's in `photos/` and built by `build_photos.py`. The app reads clean printed photos itself and sends them as text, so these test the harder case the vision model handles.
+
+Run on a development build of the Tutor server: **12 of 14 correct.** Both misses were misreadings of the photo rather than maths errors:
+- P11: it read the indefinite integral `∫(3x² + 4x − 5) dx` as a definite integral from 0 to 1.
+- P14: it read `2½ + 3⅔` as `½ + ⅔`.
+
+## Earlier runs
+
+**Run 1 (2026-11-29, before the final-answer fix):**
+- 181 of the 186 that got an answer were correct.
+- 5 inequality answers dropped the sign: `6` instead of `x > 6`.
+- 14 calculus problems weren't answered, because of a usage limit since raised.
+
+**Run 1b:** the 36 affected problems were re-run after the fix, and all 36 were correct.
+
+**Scorer changes:** the scorer has since learned to read more answer formats, including unlabeled pairs, mixed numbers, `(x, y) = (…)` and compound inequalities. Each new format comes with a test from a real answer. Re-scoring runs 1 and 1b with it gives the same results.
 
 The raw files are in `results/` and aren't committed to git.
-
-**Before this becomes the homepage figure:** 164 of the 200 were answered before the fix. Do one full 200-problem run on the version students actually get, then publish that.
