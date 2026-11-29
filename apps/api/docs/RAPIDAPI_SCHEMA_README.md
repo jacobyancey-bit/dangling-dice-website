@@ -154,4 +154,3 @@ console.log(data);
 
 ## ⚡ Latency & Zero Retention
 - Average latency: **< 1.0 ms**
-- All conversions run transiently in-memory with zero persistent logging.

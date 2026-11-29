@@ -11,17 +11,17 @@ import { icon } from './icons.js';
 const ROOT = 'https://dangling-dice-studios.com';
 
 export const SHELL_SITES = {
-  web: { name: 'Studio', url: `${ROOT}/`, cta: { label: 'Browse catalog', href: '/#catalog' } },
+  web: { name: 'Studio', url: `${ROOT}/`, cta: { label: 'Get the app', href: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&utm_source=website&utm_campaign=nav_cta', external: true } },
   beats: { name: 'Beats', url: 'https://beats.dangling-dice-studios.com/', cta: { label: 'Open sequencer', href: '#projectSequencerWorkspace' } },
   games: { name: 'Games', url: 'https://games.dangling-dice-studios.com/', cta: { label: 'Browse games', href: '#gamesCatalogSection' } },
-  media: { name: 'Media', url: 'https://media.dangling-dice-studios.com/', cta: { label: 'Convert a track', href: '#converter' } },
   dev: { name: 'Dev', url: 'https://dev.dangling-dice-studios.com/', cta: { label: 'Open sandboxes', href: '#sandboxes' } },
 };
 
-// Destinations previously in the rail's "Discovery" group, kept reachable from every page
+// "Get the apps" points at the homepage app section from every site
+export const SHELL_APPS_LINK = { label: 'Get the apps', href: `${ROOT}/#apps` };
+
+// Secondary destinations in the "More" menu
 export const SHELL_MORE_LINKS = [
-  { label: 'Full catalog', href: `${ROOT}/#catalog`, icon: 'book-open' },
-  { label: 'VPN shield', href: `${ROOT}/#vpnShield`, icon: 'shield-check' },
   { label: 'Discord', href: 'https://discord.gg/uFYMQahNZz', icon: 'external-link', external: true },
   { label: 'YouTube', href: 'https://www.youtube.com/@danglingdicestudios', icon: 'external-link', external: true },
 ];
@@ -30,12 +30,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /**
  * @param {keyof SHELL_SITES} site
- * @param {{ stash?: boolean, landmark?: boolean }} options
- *   stash: render the My Stash button (web only)
+ * @param {{ landmark?: boolean }} options
  *   landmark: render as the page <header> (apps migrated in Phase 3 that no longer ship legacy header CSS)
  * @returns {string} shell HTML
  */
-export function renderShell(site, { stash = false, landmark = false } = {}) {
+export function renderShell(site, { landmark = false } = {}) {
   const current = SHELL_SITES[site];
   if (!current) throw new Error(`Unknown shell site "${site}"`);
   const brandHref = site === 'web' ? '/' : `${ROOT}/`;
@@ -43,21 +42,21 @@ export function renderShell(site, { stash = false, landmark = false } = {}) {
   const hubHref = (key) => (key === site ? '/' : SHELL_SITES[key].url);
   const ext = (l) => (l.external ? ' target="_blank" rel="noopener noreferrer"' : '');
 
-  const hubLinks = Object.entries(SHELL_SITES)
-    .map(([key, s]) => `<a class="dds-shell-link" href="${esc(hubHref(key))}"${key === site ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`)
-    .join('');
+  // On the homepage the apps link is a same-page anchor
+  const appsHref = site === 'web' ? '/#apps' : SHELL_APPS_LINK.href;
+  const hubLinks =
+    Object.entries(SHELL_SITES)
+      .map(([key, s]) => `<a class="dds-shell-link" href="${esc(hubHref(key))}"${key === site ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`)
+      .join('') + `<a class="dds-shell-link" href="${esc(appsHref)}">${esc(SHELL_APPS_LINK.label)}</a>`;
 
   const moreItems = SHELL_MORE_LINKS.map(
     (l) => `<a class="dds-shell-menu-item" href="${esc(l.href)}"${ext(l)}>${icon(l.icon)}<span>${esc(l.label)}</span>${l.external ? '<span class="dds-sr-only"> (opens in a new tab)</span>' : ''}</a>`
   ).join('');
 
-  const mobileHubs = Object.entries(SHELL_SITES)
-    .map(([key, s]) => `<a class="dds-shell-menu-item" href="${esc(hubHref(key))}"${key === site ? ' aria-current="page"' : ''}><span>${esc(s.name)}</span></a>`)
-    .join('');
-
-  const stashBtn = stash
-    ? `<button type="button" class="dds-shell-icon-btn" onclick="toggleMyStash()">${icon('archive')}<span class="dds-sr-only">My Studio Stash: </span><span id="stashCountBadge" class="dds-shell-count">0</span><span class="dds-sr-only"> saved items</span></button>`
-    : '';
+  const mobileHubs =
+    Object.entries(SHELL_SITES)
+      .map(([key, s]) => `<a class="dds-shell-menu-item" href="${esc(hubHref(key))}"${key === site ? ' aria-current="page"' : ''}><span>${esc(s.name)}</span></a>`)
+      .join('') + `<a class="dds-shell-menu-item" href="${esc(appsHref)}"><span>${esc(SHELL_APPS_LINK.label)}</span></a>`;
 
   // Legacy app CSS styles bare `header` elements with !important rules, so unmigrated apps get a
   // <div>; migrated apps (landmark: true) get the real page <header> landmark.
@@ -77,8 +76,7 @@ export function renderShell(site, { stash = false, landmark = false } = {}) {
     </nav>
     <div class="dds-shell-actions">
       <span id="ddsShellStaffSlot" class="dds-shell-staff-slot"></span>
-      ${stashBtn}
-      <a class="dds-shell-cta" href="${esc(current.cta.href)}">${esc(current.cta.label)}</a>
+      <a class="dds-shell-cta" href="${esc(current.cta.href)}"${ext(current.cta)}>${esc(current.cta.label)}${current.cta.external ? '<span class="dds-sr-only">: Tutor Math Solver on Google Play (opens in a new tab)</span>' : ''}</a>
       <button type="button" class="dds-shell-icon-btn dds-shell-menu-btn" aria-expanded="false" aria-controls="ddsShellMobileMenu" aria-label="Open menu">${icon('menu')}</button>
     </div>
   </div>

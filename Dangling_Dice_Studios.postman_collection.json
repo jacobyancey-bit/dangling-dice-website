@@ -224,7 +224,7 @@
           ]
         },
         {
-          "name": "Filter: Mobile Apps (Verify AI Calculator & Play Store Link)",
+          "name": "Filter: Mobile Apps (Verify Tutor Math Solver & Play Store Link)",
           "request": {
             "method": "GET",
             "header": [],
@@ -239,7 +239,7 @@
                 }
               ]
             },
-            "description": "Verifies MongoDB category indexing and confirms the AI Calculator app returns with the official Google Play Store URL."
+            "description": "Verifies MongoDB category indexing and confirms the Tutor Math Solver app returns with the official Google Play Store URL."
           },
           "event": [
             {
@@ -247,11 +247,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Mobile Apps returns AI Calculator on Play Store', function () {",
+                  "pm.test('Mobile Apps returns Tutor Math Solver on Play Store', function () {",
                   "    pm.response.to.have.status(200);",
                   "    const json = pm.response.json();",
                   "    pm.expect(json.data.length).to.be.above(0);",
-                  "    const app = json.data.find(i => i.title.includes('AI Calculator'));",
+                  "    const app = json.data.find(i => i.title.includes('Tutor Math Solver'));",
                   "    pm.expect(app).to.not.be.undefined;",
                   "    pm.expect(app.mediaUrl).to.include('play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator');",
                   "});"

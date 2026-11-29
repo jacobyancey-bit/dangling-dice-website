@@ -1,7 +1,7 @@
 {
   "name": "Dangling Dice Studios™",
   "short_name": "Dangling Dice",
-  "description": "Where beat production meets code craft, phone apps, and developer tools.",
+  "description": "Android apps from Dangling Dice Studios: Tutor Math Solver and Rx Savings Watch.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
