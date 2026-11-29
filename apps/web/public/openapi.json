@@ -673,7 +673,13 @@
       "post": {
         "operationId": "submitLeaderboardScore",
         "tags": ["Gaming & RNG"],
-        "summary": "Submit Player High Score to Global Leaderboard",
+        "summary": "Submit a player score to a game leaderboard",
+        "description": "Requires an API key (x-api-key) or a request proxied by RapidAPI. Scores are reported by your game client, so the server cannot prove them: every entry is stored with verified: false. score must be a whole number from 0 to 1,000,000,000; level from 1 to 10,000; playerName 1-32 characters; metadata at most 2 KB.",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -682,17 +688,48 @@
                 "type": "object",
                 "required": ["gameId", "playerName", "score"],
                 "properties": {
-                  "gameId": { "type": "string", "example": "dice_battles" },
-                  "playerName": { "type": "string", "example": "PlayerOne" },
-                  "score": { "type": "number", "example": 2500 },
-                  "level": { "type": "number", "example": 5 }
+                  "gameId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,40}$",
+                    "example": "my_game"
+                  },
+                  "playerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "example": "PlayerOne"
+                  },
+                  "score": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000,
+                    "example": 2500
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000,
+                    "example": 5
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "Optional, at most 2 KB as JSON."
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Submission confirmation and top standings" }
+          "200": {
+            "description": "Submission (verified: false) and the top 10 standings"
+          },
+          "400": {
+            "description": "A field is missing or outside the allowed range"
+          },
+          "401": {
+            "description": "No valid API key"
+          }
         }
       }
     },

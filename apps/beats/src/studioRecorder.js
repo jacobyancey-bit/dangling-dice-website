@@ -55,6 +55,11 @@ class StudioRecorder {
   startRecording() {
     if (this.isRecording) return;
     const ctx = instrumentEngine.getAudioContext();
+    // Some browsers (older Safari, some embedded webviews) have no MediaRecorder or Web Audio
+    if (!ctx || typeof MediaRecorder === 'undefined') {
+      window.showToast?.("Recording isn't supported in this browser. Try a current Chrome, Edge, Firefox or Safari.", 'error');
+      return;
+    }
     if (ctx.state === 'suspended') ctx.resume();
 
     const dest = this.getRecordDestination();

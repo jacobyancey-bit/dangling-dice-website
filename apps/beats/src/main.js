@@ -1824,6 +1824,7 @@ let activeSliceSource = null;
 
 function loadDemoBreakbeat() {
   const ctx = instrumentEngine.getAudioContext();
+  if (!ctx) return; // no Web Audio (see showNoWebAudioNotice)
   chopperAudioBuffer = generateDemoBreakbeat(ctx);
   runTransientDetection();
   drawWaveform();
@@ -3013,8 +3014,23 @@ function initProjectTransportWireup() {
   updateActiveTrackEventCount();
 }
 
+// Browsers without Web Audio can't make any sound here. Say so once instead of failing silently.
+function showNoWebAudioNotice() {
+  if (window.AudioContext || window.webkitAudioContext) return;
+  const main = document.getElementById("main");
+  if (!main || document.getElementById("noWebAudioNotice")) return;
+  const note = document.createElement("p");
+  note.id = "noWebAudioNotice";
+  note.className = "container callout is-error";
+  note.setAttribute("role", "status");
+  note.textContent =
+    "This browser doesn't support Web Audio, so the instruments can't play sound here. Try a current version of Chrome, Edge, Firefox or Safari.";
+  main.prepend(note);
+}
+
 // Initialization
 document.addEventListener("DOMContentLoaded", () => {
+  showNoWebAudioNotice();
   renderMpcPads();
   // Studio catalog and free sounds (moved from the homepage)
   initStudioCatalog();

@@ -2,6 +2,14 @@
  * Dangling Dice Gaming Lab™ — Master Game Profiles, Settings, Configs & Gear Directory
  */
 
+// Test status of a game's profile. Anything other than "untested" must carry gamePatch, testedOn,
+// tester and results (enforced by apps/api/tests/gamesData.test.js).
+export const EVIDENCE_LABELS = {
+  untested: 'Untested starting point',
+  measured: 'Measured',
+  'blind-tested': 'Blind-tested',
+};
+
 export const GAMES_CATALOG = [
   {
     id: 'warzone',
@@ -108,7 +116,7 @@ MotionBlur: "false"`,
     },
     controllerProfile: {
       profileName: 'Mouse eDPI & Raw Input Standards',
-      curveType: '1:1 Raw Mouse Input (Zero Acceleration)',
+      curveType: '1:1 raw mouse input (acceleration off)',
       leftStickDeadzoneMin: 'eDPI: 720 - 960 (400 DPI x 2.0 or 800 DPI x 1.0)',
       rightStickDeadzoneMin: 'Polling Rate: 1000Hz - 4000Hz',
       stickDeadzoneMax: 'Windows Sens: 6/11 (Raw Input ON)',
@@ -615,7 +623,7 @@ r.EyeAdaptationQuality=0 // Reduces auto-exposure shift when exiting dark bunker
       curveType: '1:1 Raw Mouse Input (m_rawinput 1)',
       leftStickDeadzoneMin: 'eDPI: 800 - 1200 (Consensus Pro Range)',
       rightStickDeadzoneMin: 'm_rawinput: 1 (Bypasses Windows Cursor Acceleration)',
-      stickDeadzoneMax: 'm_filter: 0 (Zero Interpolation Delay)',
+      stickDeadzoneMax: 'm_filter: 0 (mouse smoothing off)',
       leftTriggerDeadzone: '0.00 (Minimal travel)',
       rightTriggerDeadzone: '0.00 (Minimal travel)',
       horizontalSens: 'Sensitivity: 2.0 @ 400 DPI (or 1.0 @ 800 DPI)',
@@ -818,7 +826,7 @@ bind d +mright`,
       rightTriggerDeadzone: '0.00 (Hair Trigger)',
       horizontalSens: 'Mouse 800 DPI / 0.32 In-Game (1:1 Muscle Memory)',
       verticalSens: '0.32 (0.28 Aiming Multiplier)',
-      aimAssistType: 'Zero Aim Assist (Pure Organic Crosshair Control)',
+      aimAssistType: 'None (the game has no aim assist)',
       ds4xmlSnippet: `<LeftDeadzone>4</LeftDeadzone><RightDeadzone>2</RightDeadzone><SensitivityCurve>Linear</SensitivityCurve>`,
     },
     configProfile: {
@@ -895,7 +903,7 @@ bind d +mright`,
       leftStickDeadzoneMin: '0.05 (5%)',
       rightStickDeadzoneMin: '0.03 (3%)',
       stickDeadzoneMax: '0.97',
-      leftTriggerDeadzone: '0.00 (Zero Deadzone ADS)',
+      leftTriggerDeadzone: '0.00 (no trigger deadzone for ADS)',
       rightTriggerDeadzone: '0.00 (Minimal travel for fire)',
       horizontalSens: '1.0 (Standard) / 0.4 ADS Multiplier',
       verticalSens: '1.0 (Recoil Pulldown Equalized)',
@@ -943,7 +951,7 @@ input.sensitivity 0.35`,
     },
     audioProfile: {
       profileName: 'Sound-Trap & Twig Snap Acoustic Isolation',
-      targetMix: '100% Stereo Only (CryEngine Native Binaural)',
+      targetMix: "Stereo only (CryEngine's built-in binaural audio)",
       description: 'The golden rule for Hunt: NEVER enable virtual surround. This curve cuts environmental swamp drone while magnifying animal sound-traps and pistol hammers.',
       bands: [
         { freq: '32Hz', gain: -6, type: 'Cut' },
@@ -1243,7 +1251,7 @@ preferredObjectViewDistance=1400;`,
       ],
     },
     controllerProfile: {
-      profileName: 'Type B (Pro ADS) Curve with Zero Acceleration',
+      profileName: 'Type B (Pro ADS) curve, acceleration off',
       curveType: 'Type B Controller Layout (Left Trigger ADS)',
       leftStickDeadzoneMin: '0.05 (5%)',
       rightStickDeadzoneMin: '0.03 (3%)',
@@ -1315,7 +1323,7 @@ sg.FoliageQuality=0 // Very Low: Removes decorative bush density`,
     },
     controllerProfile: {
       profileName: 'Linear Hipfire & Rapid Micro-Flick Curve',
-      curveType: 'Linear with Zero Inner Deadzone',
+      curveType: 'Linear, inner deadzone at 0',
       leftStickDeadzoneMin: '0.03 (3%)',
       rightStickDeadzoneMin: '0.02 (2%)',
       stickDeadzoneMax: '0.99',
@@ -1392,7 +1400,7 @@ RayTracing=0`,
       rightTriggerDeadzone: '0.00 (Hair Trigger)',
       horizontalSens: 'Look Speed: 43% / ADS Speed: 8%',
       verticalSens: 'Look Speed: 43% / ADS Speed: 8%',
-      aimAssistType: '100% Aim Assist Strength (Linear Pull)',
+      aimAssistType: 'Aim assist strength: 100% (linear pull)',
       ds4xmlSnippet: `<LeftDeadzone>5</LeftDeadzone><RightDeadzone>5</RightDeadzone><SensitivityCurve>Linear</SensitivityCurve>`,
     },
     configProfile: {
@@ -1465,7 +1473,7 @@ sg.EffectsQuality=0`,
       rightTriggerDeadzone: '0.00 (Hair Trigger Fire)',
       horizontalSens: '32% Sensitivity / ADS 18%',
       verticalSens: '28% Sensitivity / ADS 16%',
-      aimAssistType: 'Zero Aim Assist (Full Ballistic Trajectory)',
+      aimAssistType: 'None (the game has no aim assist)',
       ds4xmlSnippet: `<LeftDeadzone>6</LeftDeadzone><RightDeadzone>4</RightDeadzone><SensitivityCurve>Linear</SensitivityCurve>`,
     },
     configProfile: {
@@ -1580,13 +1588,13 @@ export const ACCESSORIES_CATALOG = [
   },
   {
     id: 'mouse-viper-v3',
-    title: 'Razer Viper V3 Pro Ultra-Lightweight 8000Hz Gaming Mouse',
+    title: 'Razer Viper V3 Pro Wireless Gaming Mouse (54 g, 8000 Hz)',
     category: 'mice',
     categoryLabel: 'Precision Mice & Pads',
     tag: 'Light wireless mouse, 54 g',
     price: '$159.99',
     desc: 'A light symmetrical wireless mouse. High polling rates use more CPU and battery; 1000 Hz is fine for most people.',
-    specs: '54g Ultra-Lightweight • 8000Hz Wireless HyperPolling • Gen-3 Optical Switches (90M Clicks) • 95 Hr Battery',
+    specs: '54 g • 8000 Hz wireless polling • Gen-3 optical switches (rated 90M clicks) • rated 95 hr battery',
     link: '/go/gear-viper-v3-pro',
   },
 ];
