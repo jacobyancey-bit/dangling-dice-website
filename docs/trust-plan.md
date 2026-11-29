@@ -251,15 +251,15 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 ## Phase 2: Real-world testing
 
 ### 2A. Homepage / Tutor Math Solver
-- [ ] Build a 200-problem test set (Khan Academy and OpenStax)
-- [ ] Score accuracy and log the failure types
+- [x] Build a 200-problem test set (Khan Academy and OpenStax) (evals/tutor-accuracy: 200 original problems on OpenStax topics, answers computed with SymPy)
+- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md: 200/200 after the final-answer fix; do one full run on the deployed version before publishing)
 - [ ] Firebase Test Lab run on real Android devices
 - [ ] Review the Play pre-launch report
 - [ ] 5–8 student usability sessions (Prolific, Maze or Lookback)
 - [ ] Start a Play store listing experiment
 - [ ] Add the in-app review prompt after a successful solve
 - [ ] Rx: check the Data safety form against what the app actually collects
-- [ ] Rx: check the FTC Health Breach Notification Rule
+- [x] Rx: check the FTC Health Breach Notification Rule (done 2026-11-29; write-up kept private)
 
 ### 2B. Beats
 - [ ] BrowserStack/LambdaTest run (Safari, iOS, Android)
