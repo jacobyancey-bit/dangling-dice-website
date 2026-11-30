@@ -48,3 +48,21 @@ test('no staff, microVM or tooling sections are on the page', async ({ page }) =
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(/microVM|Staff only|Matches the RapidAPI/i);
 });
+
+test('the PII benchmark page loads with its results table and fits a phone screen', async ({ page, pageErrors }) => {
+  await page.goto(SITES.dev + '/pii-benchmark.html');
+  await expect(page.locator('h1')).toHaveText('How accurate is the PII redactor?');
+  await expect(page.locator('.bench-table tbody tr')).toHaveCount(7);
+  await expect(page.locator('.dds-shell')).toBeVisible();
+  // Wide tables scroll inside their box; the page itself must not scroll sideways
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  expectNoErrors(pageErrors);
+});
+
+test('the Dev home page links to the benchmark, and security.txt is served', async ({ page, request }) => {
+  await expect(page.locator('a[href="/pii-benchmark"]').first()).toBeVisible();
+  const res = await request.get(SITES.dev + '/.well-known/security.txt');
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain('Contact: mailto:');
+});

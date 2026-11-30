@@ -12,6 +12,7 @@ const htmlFiles = [
   'apps/beats/index.html',
   'apps/games/index.html',
   'apps/dev/index.html',
+  'apps/dev/pii-benchmark.html',
   'apps/web/tools.html',
   'apps/web/privacy.html',
   'apps/web/terms.html'
