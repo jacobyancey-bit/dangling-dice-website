@@ -689,7 +689,6 @@ async function handleGenerateFreeKey() {
       body: JSON.stringify({
         ownerEmail: email,
         name: 'Dashboard Free Key',
-        tier: 'free',
       }),
     });
 

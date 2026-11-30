@@ -706,10 +706,12 @@ router.post('/auth/keys', async (req, res) => {
       });
     }
 
+    // New keys are always free. Any `tier` in the request is ignored: paid tiers are only set by
+    // upgradeApiKeyTier() after Stripe confirms payment.
     const keyDoc = await createApiKeyRecord({
       ownerEmail: body.ownerEmail,
       name: body.name || 'Production App',
-      tier: body.tier || 'free',
+      tier: 'free',
     });
 
     return sendEngineSuccess(req, res, 'auth', start, {
