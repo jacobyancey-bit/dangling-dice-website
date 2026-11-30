@@ -171,7 +171,7 @@ export const createApiSubscriptionSession = async (req, res, next) => {
             currency: 'usd',
             product_data: {
               name: `Dangling Dice Studios™ API — ${cfg.name}`,
-              description: `${cfg.monthlyQuota.toLocaleString()} requests/month, ${cfg.rateLimitPerMin} req/min burst limit. Identical to RapidAPI plan.`,
+              description: `${cfg.monthlyQuota.toLocaleString('en-US')} requests a month, up to ${cfg.rateLimitPerMin.toLocaleString('en-US')} a minute, per API key.`,
             },
             unit_amount: Math.round(cfg.priceUsd * 100),
           },

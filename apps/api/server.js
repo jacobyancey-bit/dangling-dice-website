@@ -25,6 +25,7 @@ import { redirectPartner } from './controllers/affiliateController.js';
 import { generateOgCard } from './controllers/ogController.js';
 import { findAndTrackShortUrl } from './models/ShortUrl.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
+import { planLimits } from './middleware/planLimits.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { analyticsMiddleware } from './middleware/analytics.js';
 
@@ -305,12 +306,14 @@ app.get('/go/l/:slug', async (req, res) => {
 // Privacy-preserving outbound affiliate & partner redirector
 app.get('/go/:slug', redirectPartner);
 
+// The /v1 compute API: planLimits applies each API key's plan (per-minute limit and monthly quota) and
+// the per-IP limit to requests without a key. /api/v1 is mounted before /api so keyed requests aren't
+// also held to the per-IP limit there.
+app.use('/v1', planLimits, v1ComputeRoutes);
+app.use('/api/v1', planLimits, v1ComputeRoutes);
+
 // Mount central API router containing /auth, /items, /checkout, /orders, /affiliates with rate limiting
 app.use('/api', apiLimiter, apiRoutes);
-
-// Mount native in-process Stateless Compute & Connected Ecosystem /v1 endpoints (24/7 cloud execution on Render)
-app.use('/v1', apiLimiter, v1ComputeRoutes);
-app.use('/api/v1', apiLimiter, v1ComputeRoutes);
 
 // Direct root aliases for OpenAPI, RapidAPI & developer convenience
 // Guarantees calls like GET /health, GET /items, GET /oembed succeed instantly with pure JSON

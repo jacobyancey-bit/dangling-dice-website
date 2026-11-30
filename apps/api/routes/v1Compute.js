@@ -51,6 +51,8 @@ import {
   createApiKeyRecord,
   findApiKeyRecord,
   revokeApiKeyRecord,
+  requestsThisPeriod,
+  nextUsagePeriodStart,
 } from '../models/ApiKey.js';
 import { optionalApiKey, requireApiKey, requireApiKeyOrRapidApi } from '../middleware/apiKeyMiddleware.js';
 import { isRapidApiRequest } from '../middleware/analytics.js';
@@ -626,8 +628,10 @@ router.get('/auth/keys/:key', async (req, res) => {
       ownerEmail: keyDoc.ownerEmail,
       tier: keyDoc.tier,
       monthlyQuota: keyDoc.monthlyQuota,
-      requestsThisMonth: keyDoc.requestsThisMonth,
-      remainingQuota: Math.max(0, keyDoc.monthlyQuota - keyDoc.requestsThisMonth),
+      requestsThisMonth: requestsThisPeriod(keyDoc),
+      remainingQuota: Math.max(0, keyDoc.monthlyQuota - requestsThisPeriod(keyDoc)),
+      rateLimitPerMin: keyDoc.rateLimitPerMin,
+      quotaResetsAt: nextUsagePeriodStart().toISOString(),
       totalRequests: keyDoc.totalRequests,
       isActive: keyDoc.isActive,
       lastUsedAt: keyDoc.lastUsedAt,

@@ -169,14 +169,14 @@ describe('Phase 1 API checks', () => {
   });
 
   describe('Anonymous /v1 calls are rate limited', () => {
-    it('P1-RL-01: server.js puts apiLimiter in front of /v1, /api/v1 and /api', () => {
+    it('P1-RL-01: server.js puts planLimits in front of /v1 and /api/v1, apiLimiter in front of /api, and mounts /api/v1 first', () => {
       const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-      for (const prefix of ['/v1', '/api/v1', '/api']) {
-        assert.ok(
-          server.includes(`app.use('${prefix}', apiLimiter,`),
-          `${prefix} must be mounted behind apiLimiter`
-        );
+      for (const prefix of ['/v1', '/api/v1']) {
+        assert.ok(server.includes(`app.use('${prefix}', planLimits,`), `${prefix} must be mounted behind planLimits`);
       }
+      assert.ok(server.includes("app.use('/api', apiLimiter,"), '/api must be mounted behind apiLimiter');
+      // Otherwise /api/v1 requests pass the per-IP limiter on /api first, and a paid key is held to it
+      assert.ok(server.indexOf("app.use('/api/v1', planLimits,") < server.indexOf("app.use('/api', apiLimiter,"), '/api/v1 must be mounted before /api');
     });
 
     it('P1-RL-02: the 301st anonymous request in the window gets 429, and a fake X-Forwarded-For does not reset it', async () => {
