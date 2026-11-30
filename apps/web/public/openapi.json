@@ -523,7 +523,7 @@
         "operationId": "scrubHipaaAnalyticsTelemetry",
         "tags": ["Privacy Engine"],
         "summary": "Strip HIPAA PHI fields and ad-tech tracking IDs from analytics telemetry (Titrate-Health Engine)",
-        "description": "Removes fields whose names contain one of a fixed list of health-data keys (such as `ssn`, `dob`, `date_of_birth`, `mrn`, `diagnosis`, `medication`, `phone`, `patientemail`) from a JSON payload, and removes ad-tracking parameters (`fbclid`, `gclid`, `msclkid`, `ttclid` and others) from the payload and from `queryUrl`. It matches field names only, not values.",
+        "description": "Removes identifiers from an analytics or telemetry payload before it's sent on. Drops fields whose names identify a person or carry health details (names, contact details, addresses, dates of birth, SSNs, record and account numbers, device and IP identifiers, diagnoses, medications and similar), matching whole words in camelCase, snake_case or kebab-case names, at any depth including arrays. Redacts emails, phone numbers, SSNs, card numbers, IP addresses and API keys inside the text values it keeps (paths listed in `redactedValueFields`). Removes ad click IDs (`fbclid`, `gclid`, `msclkid`, `ttclid` and others) and identifying query parameters from the payload and `queryUrl`. Identifiers in free text other than those six types, such as a bare record number, aren't caught. This removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.",
         "requestBody": {
           "required": true,
           "content": {
@@ -702,7 +702,7 @@
         "operationId": "scrapeOpenGraphMetadata",
         "tags": ["Developer Utilities"],
         "summary": "Extract OpenGraph & Social Preview Cards from URL",
-        "description": "Fetches the page at `url` (HTTP or HTTPS, 5-second timeout) and returns its title, description, preview image, favicon, site name and canonical URL from its OpenGraph, Twitter and HTML tags. URLs whose host is localhost or a private or link-local IP address are refused.",
+        "description": "Fetches the page at `url` (HTTP or HTTPS, 5-second timeout, first 1 MB) and returns its title, description, preview image, favicon, site name and canonical URL from its OpenGraph, Twitter and HTML tags. Follows up to 5 redirects. The host's resolved addresses are checked on every hop, including redirects, and a host with any private, loopback, link-local or other non-public address is refused (400). URLs with credentials are refused too.",
         "parameters": [
           { "name": "url", "in": "query", "required": true, "schema": { "type": "string" } }
         ],
