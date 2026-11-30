@@ -1,5 +1,13 @@
+import fs from 'node:fs';
 import { defineConfig } from 'vite';
 import { cloudflareAnalytics } from '@dangling-dice/shared/vite-analytics';
+
+// Per-headphone pages written by scripts/build-headphone-pages.js: headphones/index.html and headphones/<id>.html
+const headphoneInputs = Object.fromEntries(
+  fs.readdirSync(new URL('./headphones/', import.meta.url))
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => [`headphones-${f.replace(/\.html$/, '')}`, `./headphones/${f}`])
+);
 
 export default defineConfig({
   plugins: [cloudflareAnalytics()],
@@ -20,6 +28,7 @@ export default defineConfig({
         main: './index.html',
         abx: './abx.html',
         omnisoundSecurity: './omnisound-security.html',
+        ...headphoneInputs,
       },
     },
   },
