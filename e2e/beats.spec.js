@@ -88,6 +88,22 @@ test('every bundled drum sample is served and decodes', async ({ page }) => {
   expect(results).toEqual(files.map(() => 'ok'));
 });
 
+test('the Works in table and the example MIDI download are on the page', async ({ page }) => {
+  const table = page.locator('#worksIn table');
+  await table.scrollIntoViewIfNeeded();
+  await expect(table.locator('tbody tr')).toHaveCount(6);
+  await expect(table).toContainText('Firefox (Android)');
+
+  const link = page.locator('a[href$=".mid"]');
+  await expect(link).toHaveCount(1);
+  const bytes = await page.evaluate(async (href) => {
+    const res = await fetch(href);
+    return res.ok ? Array.from(new Uint8Array(await res.arrayBuffer()).slice(0, 14)) : res.status;
+  }, await link.getAttribute('href'));
+  // MThd, header length 6, format 1, 3 tracks, 480 ticks per beat
+  expect(bytes).toEqual([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 3, 0x01, 0xe0]);
+});
+
 // Phase 2B: changing the tempo used to throw (`progressionBpm` was never declared), which also broke the
 // Euclidean MIDI download; drums were exported on channel 1, so DAWs played them as piano.
 test('changing the tempo works and the Euclidean MIDI export puts drums on channel 10', async ({ page, pageErrors }) => {

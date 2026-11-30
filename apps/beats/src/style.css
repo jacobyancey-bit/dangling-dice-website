@@ -891,6 +891,13 @@
 .dds .free-sounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--dds-space-4); }
 .dds .free-sounds-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--dds-space-3); padding: var(--dds-space-5); }
 .dds .free-sounds-card .pad-grid { width: 100%; }
+
+/* Works in: the table scrolls sideways on narrow phones instead of widening the page */
+.dds .table-scroll { overflow-x: auto; }
+.dds .works-in-table th, .dds .works-in-table td { vertical-align: top; }
+@media (max-width: 480px) { .dds .works-in-table th, .dds .works-in-table td { padding-inline: var(--dds-space-2); } }
+.dds .works-in-table th[scope="row"] { color: var(--dds-ink); font-weight: 600; }
+.dds .works-in-notes { margin-top: var(--dds-space-4); max-width: var(--dds-measure); display: grid; gap: var(--dds-space-2); }
 .dds .pad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dds-space-2); }
 .dds .free-sounds .pad {
   display: grid;

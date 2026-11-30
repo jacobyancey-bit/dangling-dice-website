@@ -302,7 +302,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Corrections log
 - [ ] Homepage: accuracy report, real ratings, sample solution (accuracy section added 2026-11-29: 199/200 typed, 10/14 photos, links to RESULTS.md; ratings and sample solution still to do)
 - [ ] About: link the Methodology and Changelog pages, add a dated "Recently" line
-- [ ] Beats: demo video, example .MID, "Works in" table, free taster pack
+- [ ] Beats: demo video, example .MID, "Works in" table, free taster pack (2026-11-30: "Works in" table on the Beats page from caniuse data, the free loop as an example .MID, free WAV loop and one-shots already up as the taster pack; demo video still to do)
 - [ ] Games: per-game static pages with `pushState`
 - [ ] Games: evidence assets on the Warzone page
 - [ ] Games: OmniSound Security & Safety page
@@ -323,6 +323,6 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] `npm test` and `npm run build` pass; Playwright is green on all browsers
 - [ ] No fake or internal content on any live site; `/about` linked from every footer
 - [ ] Homepage: accuracy report published
-- [ ] Beats: browser table + demo published
+- [ ] Beats: browser table + demo published (browser table published 2026-11-30; demo video still to do)
 - [ ] Games: Warzone blind test published
 - [ ] Dev: PII benchmark published
