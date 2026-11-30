@@ -290,7 +290,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 
 ### 2D. Dev
 - [x] PII benchmark vs. ai4privacy datasets and Microsoft Presidio (2026-11-30: run on NVIDIA Nemotron-PII instead, because ai4privacy's license is non-commercial only; 100,000 records vs. Presidio 2.2.366; results in evals/pii-benchmark/RESULTS.md)
-- [ ] Schema converter run against real JSON; output compiles; compared with quicktype
+- [x] Schema converter run against real JSON; output compiles; compared with quicktype (2026-11-30: 220 files from quicktype's Apache-2.0 corpus vs. quicktype-core 26.0.0; results in evals/schema-benchmark/RESULTS.md)
 - [ ] Real status page (UptimeRobot / Better Stack)
 - [ ] k6 load + rate-limit test
 - [ ] OWASP ZAP baseline scan
