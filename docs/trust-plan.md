@@ -292,7 +292,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [x] PII benchmark vs. ai4privacy datasets and Microsoft Presidio (2026-11-30: run on NVIDIA Nemotron-PII instead, because ai4privacy's license is non-commercial only; 100,000 records vs. Presidio 2.2.366; results in evals/pii-benchmark/RESULTS.md)
 - [x] Schema converter run against real JSON; output compiles; compared with quicktype (2026-11-30: 220 files from quicktype's Apache-2.0 corpus vs. quicktype-core 26.0.0; results in evals/schema-benchmark/RESULTS.md)
 - [x] Real status page (UptimeRobot / Better Stack) (2026-11-30: live at https://stats.uptimerobot.com/tdl3EugDJc, linked from Dev footers and /methodology)
-- [ ] k6 load + rate-limit test
+- [x] k6 load + rate-limit test (2026-11-30: production run — 490 requests, 0 5xx, anonymous 300/15 min limit held exactly with clean 429s; /v1 p95 297 ms missed the 250 ms target, mostly network RTT (/live p95 269 ms); results in evals/load-and-security/RESULTS.md, linked from /methodology)
 - [x] OWASP ZAP baseline scan (2026-11-30: GitHub Actions ZAP Passive Baseline run 46488401471 against dev.dangling-dice-studios.com — 0 failures, 53 passed; hardened Helmet CSP & HSTS preload in apps/api/server.js)
 - [x] Spectral lint on the OpenAPI spec; replace the docs examples with real responses (2026-11-30: Spectral runs in CI; 34 of the 42 endpoints in openapi.json (55 operations across all six specs) have real captured responses, checked against the API in CI; 8 that need a database, Stripe, R2 or the internet, report live connections, or return an image keep hand-written docs)
 
