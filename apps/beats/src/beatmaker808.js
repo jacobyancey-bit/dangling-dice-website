@@ -3,7 +3,7 @@
  * Phase 4: Euclidean Polyrhythm Sequencer & 808 Sub Synthesizer Designer
  */
 
-import { encodeStandardMidiFile } from './theoryEngine.js';
+import { encodeStandardMidiFile, DRUM_CHANNEL } from './midiFile.js';
 import { audioBufferToWav } from './sampleChopper.js';
 import { instrumentEngine } from './instrumentEngine.js';
 
@@ -15,52 +15,8 @@ function getSynthAudioContext() {
 // 1. BJORKLUND EUCLIDEAN ALGORITHM
 // -------------------------------------------------------------
 
-/**
- * Computes Bjorklund Euclidean rhythm array of 0s and 1s
- * steps: total steps in cycle (e.g. 16)
- * pulses: number of hits to distribute evenly (e.g. 5)
- */
-export function calculateEuclideanPattern(steps = 16, pulses = 5) {
-  const safeSteps = Math.max(2, Math.min(64, Math.floor(steps) || 16));
-  const safePulses = Math.max(0, Math.min(safeSteps, Math.floor(pulses) || 0));
-
-  if (safePulses === 0) return new Array(safeSteps).fill(0);
-  if (safePulses === safeSteps) return new Array(safeSteps).fill(1);
-
-  let pattern = [];
-  let counts = [];
-  let remainders = [];
-  let divisor = safeSteps - safePulses;
-  remainders.push(safePulses);
-  let level = 0;
-
-  while (true) {
-    counts.push(Math.floor(divisor / remainders[level]));
-    remainders.push(divisor % remainders[level]);
-    divisor = remainders[level];
-    level++;
-    if (remainders[level] <= 1) break;
-  }
-  counts.push(divisor);
-
-  const build = (l) => {
-    if (l === -1) {
-      pattern.push(0);
-    } else if (l === -2) {
-      pattern.push(1);
-    } else {
-      for (let i = 0; i < counts[l]; i++) {
-        build(l - 1);
-      }
-      if (remainders[l] !== 0) {
-        build(l - 2);
-      }
-    }
-  };
-
-  build(level);
-  return pattern.slice(0, safeSteps);
-}
+// The pattern generator lives in euclidean.js (no browser APIs, tested in Node).
+export { calculateEuclideanPattern } from './euclidean.js';
 
 // -------------------------------------------------------------
 // 2. SYNTHESIZED DRUM INSTRUMENTS
@@ -192,7 +148,8 @@ export function generateEuclideanMidi(tracks, bpm = 120) {
     }
   }
 
-  return encodeStandardMidiFile(midiEvents, bpm);
+  // Drums on channel 10 so DAWs and notation apps play them as drums, not piano
+  return encodeStandardMidiFile(midiEvents, bpm, 'Dangling Beats Euclidean Drums', { channel: DRUM_CHANNEL });
 }
 
 // -------------------------------------------------------------
