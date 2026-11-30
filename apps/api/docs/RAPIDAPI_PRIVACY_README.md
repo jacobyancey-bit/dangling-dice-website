@@ -119,12 +119,29 @@ Recursively traverses any arbitrary nested JSON structure and masks sensitive ke
 ---
 
 ### 4. `POST /v1/privacy/hipaa-scrub`
-Specialized scrubber for healthcare environments and telemetry streams. Removes patient name/MRN patterns, date-of-birth timestamps, and tracking query parameters (`fbclid`, `gclid`, ad-tech click identifiers).
+Removes identifiers from an analytics or telemetry payload. Drops fields whose names identify a person or carry health details (names, contact details, dates of birth, SSNs, record numbers, diagnoses and similar) at any depth, redacts emails, phone numbers, SSNs, card numbers and IP addresses inside the text it keeps, and removes ad click IDs (`fbclid`, `gclid` and others). It removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.
 
 #### Request Example:
 ```json
 {
-  "text": "Patient MRN #98412 admitted on 10/12/2024. Visit URL: https://clinic.org/portal?gclid=xyz123&patient=doe"
+  "payload": {
+    "event": "dosage_logged",
+    "patientName": "John Doe",
+    "dosageMg": 25,
+    "notes": "Call back at (555) 010-0199"
+  },
+  "queryUrl": "https://clinic.example/portal?page=2&gclid=xyz123"
+}
+```
+
+#### Response `data`:
+```json
+{
+  "sanitizedPayload": { "event": "dosage_logged", "dosageMg": 25, "notes": "Call back at [REDACTED_PHONE]" },
+  "sanitizedUrl": "https://clinic.example/portal?page=2",
+  "strippedPhiFields": ["patientName"],
+  "redactedValueFields": ["notes"],
+  "strippedAdTrackerParams": ["url:gclid"]
 }
 ```
 

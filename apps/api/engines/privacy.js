@@ -195,27 +195,38 @@ export function maskJsonPayload(params) {
         maskedPaths,
     };
 }
-const HIPAA_PHI_KEYS = [
-    "ssn",
-    "dob",
-    "date_of_birth",
-    "dateofbirth",
-    "mrn",
-    "medical_record_number",
-    "diagnosis",
-    "icd10",
-    "medication",
-    "prescription",
-    "contraindications",
-    "comorbidities",
-    "weightlb",
-    "heightinches",
-    "bmi",
-    "patient_name",
-    "patientemail",
-    "phone",
-    "ip_address",
+// Field names that identify a person or carry health details, based on HIPAA's Safe Harbor list of
+// identifiers. Names are split into lowercase words (camelCase, snake_case, kebab-case, spaces).
+// A field is PHI if one of its words is in PHI_WORDS, if its joined name contains one of
+// PHI_COMPOUNDS, or if its whole name is in PHI_EXACT. Short tokens like "ssn" must be whole words
+// so that names such as "className" don't match.
+const PHI_WORDS = new Set([
+    "ssn", "dob", "mrn", "npi", "zip", "zipcode", "postcode", "postal", "ip", "fax", "email", "phone", "mobile",
+    "telephone", "address", "street", "city", "county", "surname", "birthday", "birthdate", "diagnosis",
+    "diagnoses", "medication", "medications", "prescription", "prescriptions", "icd10", "allergies", "bmi",
+    "latitude", "longitude", "lat", "lng", "lon", "vin", "passport",
+]);
+const PHI_COMPOUNDS = [
+    "firstname", "lastname", "fullname", "middlename", "givenname", "familyname", "patientname", "username",
+    "dateofbirth", "socialsecurity", "medicalrecord", "healthplan", "beneficiary", "insuranceid", "memberid",
+    "policynumber", "accountnumber", "licensenumber", "licenseplate", "vehicleid", "deviceid", "serialnumber",
+    "ipaddress", "macaddress", "emailaddress", "phonenumber", "biometric", "fingerprint", "faceimage", "photo",
+    "geolocation", "contraindication", "comorbidit", "weightlb", "heightinch", "patientid",
 ];
+const PHI_EXACT = new Set(["name", "age"]);
+function keyWords(key) {
+    return String(key)
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean);
+}
+export function isPhiKey(key) {
+    const words = keyWords(key);
+    const joined = words.join("");
+    return PHI_EXACT.has(joined) || words.some((w) => PHI_WORDS.has(w)) || PHI_COMPOUNDS.some((c) => joined.includes(c));
+}
 const AD_TRACKER_PARAMS = [
     "fbclid",
     "_fbp",
@@ -232,56 +243,74 @@ const AD_TRACKER_PARAMS = [
     "t_gid",
     "rbuid",
 ];
+/**
+ * Removes identifiers and health details from an analytics or telemetry payload before it's sent on:
+ * - drops every field whose name is PHI (isPhiKey), at any depth, including inside arrays
+ * - redacts emails, phone numbers, SSNs, card numbers, IP addresses and API keys inside the string
+ *   values that are kept (redactText)
+ * - drops ad-tracking click IDs from the payload and from queryUrl
+ * This removes common identifiers. On its own it doesn't make data de-identified or HIPAA-compliant.
+ */
 export function scrubHipaaTelemetry(params) {
     const strippedPhiFields = [];
+    const redactedValueFields = [];
     const strippedAdTrackerParams = [];
-    function cleanObject(obj, prefix = "") {
-        const result = {};
-        for (const [key, val] of Object.entries(obj || {})) {
-            const pathKey = prefix ? `${prefix}.${key}` : key;
-            const norm = key.toLowerCase();
-            const isPhi = HIPAA_PHI_KEYS.some((phi) => norm === phi || norm.includes(phi));
-            const isAdTracker = AD_TRACKER_PARAMS.some((trk) => norm === trk);
-            if (isPhi) {
-                strippedPhiFields.push(pathKey);
-                continue;
+    function clean(value, pathKey) {
+        if (Array.isArray(value)) {
+            return value.map((item, i) => clean(item, `${pathKey}[${i}]`));
+        }
+        if (value && typeof value === "object") {
+            const result = {};
+            for (const [key, val] of Object.entries(value)) {
+                const childPath = pathKey ? `${pathKey}.${key}` : key;
+                if (AD_TRACKER_PARAMS.includes(key.toLowerCase())) {
+                    strippedAdTrackerParams.push(childPath);
+                    continue;
+                }
+                if (isPhiKey(key)) {
+                    strippedPhiFields.push(childPath);
+                    continue;
+                }
+                result[key] = clean(val, childPath);
             }
-            if (isAdTracker) {
-                strippedAdTrackerParams.push(pathKey);
-                continue;
-            }
-            if (val && typeof val === "object" && !Array.isArray(val)) {
-                result[key] = cleanObject(val, pathKey);
-            }
-            else {
-                result[key] = val;
+            return result;
+        }
+        if (typeof value === "string") {
+            const { sanitizedText, redactionCount } = redactText({ text: value, mode: "placeholder" });
+            if (redactionCount > 0) {
+                redactedValueFields.push(pathKey);
+                return sanitizedText;
             }
         }
-        return result;
+        return value;
     }
-    const sanitizedPayload = cleanObject(params.payload || {});
+    const sanitizedPayload = clean(params.payload || {}, "");
     let sanitizedUrl = null;
     if (params.queryUrl) {
         try {
             const urlObj = new URL(params.queryUrl, "https://dangling-dice-studios.com");
-            for (const tracker of AD_TRACKER_PARAMS) {
-                if (urlObj.searchParams.has(tracker)) {
-                    urlObj.searchParams.delete(tracker);
-                    strippedAdTrackerParams.push(`url:${tracker}`);
+            for (const key of [...urlObj.searchParams.keys()]) {
+                if (AD_TRACKER_PARAMS.includes(key.toLowerCase())) {
+                    urlObj.searchParams.delete(key);
+                    strippedAdTrackerParams.push(`url:${key}`);
+                }
+                else if (isPhiKey(key)) {
+                    urlObj.searchParams.delete(key);
+                    strippedPhiFields.push(`url:${key}`);
                 }
             }
             sanitizedUrl = urlObj.toString();
         }
         catch {
-            sanitizedUrl = params.queryUrl;
+            sanitizedUrl = null;
         }
     }
     return {
         sanitizedPayload,
         sanitizedUrl,
         strippedPhiFields,
+        redactedValueFields,
         strippedAdTrackerParams,
-        hipaaSafeForAnalytics: true,
     };
 }
 //# sourceMappingURL=index.js.map
