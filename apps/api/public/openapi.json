@@ -33,25 +33,66 @@
     }
   ],
   "tags": [
-    { "name": "Audio Engine", "description": "Audio waveform peak analysis" },
-    { "name": "Discovery & SEO", "description": "oEmbed 1.0 rich preview generation & crawler endpoints" },
-    { "name": "Catalog & Releases", "description": "Dangling Beats instrumentals, coding tutorials, and apps" },
-    { "name": "Schema Engine", "description": "JSON to Zod/TypeScript/SQL DDL inference, SQL-to-TS compiler, and Database URI validator" },
-    { "name": "Finance Engine", "description": "Penny-accurate loan amortization, extra payment simulator, cash flow metrics, and software project scoping" },
-    { "name": "Geo & Network Engine", "description": "GIS polygon acreage/perimeter, Haversine distance/bearing, WireGuard tunnel generator, and DocScanner sessions" },
-    { "name": "Privacy Engine", "description": "Luhn credit card & PII text redaction, recursive JSON secret masking, and HIPAA PHI telemetry firewall" },
-    { "name": "Music & Audio Theory", "description": "Chord progression generation, modal fretboard solver, delay acoustics, and standard MIDI generation" },
-    { "name": "Gaming & RNG", "description": "Provably fair cryptographic dice rolling and global high score leaderboards" },
-    { "name": "Developer Utilities", "description": "OpenGraph link preview scraper, vector SVG QR codes, and URL shortener" },
-    { "name": "API Key Management", "description": "Developer portal API key provisioning, rate limiting, and quota inspection" },
-    { "name": "Storage & Assets", "description": "Cloudflare R2 zero-egress presigned asset download redirection" },
-    { "name": "System & Telemetry", "description": "Real-time health diagnostics, database state, and request counters" }
+    {
+      "name": "Audio Engine",
+      "description": "Audio waveform peak analysis"
+    },
+    {
+      "name": "Discovery & SEO",
+      "description": "oEmbed 1.0 rich preview generation & crawler endpoints"
+    },
+    {
+      "name": "Catalog & Releases",
+      "description": "Dangling Beats instrumentals, coding tutorials, and apps"
+    },
+    {
+      "name": "Schema Engine",
+      "description": "JSON to Zod/TypeScript/SQL DDL inference, SQL-to-TS compiler, and Database URI validator"
+    },
+    {
+      "name": "Finance Engine",
+      "description": "Penny-accurate loan amortization, extra payment simulator, cash flow metrics, and software project scoping"
+    },
+    {
+      "name": "Geo & Network Engine",
+      "description": "GIS polygon acreage/perimeter, Haversine distance/bearing, WireGuard tunnel generator, and DocScanner sessions"
+    },
+    {
+      "name": "Privacy Engine",
+      "description": "Luhn credit card & PII text redaction, recursive JSON secret masking, and HIPAA PHI telemetry firewall"
+    },
+    {
+      "name": "Music & Audio Theory",
+      "description": "Chord progression generation, modal fretboard solver, delay acoustics, and standard MIDI generation"
+    },
+    {
+      "name": "Gaming & RNG",
+      "description": "Provably fair cryptographic dice rolling and global high score leaderboards"
+    },
+    {
+      "name": "Developer Utilities",
+      "description": "OpenGraph link preview scraper, vector SVG QR codes, and URL shortener"
+    },
+    {
+      "name": "API Key Management",
+      "description": "Developer portal API key provisioning, rate limiting, and quota inspection"
+    },
+    {
+      "name": "Storage & Assets",
+      "description": "Cloudflare R2 zero-egress presigned asset download redirection"
+    },
+    {
+      "name": "System & Telemetry",
+      "description": "Real-time health diagnostics, database state, and request counters"
+    }
   ],
   "paths": {
     "/oembed": {
       "get": {
         "operationId": "getOembedRichPreview",
-        "tags": ["Discovery & SEO"],
+        "tags": [
+          "Discovery & SEO"
+        ],
         "summary": "oEmbed 1.0 Rich Preview Provider",
         "description": "Returns compliant oEmbed 1.0 JSON representation used by Discord, Twitter/X, Reddit, and Slack for rich embeds.",
         "parameters": [
@@ -60,36 +101,79 @@
             "in": "query",
             "required": true,
             "description": "The target URL to generate rich embed metadata for.",
-            "schema": { "type": "string", "example": "https://dangling-dice-studios.com/" }
+            "schema": {
+              "type": "string",
+              "example": "https://dangling-dice-studios.com/"
+            }
           },
           {
             "name": "format",
             "in": "query",
             "required": false,
             "description": "The requested serialization format (defaults to json).",
-            "schema": { "type": "string", "enum": ["json"], "default": "json" }
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Standard oEmbed 1.0 JSON payload" }
+          "200": {
+            "description": "Standard oEmbed 1.0 JSON payload",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "type": "rich",
+                      "version": "1.0",
+                      "title": "Dangling Dice Studios™ | Lo-Fi Beat Radio, Phone Apps & Dev Tools",
+                      "description": "Where beat production meets code craft, phone apps, and developer tools.",
+                      "author_name": "Jacob Yancey (Dangling Dice Studios™)",
+                      "author_url": "https://www.youtube.com/@danglingdicestudios",
+                      "provider_name": "Dangling Dice Studios™",
+                      "provider_url": "https://dangling-dice-studios.com/",
+                      "thumbnail_url": "https://dangling-dice-studios.com/images/banner.jpg",
+                      "thumbnail_width": 1200,
+                      "thumbnail_height": 630,
+                      "html": "<iframe src=\"https://www.youtube.com/embed/2J-U0EUATHs?list=PLAg2ptU_xF5c&autoplay=1\" width=\"480\" height=\"270\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>",
+                      "width": 480,
+                      "height": 270,
+                      "cache_age": 86400
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/affiliates": {
       "get": {
         "operationId": "listPartnerDeals",
-        "tags": ["Discovery & SEO"],
+        "tags": [
+          "Discovery & SEO"
+        ],
         "summary": "Verified Cloud Credits & Partner Deals",
         "description": "Returns verified developer cloud credits (DigitalOcean $200, MongoDB Atlas) and music production perks.",
         "responses": {
-          "200": { "description": "Directory of verified developer partner deals" }
+          "200": {
+            "description": "Directory of verified developer partner deals"
+          }
         }
       }
     },
     "/items": {
       "get": {
         "operationId": "listCatalogItems",
-        "tags": ["Catalog & Releases"],
+        "tags": [
+          "Catalog & Releases"
+        ],
         "summary": "List Studio Resources & Beats",
         "description": "Fetches verified studio releases, including Dangling Beats music instrumentals, coding courses, and phone apps.",
         "parameters": [
@@ -99,30 +183,47 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["All", "Coding Tutorials", "Beats & Audio", "Mobile Apps", "Developer Tools"]
+              "enum": [
+                "All",
+                "Coding Tutorials",
+                "Beats & Audio",
+                "Mobile Apps",
+                "Developer Tools"
+              ]
             }
           }
         ],
         "responses": {
-          "200": { "description": "List of catalog items" }
+          "200": {
+            "description": "List of catalog items"
+          }
         }
       }
     },
     "/health": {
       "get": {
         "operationId": "getSystemHealth",
-        "tags": ["System & Telemetry"],
+        "tags": [
+          "System & Telemetry"
+        ],
         "summary": "System Health & Live Analytics",
         "description": "Returns operational status, database connectivity, server uptime, and active compute engine modules.",
         "responses": {
-          "200": { "description": "Service is healthy and operational" }
+          "200": {
+            "description": "Service is healthy and operational",
+            "content": {
+              "application/json": {}
+            }
+          }
         }
       }
     },
     "/v1/schema/infer": {
       "post": {
         "operationId": "inferSchemaFromJson",
-        "tags": ["Schema Engine"],
+        "tags": [
+          "Schema Engine"
+        ],
         "summary": "Infer Zod, TypeScript, JSON Schema, and Postgres DDL from JSON",
         "description": "Reads a JSON object, array or JSON string and returns four matching definitions for it: a TypeScript interface, a Zod schema, a JSON Schema (draft 2020-12) and a PostgreSQL CREATE TABLE statement. Nested objects become their own types. `rootName` names the root type (default `RootRecord`).",
         "requestBody": {
@@ -131,28 +232,85 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["jsonInput"],
+                "required": [
+                  "jsonInput"
+                ],
                 "properties": {
                   "jsonInput": {
                     "type": "string",
                     "description": "Raw JSON string or serialized JSON object",
                     "example": "{\"userId\": 1024, \"email\": \"founder@dangling-dice-studios.com\", \"active\": true}"
                   },
-                  "rootName": { "type": "string", "default": "RootRecord" }
+                  "rootName": {
+                    "type": "string",
+                    "default": "RootRecord"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Generated TypeScript, Zod, JSON Schema, and SQL DDL" }
+          "200": {
+            "description": "Generated TypeScript, Zod, JSON Schema, and SQL DDL",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "schema",
+                      "latencyMs": 1.19,
+                      "data": {
+                        "rootName": "RootRecord",
+                        "typescript": "export interface RootRecord {\n  userId: number;\n  email: string;\n  active: boolean;\n}",
+                        "zod": "import { z } from \"zod\";\n\nexport const RootRecordSchema = z.object({\n  userId: z.number().int(),\n  email: z.string().email(),\n  active: z.boolean(),\n});\n\nexport type RootRecord = z.infer<typeof RootRecordSchema>;",
+                        "jsonSchema": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "title": "RootRecord",
+                          "type": "object",
+                          "properties": {
+                            "userId": {
+                              "type": "integer"
+                            },
+                            "email": {
+                              "type": "string",
+                              "format": "email"
+                            },
+                            "active": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "userId",
+                            "email",
+                            "active"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "sqlDdl": "CREATE TABLE root_record (\n  id SERIAL PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  email VARCHAR(255) NOT NULL,\n  active BOOLEAN NOT NULL\n);"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/schema/sql-to-ts": {
       "post": {
         "operationId": "convertSqlToTypeScript",
-        "tags": ["Schema Engine"],
+        "tags": [
+          "Schema Engine"
+        ],
         "summary": "Convert SQL CREATE TABLE DDL into TypeScript interfaces and Zod schemas",
         "description": "Parses the first CREATE TABLE statement in `sqlDdl` and returns its columns with a TypeScript interface and a Zod schema. Column nullability follows NOT NULL. Returns 400 if no CREATE TABLE statement or column can be parsed.",
         "requestBody": {
@@ -161,7 +319,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["sqlDdl"],
+                "required": [
+                  "sqlDdl"
+                ],
                 "properties": {
                   "sqlDdl": {
                     "type": "string",
@@ -173,14 +333,66 @@
           }
         },
         "responses": {
-          "200": { "description": "Generated TypeScript & Zod definitions" }
+          "200": {
+            "description": "Generated TypeScript & Zod definitions",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "schema",
+                      "latencyMs": 1.18,
+                      "data": {
+                        "tableName": "users",
+                        "interfaceName": "Users",
+                        "columns": [
+                          {
+                            "name": "id",
+                            "sqlType": "UUID",
+                            "tsType": "string",
+                            "zodType": "z.string().uuid()",
+                            "nullable": false
+                          },
+                          {
+                            "name": "email",
+                            "sqlType": "VARCHAR(255)",
+                            "tsType": "string",
+                            "zodType": "z.string()",
+                            "nullable": false
+                          },
+                          {
+                            "name": "created_at",
+                            "sqlType": "TIMESTAMPTZ",
+                            "tsType": "string | null",
+                            "zodType": "z.string().datetime().nullable()",
+                            "nullable": true
+                          }
+                        ],
+                        "typescript": "export interface Users {\n  id: string;\n  email: string;\n  created_at: string | null;\n}",
+                        "zod": "import { z } from \"zod\";\n\nexport const UsersSchema = z.object({\n  id: z.string().uuid(),\n  email: z.string(),\n  created_at: z.string().datetime().nullable(),\n});"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/schema/inspect-uri": {
       "post": {
         "operationId": "inspectDatabaseConnectionUri",
-        "tags": ["Schema Engine"],
+        "tags": [
+          "Schema Engine"
+        ],
         "summary": "Validate MongoDB, PostgreSQL, or Redis connection strings and RFC-3986 encode credentials",
         "description": "Splits a database connection string into protocol, engine, host, port, database name and username, and reports whether a password is present without returning it. Returns the URI with the username and password percent-encoded, a ready-made environment variable line, and warnings (for example a port on a `mongodb+srv` URI). Nothing is connected to.",
         "requestBody": {
@@ -189,7 +401,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["uri"],
+                "required": [
+                  "uri"
+                ],
                 "properties": {
                   "uri": {
                     "type": "string",
@@ -201,14 +415,52 @@
           }
         },
         "responses": {
-          "200": { "description": "Encoded safe URI, .env snippet, and diagnostic warnings" }
+          "200": {
+            "description": "Encoded safe URI, .env snippet, and diagnostic warnings",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "schema",
+                      "latencyMs": 0.23,
+                      "data": {
+                        "isValid": true,
+                        "protocol": "mongodb+srv",
+                        "engine": "mongodb",
+                        "host": "cluster0.example.mongodb.net",
+                        "port": null,
+                        "databaseName": "prod_db",
+                        "username": "admin",
+                        "hasPassword": true,
+                        "encodedSafeUri": "mongodb+srv://admin:%3CYOUR_PASSWORD%3E@cluster0.example.mongodb.net/prod_db",
+                        "envSnippet": "MONGODB_URI=\"mongodb+srv://admin:%3CYOUR_PASSWORD%3E@cluster0.example.mongodb.net/prod_db\"",
+                        "warnings": [
+                          "Password contained special characters (@, :, /, #, ?) and was RFC-3986 percent-encoded."
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/finance/amortization": {
       "post": {
         "operationId": "calculateLoanAmortization",
-        "tags": ["Finance Engine"],
+        "tags": [
+          "Finance Engine"
+        ],
         "summary": "Generate penny-accurate monthly loan amortization schedule",
         "description": "Computes the fixed monthly payment for a loan and the full month-by-month schedule of principal, interest and remaining balance, rounded to the cent. The last payment absorbs any rounding so the balance ends at exactly zero. `termMonths` defaults to 360; `termYears` is also accepted.",
         "requestBody": {
@@ -217,25 +469,90 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["principal", "annualRatePercent", "termMonths"],
+                "required": [
+                  "principal",
+                  "annualRatePercent",
+                  "termMonths"
+                ],
                 "properties": {
-                  "principal": { "type": "number", "example": 350000 },
-                  "annualRatePercent": { "type": "number", "example": 6.5 },
-                  "termMonths": { "type": "integer", "example": 360 }
+                  "principal": {
+                    "type": "number",
+                    "example": 350000
+                  },
+                  "annualRatePercent": {
+                    "type": "number",
+                    "example": 6.5
+                  },
+                  "termMonths": {
+                    "type": "integer",
+                    "example": 360
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Monthly payment, total interest, and full schedule" }
+          "200": {
+            "description": "Monthly payment, total interest, and full schedule",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.schedule shows the first 3 of 360 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.46,
+                      "data": {
+                        "monthlyPayment": 2212.24,
+                        "totalPrincipal": 350000,
+                        "totalInterest": 446404.05,
+                        "totalCost": 796404.05,
+                        "schedule": [
+                          {
+                            "month": 1,
+                            "payment": 2212.24,
+                            "principalPaid": 316.41,
+                            "interestPaid": 1895.83,
+                            "remainingBalance": 349683.59
+                          },
+                          {
+                            "month": 2,
+                            "payment": 2212.24,
+                            "principalPaid": 318.12,
+                            "interestPaid": 1894.12,
+                            "remainingBalance": 349365.47
+                          },
+                          {
+                            "month": 3,
+                            "payment": 2212.24,
+                            "principalPaid": 319.84,
+                            "interestPaid": 1892.4,
+                            "remainingBalance": 349045.63
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/finance/extra-payments": {
       "post": {
         "operationId": "simulateExtraLoanPayments",
-        "tags": ["Finance Engine"],
+        "tags": [
+          "Finance Engine"
+        ],
         "summary": "Compare baseline loan against accelerated payoff with extra payments",
         "description": "Runs the same loan twice, without and with a fixed extra amount each month (`extraMonthlyPayment`), and returns both schedules with the interest saved and months saved.",
         "requestBody": {
@@ -244,26 +561,103 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["principal", "annualRatePercent", "termMonths"],
+                "required": [
+                  "principal",
+                  "annualRatePercent",
+                  "termMonths"
+                ],
                 "properties": {
-                  "principal": { "type": "number", "example": 350000 },
-                  "annualRatePercent": { "type": "number", "example": 6.5 },
-                  "termMonths": { "type": "integer", "example": 360 },
-                  "extraMonthlyPayment": { "type": "number", "default": 300 }
+                  "principal": {
+                    "type": "number",
+                    "example": 350000
+                  },
+                  "annualRatePercent": {
+                    "type": "number",
+                    "example": 6.5
+                  },
+                  "termMonths": {
+                    "type": "integer",
+                    "example": 360
+                  },
+                  "extraMonthlyPayment": {
+                    "type": "number",
+                    "default": 300
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Interest saved, months shaved, and accelerated schedule" }
+          "200": {
+            "description": "Interest saved, months shaved, and accelerated schedule",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.accelerated.schedule shows the first 3 of 261 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.42,
+                      "data": {
+                        "baseline": {
+                          "monthlyPayment": 2212.24,
+                          "totalInterest": 446404.05,
+                          "totalCost": 796404.05,
+                          "payoffMonths": 360
+                        },
+                        "accelerated": {
+                          "totalInterest": 303411.04,
+                          "totalCost": 653411.04,
+                          "payoffMonths": 261,
+                          "schedule": [
+                            {
+                              "month": 1,
+                              "payment": 2512.24,
+                              "principalPaid": 616.41,
+                              "interestPaid": 1895.83,
+                              "remainingBalance": 349383.59
+                            },
+                            {
+                              "month": 2,
+                              "payment": 2512.24,
+                              "principalPaid": 619.75,
+                              "interestPaid": 1892.49,
+                              "remainingBalance": 348763.84
+                            },
+                            {
+                              "month": 3,
+                              "payment": 2512.24,
+                              "principalPaid": 623.1,
+                              "interestPaid": 1889.14,
+                              "remainingBalance": 348140.74
+                            }
+                          ]
+                        },
+                        "interestSaved": 142993.01,
+                        "monthsSaved": 99
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/finance/cash-flow": {
       "post": {
         "operationId": "calculateCashFlowMetrics",
-        "tags": ["Finance Engine"],
+        "tags": [
+          "Finance Engine"
+        ],
         "summary": "Compute Net Present Value (NPV), Internal Rate of Return (IRR), and Payback Period",
         "description": "Computes net present value, internal rate of return (Newton's method; `null` when it doesn't converge or the flows don't change sign), payback period and total net cash flow for a series of period cash flows. `initialInvestment`, if given, is added as a negative first flow. `discountRatePercent` defaults to 8.",
         "requestBody": {
@@ -272,88 +666,30 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["discountRatePercent", "initialInvestment", "cashFlows"],
+                "required": [
+                  "discountRatePercent",
+                  "initialInvestment",
+                  "cashFlows"
+                ],
                 "properties": {
-                  "discountRatePercent": { "type": "number", "example": 8.0 },
-                  "initialInvestment": { "type": "number", "example": 100000 },
+                  "discountRatePercent": {
+                    "type": "number",
+                    "example": 8
+                  },
+                  "initialInvestment": {
+                    "type": "number",
+                    "example": 100000
+                  },
                   "cashFlows": {
                     "type": "array",
-                    "items": { "type": "number" },
-                    "example": [28000, 34000, 42000, 48000]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": { "description": "NPV, IRR percentage, payback period, and ROI" }
-        }
-      }
-    },
-    "/v1/finance/project-scope": {
-      "post": {
-        "operationId": "calculateSoftwareProjectScope",
-        "tags": ["Finance Engine"],
-        "summary": "Calculate software engineering hours, cost brackets, and 50% deposit (Code_Craft Engine)",
-        "description": "Estimates an hour range and cost range for a software project from a category baseline (website, full-stack, mobile app, e-commerce or custom integration), adjusted for brand assets, written content, domain setup and design preference. Returns each adjustment applied and a deposit amount. `hourlyRateUsd` defaults to 80. These are rule-of-thumb estimates, not a quote.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["category", "hasBrandAssets", "hasWrittenContent", "hasDomainAndDns", "designPreference"],
-                "properties": {
-                  "category": {
-                    "type": "string",
-                    "enum": ["WEBSITE_CREATION", "FULLSTACK", "MOBILE_APPS", "ECOMMERCE", "CUSTOM_INTEGRATION"],
-                    "example": "FULLSTACK"
-                  },
-                  "hasBrandAssets": { "type": "boolean", "example": true },
-                  "hasWrittenContent": { "type": "boolean", "example": false },
-                  "hasDomainAndDns": { "type": "boolean", "example": true },
-                  "designPreference": {
-                    "type": "string",
-                    "enum": ["component_library", "bespoke_scratch"],
-                    "example": "bespoke_scratch"
-                  },
-                  "hourlyRateUsd": { "type": "number", "default": 80 }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": { "description": "Deterministic hour range, cost bracket, and 50% deposit" }
-        }
-      }
-    },
-    "/v1/geo/parcel-metrics": {
-      "post": {
-        "operationId": "calculateParcelMetrics",
-        "tags": ["Geo & Network Engine"],
-        "summary": "Calculate polygon acreage, square feet, hectares, perimeter, and centroid",
-        "description": "Computes the area (square meters, square feet, acres, hectares), perimeter and bounding box of a polygon given as `[lng, lat]` pairs or `{lat, lng}` objects, on a spherical Earth model. The `centroid` is the average of the vertices. At least 3 distinct vertices are required; a repeated closing vertex is ignored.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["coordinates"],
-                "properties": {
-                  "coordinates": {
-                    "type": "array",
                     "items": {
-                      "type": "array",
-                      "items": { "type": "number" }
+                      "type": "number"
                     },
                     "example": [
-                      [-97.7431, 30.2672],
-                      [-97.7421, 30.2672],
-                      [-97.7421, 30.2682],
-                      [-97.7431, 30.2682]
+                      28000,
+                      34000,
+                      42000,
+                      48000
                     ]
                   }
                 }
@@ -362,14 +698,273 @@
           }
         },
         "responses": {
-          "200": { "description": "Computed parcel area and boundary metrics" }
+          "200": {
+            "description": "NPV, IRR percentage, payback period, and ROI",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.24,
+                      "data": {
+                        "npv": 23697.83,
+                        "irrPercent": 17.28,
+                        "paybackPeriodPeriods": 2.9,
+                        "totalNetCashFlow": 52000
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/finance/project-scope": {
+      "post": {
+        "operationId": "calculateSoftwareProjectScope",
+        "tags": [
+          "Finance Engine"
+        ],
+        "summary": "Calculate software engineering hours, cost brackets, and 50% deposit (Code_Craft Engine)",
+        "description": "Estimates an hour range and cost range for a software project from a category baseline (website, full-stack, mobile app, e-commerce or custom integration), adjusted for brand assets, written content, domain setup and design preference. Returns each adjustment applied and a deposit amount. `hourlyRateUsd` defaults to 80. These are rule-of-thumb estimates, not a quote.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "category",
+                  "hasBrandAssets",
+                  "hasWrittenContent",
+                  "hasDomainAndDns",
+                  "designPreference"
+                ],
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "WEBSITE_CREATION",
+                      "FULLSTACK",
+                      "MOBILE_APPS",
+                      "ECOMMERCE",
+                      "CUSTOM_INTEGRATION"
+                    ],
+                    "example": "FULLSTACK"
+                  },
+                  "hasBrandAssets": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "hasWrittenContent": {
+                    "type": "boolean",
+                    "example": false
+                  },
+                  "hasDomainAndDns": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "designPreference": {
+                    "type": "string",
+                    "enum": [
+                      "component_library",
+                      "bespoke_scratch"
+                    ],
+                    "example": "bespoke_scratch"
+                  },
+                  "hourlyRateUsd": {
+                    "type": "number",
+                    "default": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic hour range, cost bracket, and 50% deposit",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.16,
+                      "data": {
+                        "category": "FULLSTACK",
+                        "estimatedHourRange": [
+                          63,
+                          105
+                        ],
+                        "hourlyRateUsd": 80,
+                        "estimatedCostRangeUsd": [
+                          5040,
+                          8400
+                        ],
+                        "initialDepositUsd": 2520,
+                        "adjustments": [
+                          {
+                            "rule": "hasBrandAssets",
+                            "applied": true,
+                            "type": "deduction",
+                            "minHoursDelta": -5,
+                            "maxHoursDelta": -8,
+                            "reason": "Client provided logos, brand guidelines, and color palettes (-5h to -8h)"
+                          },
+                          {
+                            "rule": "hasWrittenContent",
+                            "applied": false,
+                            "type": "neutral",
+                            "minHoursDelta": 0,
+                            "maxHoursDelta": 0,
+                            "reason": "Copywriting and content structuring included in scope"
+                          },
+                          {
+                            "rule": "hasDomainAndDns",
+                            "applied": true,
+                            "type": "deduction",
+                            "minHoursDelta": -2,
+                            "maxHoursDelta": -3,
+                            "reason": "Client provisioned domain and DNS records (-2h to -3h)"
+                          },
+                          {
+                            "rule": "designPreference_bespoke",
+                            "applied": true,
+                            "type": "addition",
+                            "minHoursDelta": 10,
+                            "maxHoursDelta": 16,
+                            "reason": "Custom bespoke scratch UI/UX design system (+10h to +16h)"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geo/parcel-metrics": {
+      "post": {
+        "operationId": "calculateParcelMetrics",
+        "tags": [
+          "Geo & Network Engine"
+        ],
+        "summary": "Calculate polygon acreage, square feet, hectares, perimeter, and centroid",
+        "description": "Computes the area (square meters, square feet, acres, hectares), perimeter and bounding box of a polygon given as `[lng, lat]` pairs or `{lat, lng}` objects, on a spherical Earth model. The `centroid` is the average of the vertices. At least 3 distinct vertices are required; a repeated closing vertex is ignored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "coordinates"
+                ],
+                "properties": {
+                  "coordinates": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "example": [
+                      [
+                        -97.7431,
+                        30.2672
+                      ],
+                      [
+                        -97.7421,
+                        30.2672
+                      ],
+                      [
+                        -97.7421,
+                        30.2682
+                      ],
+                      [
+                        -97.7431,
+                        30.2682
+                      ]
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Computed parcel area and boundary metrics",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.43,
+                      "data": {
+                        "vertexCount": 4,
+                        "areaSquareMeters": 10678.84,
+                        "areaSquareFeet": 114946.04,
+                        "areaAcres": 2.6388,
+                        "areaHectares": 1.0679,
+                        "perimeterMeters": 414.48,
+                        "perimeterFeet": 1359.84,
+                        "centroid": {
+                          "lat": 30.2677,
+                          "lng": -97.7426
+                        },
+                        "boundingBox": {
+                          "minLng": -97.7431,
+                          "minLat": 30.2672,
+                          "maxLng": -97.7421,
+                          "maxLat": 30.2682
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/geo/distance": {
       "post": {
         "operationId": "calculateDistanceAndBearing",
-        "tags": ["Geo & Network Engine"],
+        "tags": [
+          "Geo & Network Engine"
+        ],
         "summary": "Compute Haversine distance, compass bearing, and midpoint between two coordinates",
         "description": "Computes the great-circle (haversine) distance between two points on a spherical Earth, in meters, kilometers, miles and feet, with the initial compass bearing and the midpoint. Points can be `{lat, lng}`, `{lat, lon}`, `[lng, lat]`, or `lat1`/`lon1`/`lat2`/`lon2` fields.",
         "requestBody": {
@@ -378,22 +973,43 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["from", "to"],
+                "required": [
+                  "from",
+                  "to"
+                ],
                 "properties": {
                   "from": {
                     "type": "object",
-                    "required": ["lat", "lng"],
+                    "required": [
+                      "lat",
+                      "lng"
+                    ],
                     "properties": {
-                      "lat": { "type": "number", "example": 30.2672 },
-                      "lng": { "type": "number", "example": -97.7431 }
+                      "lat": {
+                        "type": "number",
+                        "example": 30.2672
+                      },
+                      "lng": {
+                        "type": "number",
+                        "example": -97.7431
+                      }
                     }
                   },
                   "to": {
                     "type": "object",
-                    "required": ["lat", "lng"],
+                    "required": [
+                      "lat",
+                      "lng"
+                    ],
                     "properties": {
-                      "lat": { "type": "number", "example": 32.7767 },
-                      "lng": { "type": "number", "example": -96.797 }
+                      "lat": {
+                        "type": "number",
+                        "example": 32.7767
+                      },
+                      "lng": {
+                        "type": "number",
+                        "example": -96.797
+                      }
                     }
                   }
                 }
@@ -402,14 +1018,49 @@
           }
         },
         "responses": {
-          "200": { "description": "Distance in meters, km, miles, feet + bearing and midpoint" }
+          "200": {
+            "description": "Distance in meters, km, miles, feet + bearing and midpoint",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.08,
+                      "data": {
+                        "distanceMeters": 293095.48,
+                        "distanceKilometers": 293.0955,
+                        "distanceMiles": 182.1211,
+                        "distanceFeet": 961599.34,
+                        "initialBearingDegrees": 17.57,
+                        "compassDirection": "N",
+                        "midpoint": {
+                          "lat": 31.52282,
+                          "lng": -97.276405
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/geo/wireguard-config": {
       "post": {
         "operationId": "generateWireGuardTunnelConfig",
-        "tags": ["Geo & Network Engine"],
+        "tags": [
+          "Geo & Network Engine"
+        ],
         "summary": "Generate deterministic WireGuard client .conf and server peer snippets (Dangling Dice VPN)",
         "description": "Builds the text of a WireGuard client config and the matching server peer block from a client name, endpoint and peer number (client address `10.66.66.<peerIndex>/32`). It generates no keys: the private and public keys are left as placeholders to fill in with keys you generate yourself (for example with `wg genkey`).",
         "requestBody": {
@@ -418,25 +1069,69 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["clientName", "serverEndpoint"],
+                "required": [
+                  "clientName",
+                  "serverEndpoint"
+                ],
                 "properties": {
-                  "clientName": { "type": "string", "example": "workstation-alpha" },
-                  "serverEndpoint": { "type": "string", "example": "vpn.dangling-dice-studios.com:51820" },
-                  "peerIndex": { "type": "integer", "default": 2 }
+                  "clientName": {
+                    "type": "string",
+                    "example": "workstation-alpha"
+                  },
+                  "serverEndpoint": {
+                    "type": "string",
+                    "example": "vpn.dangling-dice-studios.com:51820"
+                  },
+                  "peerIndex": {
+                    "type": "integer",
+                    "default": 2
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Generated WireGuard client and server configuration blocks" }
+          "200": {
+            "description": "Generated WireGuard client and server configuration blocks",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.11,
+                      "data": {
+                        "clientName": "workstation-alpha",
+                        "assignedClientIpCidr": "10.66.66.2/32",
+                        "serverGatewayIp": "10.66.66.1/24",
+                        "dns": "1.1.1.1, 1.0.0.1",
+                        "allowedIps": "0.0.0.0/0, ::/0",
+                        "clientConfigFile": "# Dangling Dice Studios™ WireGuard Client Profile (workstation-alpha)\n[Interface]\nPrivateKey = <CLIENT_PRIVATE_KEY_GENERATED_LOCALLY>\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = 1420\n\n[Peer]\nPublicKey = DDS_SERVER_WG_PUBKEY_REPLACE_OR_PROVISION=\nEndpoint = vpn.dangling-dice-studios.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25",
+                        "serverPeerSnippet": "# Add to /etc/wireguard/wg0.conf on vpn.dangling-dice-studios.com:51820\n[Peer] # workstation-alpha\nPublicKey = <CLIENT_PUBLIC_KEY>\nAllowedIPs = 10.66.66.2/32"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/geo/docscan-session": {
       "post": {
         "operationId": "buildDocScannerSession",
-        "tags": ["Geo & Network Engine"],
+        "tags": [
+          "Geo & Network Engine"
+        ],
         "summary": "Generate Android DocScanner deep links and QR webhook upload payloads",
         "description": "Builds a `docscan://` deep link (also returned as the QR payload) carrying a session ID, an upload callback URL and an optional document title, and names the page format (US Letter, A4 or custom) from the first page's size. `estimatedFileSizeKb` is a flat 145 KB per page.",
         "requestBody": {
@@ -445,25 +1140,67 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["sessionId", "callbackUrl"],
+                "required": [
+                  "sessionId",
+                  "callbackUrl"
+                ],
                 "properties": {
-                  "sessionId": { "type": "string", "example": "scan_99481a" },
-                  "callbackUrl": { "type": "string", "example": "https://dangling-dice-studios.com/webhooks/docscan" },
-                  "documentTitle": { "type": "string", "example": "Signed_MSA_Contract.pdf" }
+                  "sessionId": {
+                    "type": "string",
+                    "example": "scan_99481a"
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "example": "https://dangling-dice-studios.com/webhooks/docscan"
+                  },
+                  "documentTitle": {
+                    "type": "string",
+                    "example": "Signed_MSA_Contract.pdf"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Deep link URI, QR payload, and PDF geometry metadata" }
+          "200": {
+            "description": "Deep link URI, QR payload, and PDF geometry metadata",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.07,
+                      "data": {
+                        "deepLinkUri": "docscan://scan?session=scan_99481a&callback=https%3A%2F%2Fdangling-dice-studios.com%2Fwebhooks%2Fdocscan&title=Signed_MSA_Contract.pdf",
+                        "qrPayload": "docscan://scan?session=scan_99481a&callback=https%3A%2F%2Fdangling-dice-studios.com%2Fwebhooks%2Fdocscan&title=Signed_MSA_Contract.pdf",
+                        "pageCount": 1,
+                        "estimatedFileSizeKb": 145,
+                        "standardFormat": "US Letter (8.5 x 11 in)"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/privacy/redact": {
       "post": {
         "operationId": "redactPiiText",
-        "tags": ["Privacy Engine"],
+        "tags": [
+          "Privacy Engine"
+        ],
         "summary": "Sanitize PII (Emails, SSNs, Luhn-checked Credit Cards, Phones, IPs, API Keys)",
         "description": "Finds and replaces six kinds of personal data in text: email addresses, phone numbers (US formats), US Social Security numbers, card numbers that pass the Luhn check, IPv4 addresses, and API keys with known prefixes (`sk_live_`, `ghp_`, `AIza` and others). `mode` is `placeholder` (default), `mask` or `hash`; `categories` limits the types. It doesn't detect names, street addresses or dates. Accuracy per type is published at https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/pii-benchmark/RESULTS.md.",
         "requestBody": {
@@ -472,27 +1209,86 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["text"],
+                "required": [
+                  "text"
+                ],
                 "properties": {
                   "text": {
                     "type": "string",
                     "example": "Customer jane@acme.io paid with card 4532015112830366 and SSN 123-45-6789."
                   },
-                  "mode": { "type": "string", "enum": ["placeholder", "mask", "hash"], "default": "placeholder" }
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "placeholder",
+                      "mask",
+                      "hash"
+                    ],
+                    "default": "placeholder"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Sanitized text and category breakdown" }
+          "200": {
+            "description": "Sanitized text and category breakdown",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "privacy",
+                      "latencyMs": 0.7,
+                      "data": {
+                        "sanitizedText": "Customer [REDACTED_EMAIL] paid with card [REDACTED_CREDIT_CARD] and SSN [REDACTED_SSN].",
+                        "redactionCount": 3,
+                        "countsByCategory": {
+                          "email": 1,
+                          "phone": 0,
+                          "ssn": 1,
+                          "credit_card": 1,
+                          "ipv4": 0,
+                          "api_key": 0
+                        },
+                        "matches": [
+                          {
+                            "category": "credit_card",
+                            "replacement": "[REDACTED_CREDIT_CARD]"
+                          },
+                          {
+                            "category": "ssn",
+                            "replacement": "[REDACTED_SSN]"
+                          },
+                          {
+                            "category": "email",
+                            "replacement": "[REDACTED_EMAIL]"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/privacy/mask-json": {
       "post": {
         "operationId": "maskSensitiveJsonPayload",
-        "tags": ["Privacy Engine"],
+        "tags": [
+          "Privacy Engine"
+        ],
         "summary": "Recursively mask passwords, tokens, SSNs, and secrets in nested JSON objects",
         "description": "Walks a JSON payload, including nested objects and arrays, and masks the value of every field whose name contains a sensitive word (by default `password`, `secret`, `token`, `api_key`, `authorization`, `ssn`, `cvv`, `pin`, `private_key` and similar). Masked values keep their first and last two characters. Pass `sensitiveKeys` to use your own list. Returns the masked payload and the paths that were masked.",
         "requestBody": {
@@ -501,27 +1297,73 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["payload"],
+                "required": [
+                  "payload"
+                ],
                 "properties": {
                   "payload": {
                     "type": "object",
-                    "example": { "user": "demo_user", "password": "<EXAMPLE_PASSWORD>", "apiToken": "<EXAMPLE_TOKEN>" }
+                    "example": {
+                      "user": "demo_user",
+                      "password": "<EXAMPLE_PASSWORD>",
+                      "apiToken": "<EXAMPLE_TOKEN>"
+                    }
                   },
-                  "sensitiveKeys": { "type": "array", "items": { "type": "string" } }
+                  "sensitiveKeys": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Masked JSON object and list of redacted key paths" }
+          "200": {
+            "description": "Masked JSON object and list of redacted key paths",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "privacy",
+                      "latencyMs": 0.19,
+                      "data": {
+                        "maskedPayload": {
+                          "user": "demo_user",
+                          "password": "<E********D>",
+                          "apiToken": "<E********N>"
+                        },
+                        "maskedFieldCount": 2,
+                        "maskedPaths": [
+                          "password",
+                          "apiToken"
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/privacy/hipaa-scrub": {
       "post": {
         "operationId": "scrubHipaaAnalyticsTelemetry",
-        "tags": ["Privacy Engine"],
+        "tags": [
+          "Privacy Engine"
+        ],
         "summary": "Strip HIPAA PHI fields and ad-tech tracking IDs from analytics telemetry (Titrate-Health Engine)",
         "description": "Removes identifiers from an analytics or telemetry payload before it's sent on. Drops fields whose names identify a person or carry health details (names, contact details, addresses, dates of birth, SSNs, record and account numbers, device and IP identifiers, diagnoses, medications and similar), matching whole words in camelCase, snake_case or kebab-case names, at any depth including arrays. Redacts emails, phone numbers, SSNs, card numbers, IP addresses and API keys inside the text values it keeps (paths listed in `redactedValueFields`). Removes ad click IDs (`fbclid`, `gclid`, `msclkid`, `ttclid` and others) and identifying query parameters from the payload and `queryUrl`. Identifiers in free text other than those six types, such as a bare record number, aren't caught. This removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.",
         "requestBody": {
@@ -530,11 +1372,18 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["payload"],
+                "required": [
+                  "payload"
+                ],
                 "properties": {
                   "payload": {
                     "type": "object",
-                    "example": { "event": "dosage_logged", "patientName": "John Doe", "dosageMg": 25, "fbclid": "IwAR123" }
+                    "example": {
+                      "event": "dosage_logged",
+                      "patientName": "John Doe",
+                      "dosageMg": 25,
+                      "fbclid": "IwAR123"
+                    }
                   },
                   "queryUrl": {
                     "type": "string",
@@ -546,14 +1395,53 @@
           }
         },
         "responses": {
-          "200": { "description": "Sanitized payload and list of stripped PHI & tracker fields" }
+          "200": {
+            "description": "Sanitized payload and list of stripped PHI & tracker fields",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "privacy",
+                      "latencyMs": 0.41,
+                      "data": {
+                        "sanitizedPayload": {
+                          "event": "dosage_logged",
+                          "dosageMg": 25
+                        },
+                        "sanitizedUrl": "https://app.titrate.health/log?utm_source=meta",
+                        "strippedPhiFields": [
+                          "patientName"
+                        ],
+                        "redactedValueFields": [],
+                        "strippedAdTrackerParams": [
+                          "fbclid",
+                          "url:fbclid",
+                          "url:gclid"
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/music/progression": {
       "post": {
         "operationId": "generateMusicProgression",
-        "tags": ["Music & Audio Theory"],
+        "tags": [
+          "Music & Audio Theory"
+        ],
         "summary": "Synthesize Chord Progression & MIDI Note Voicings",
         "description": "Calculates chord names, Roman numerals, bass notes, MIDI pitches, and frequencies in Hz for lo-fi, neo-soul, trap, or custom scales.",
         "requestBody": {
@@ -562,54 +1450,462 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "preset": { "type": "string", "example": "lofi_chill" },
-                  "key": { "type": "string", "example": "Eb" },
-                  "baseOctave": { "type": "number", "example": 3 }
+                  "preset": {
+                    "type": "string",
+                    "example": "lofi_chill"
+                  },
+                  "key": {
+                    "type": "string",
+                    "example": "Eb"
+                  },
+                  "baseOctave": {
+                    "type": "number",
+                    "example": 3
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Resolved chord progression array with frequencies and voicings" }
+          "200": {
+            "description": "Resolved chord progression array with frequencies and voicings",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.chords shows the first 3 of 6 items; data.chords[0].midiNotes shows the first 3 of 6 items; data.chords[0].frequenciesHz shows the first 3 of 6 items; data.chords[0].noteNames shows the first 3 of 6 items; data.chords[2].midiNotes shows the first 3 of 6 items; data.chords[2].frequenciesHz shows the first 3 of 6 items; data.chords[2].noteNames shows the first 3 of 6 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.25,
+                      "data": {
+                        "preset": "lofi_chill",
+                        "genre": "Lo-Fi Chillhop",
+                        "key": "Eb",
+                        "scale": "major",
+                        "recommendedBpm": 82,
+                        "chordCount": 6,
+                        "chords": [
+                          {
+                            "name": "Abmaj9",
+                            "numeral": "IVmaj9",
+                            "root": "Ab",
+                            "midiNotes": [
+                              32,
+                              44,
+                              48
+                            ],
+                            "frequenciesHz": [
+                              51.91,
+                              103.83,
+                              130.81
+                            ],
+                            "noteNames": [
+                              "Ab",
+                              "Ab",
+                              "C"
+                            ],
+                            "voicing": {
+                              "bassNote": "Ab",
+                              "leadNote": "Bb",
+                              "spreadSemitones": 26
+                            }
+                          },
+                          {
+                            "name": "Gm7",
+                            "numeral": "iii7",
+                            "root": "G",
+                            "midiNotes": [
+                              31,
+                              43,
+                              46,
+                              50,
+                              53
+                            ],
+                            "frequenciesHz": [
+                              49,
+                              98,
+                              116.54,
+                              146.83,
+                              174.61
+                            ],
+                            "noteNames": [
+                              "G",
+                              "G",
+                              "Bb",
+                              "D",
+                              "F"
+                            ],
+                            "voicing": {
+                              "bassNote": "G",
+                              "leadNote": "F",
+                              "spreadSemitones": 22
+                            }
+                          },
+                          {
+                            "name": "Fm9",
+                            "numeral": "ii9",
+                            "root": "F",
+                            "midiNotes": [
+                              29,
+                              41,
+                              44
+                            ],
+                            "frequenciesHz": [
+                              43.65,
+                              87.31,
+                              103.83
+                            ],
+                            "noteNames": [
+                              "F",
+                              "F",
+                              "Ab"
+                            ],
+                            "voicing": {
+                              "bassNote": "F",
+                              "leadNote": "G",
+                              "spreadSemitones": 26
+                            }
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/music/scale": {
       "get": {
         "operationId": "resolveScaleFretboard",
-        "tags": ["Music & Audio Theory"],
+        "tags": [
+          "Music & Audio Theory"
+        ],
         "summary": "Resolve Scale Intervals, Mood & Fretboard Coordinates",
         "description": "Returns the notes, scale degrees and frequencies (octaves 3 and 4) of a scale, and the fret positions of every scale note on each string up to `maxFret` (default 15). Scales: major, minor, dorian, phrygian, lydian, mixolydian, harmonic_minor, phrygian_dominant, minor_pentatonic, major_pentatonic and blues. Tunings: guitar_standard, guitar_drop_d and bass_standard.",
         "parameters": [
-          { "name": "root", "in": "query", "schema": { "type": "string", "default": "C" } },
-          { "name": "scale", "in": "query", "schema": { "type": "string", "default": "dorian" } },
-          { "name": "tuning", "in": "query", "schema": { "type": "string", "default": "guitar_standard" } }
+          {
+            "name": "root",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "C"
+            }
+          },
+          {
+            "name": "scale",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "dorian"
+            }
+          },
+          {
+            "name": "tuning",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "guitar_standard"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Calculated scale notes and string fretboard positions" }
+          "200": {
+            "description": "Calculated scale notes and string fretboard positions",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.notes shows the first 3 of 7 items; data.fretboard shows the first 3 of 6 items; data.fretboard[0].frets shows the first 3 of 9 items; data.fretboard[1].frets shows the first 3 of 9 items; data.fretboard[2].frets shows the first 3 of 10 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.32,
+                      "data": {
+                        "root": "C",
+                        "scaleName": "Dorian Mode",
+                        "mood": "Smooth, Jazzy, Sophisticated (Neo-Soul & Chillhop)",
+                        "noteCount": 7,
+                        "notes": [
+                          {
+                            "degree": "1",
+                            "intervalSemitones": 0,
+                            "name": "C",
+                            "semitone": 0,
+                            "frequencyOctave3": 130.81,
+                            "frequencyOctave4": 261.63
+                          },
+                          {
+                            "degree": "2",
+                            "intervalSemitones": 2,
+                            "name": "D",
+                            "semitone": 2,
+                            "frequencyOctave3": 146.83,
+                            "frequencyOctave4": 293.66
+                          },
+                          {
+                            "degree": "b3",
+                            "intervalSemitones": 3,
+                            "name": "Eb",
+                            "semitone": 3,
+                            "frequencyOctave3": 155.56,
+                            "frequencyOctave4": 311.13
+                          }
+                        ],
+                        "tuning": "Guitar Standard 6-String (E A D G B E)",
+                        "fretboard": [
+                          {
+                            "stringName": "E4",
+                            "openMidi": 64,
+                            "frets": [
+                              {
+                                "fret": 1,
+                                "midi": 65,
+                                "note": "F",
+                                "degree": "4",
+                                "frequency": 349.23,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 3,
+                                "midi": 67,
+                                "note": "G",
+                                "degree": "5",
+                                "frequency": 392,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 5,
+                                "midi": 69,
+                                "note": "A",
+                                "degree": "6",
+                                "frequency": 440,
+                                "isRoot": false
+                              }
+                            ]
+                          },
+                          {
+                            "stringName": "B3",
+                            "openMidi": 59,
+                            "frets": [
+                              {
+                                "fret": 1,
+                                "midi": 60,
+                                "note": "C",
+                                "degree": "1",
+                                "frequency": 261.63,
+                                "isRoot": true
+                              },
+                              {
+                                "fret": 3,
+                                "midi": 62,
+                                "note": "D",
+                                "degree": "2",
+                                "frequency": 293.66,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 4,
+                                "midi": 63,
+                                "note": "Eb",
+                                "degree": "b3",
+                                "frequency": 311.13,
+                                "isRoot": false
+                              }
+                            ]
+                          },
+                          {
+                            "stringName": "G3",
+                            "openMidi": 55,
+                            "frets": [
+                              {
+                                "fret": 0,
+                                "midi": 55,
+                                "note": "G",
+                                "degree": "5",
+                                "frequency": 196,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 2,
+                                "midi": 57,
+                                "note": "A",
+                                "degree": "6",
+                                "frequency": 220,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 3,
+                                "midi": 58,
+                                "note": "Bb",
+                                "degree": "b7",
+                                "frequency": 233.08,
+                                "isRoot": false
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/music/delay-calc": {
       "get": {
         "operationId": "calculateDelayAcoustics",
-        "tags": ["Music & Audio Theory"],
+        "tags": [
+          "Music & Audio Theory"
+        ],
         "summary": "Calculate BPM Tempo Delays & Reverb Pre-Delays",
         "description": "Converts a tempo (20 to 320 BPM, default 120) into delay times in milliseconds for whole notes through 64th notes, each straight, dotted and triplet, plus four suggested reverb pre-delay times.",
         "parameters": [
-          { "name": "bpm", "in": "query", "schema": { "type": "number", "default": 120 } },
-          { "name": "sampleRate", "in": "query", "schema": { "type": "number", "default": 44100 } }
+          {
+            "name": "bpm",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 120
+            }
+          },
+          {
+            "name": "sampleRate",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 44100
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Millisecond and Hertz timings for all musical divisions" }
+          "200": {
+            "description": "Millisecond and Hertz timings for all musical divisions",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.timings shows the first 3 of 7 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.19,
+                      "data": {
+                        "bpm": 120,
+                        "quarterNoteMs": 500,
+                        "sampleRateHz": "44100",
+                        "timings": [
+                          {
+                            "division": "1/1 Whole",
+                            "straight": {
+                              "ms": 2000,
+                              "hz": 0.5,
+                              "samples": 88200
+                            },
+                            "dotted": {
+                              "ms": 3000,
+                              "hz": 0.33,
+                              "samples": 132300
+                            },
+                            "triplet": {
+                              "ms": 1333.33,
+                              "hz": 0.75,
+                              "samples": 58800
+                            }
+                          },
+                          {
+                            "division": "1/2 Half",
+                            "straight": {
+                              "ms": 1000,
+                              "hz": 1,
+                              "samples": 44100
+                            },
+                            "dotted": {
+                              "ms": 1500,
+                              "hz": 0.67,
+                              "samples": 66150
+                            },
+                            "triplet": {
+                              "ms": 666.67,
+                              "hz": 1.5,
+                              "samples": 29400
+                            }
+                          },
+                          {
+                            "division": "1/4 Quarter",
+                            "straight": {
+                              "ms": 500,
+                              "hz": 2,
+                              "samples": 22050
+                            },
+                            "dotted": {
+                              "ms": 750,
+                              "hz": 1.33,
+                              "samples": 33075
+                            },
+                            "triplet": {
+                              "ms": 333.33,
+                              "hz": 3,
+                              "samples": 14700
+                            }
+                          }
+                        ],
+                        "reverbPreDelays": {
+                          "intimateRoom": {
+                            "ms": 15.63,
+                            "desc": "Tight reflections, drums & snappy vocals"
+                          },
+                          "chamber": {
+                            "ms": 31.25,
+                            "desc": "Lush vocal depth without cluttering transients"
+                          },
+                          "grandHall": {
+                            "ms": 62.5,
+                            "desc": "Cinematic orchestral atmosphere & wide leads"
+                          },
+                          "ambientSpace": {
+                            "ms": 125,
+                            "desc": "Massive cavernous decay for synth pads"
+                          }
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/games/dice/roll": {
       "post": {
         "operationId": "rollProvablyFairDice",
-        "tags": ["Gaming & RNG"],
+        "tags": [
+          "Gaming & RNG"
+        ],
         "summary": "Cryptographically Provably Fair Dice Roll",
         "description": "Generates tamper-proof dice rolls using HMAC-SHA256 with verifiable cryptographic seed proofs.",
         "requestBody": {
@@ -618,25 +1914,98 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "count": { "type": "integer", "default": 2 },
-                  "sides": { "type": "integer", "default": 6 },
-                  "clientSeed": { "type": "string", "example": "custom_player_seed" },
-                  "nonce": { "type": "integer", "default": 1 },
-                  "modifier": { "type": "integer", "default": 0 }
+                  "count": {
+                    "type": "integer",
+                    "default": 2
+                  },
+                  "sides": {
+                    "type": "integer",
+                    "default": 6
+                  },
+                  "clientSeed": {
+                    "type": "string",
+                    "example": "custom_player_seed"
+                  },
+                  "nonce": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "modifier": {
+                    "type": "integer",
+                    "default": 0
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Dice rolls, totals, and HMAC-SHA256 proof" }
+          "200": {
+            "description": "Dice rolls, totals, and HMAC-SHA256 proof",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "games",
+                      "latencyMs": 0.48,
+                      "data": {
+                        "game": "Provably Fair Dice Engine",
+                        "count": 2,
+                        "sides": 6,
+                        "modifier": 0,
+                        "rolls": [
+                          3,
+                          3
+                        ],
+                        "rollsDetail": [
+                          {
+                            "dieIndex": 1,
+                            "roll": 3,
+                            "rawInt": 3083503160,
+                            "hmacSignature": "b7ca8638d8b98190"
+                          },
+                          {
+                            "dieIndex": 2,
+                            "roll": 3,
+                            "rawInt": 3190981982,
+                            "hmacSignature": "be32855e042d3d52"
+                          }
+                        ],
+                        "sum": 6,
+                        "totalWithModifier": 6,
+                        "average": 3,
+                        "provablyFairProof": {
+                          "serverSeedHash": "4aceadc84e2d90ca0e68b14f75bde1be9fd97272d65c175fb467ea487db219bb",
+                          "serverSeed": "b0b1ebe7a8b26b69d22eddf66cd3817345136d590ac349d7723e5ade9124b5cb",
+                          "clientSeed": "custom_player_seed",
+                          "nonce": 1,
+                          "algorithm": "HMAC-SHA256",
+                          "verificationInstructions": "To verify independently: HMAC-SHA256(serverSeed, `${clientSeed}:${nonce}:${dieIndex}`) -> parseInt(hex.slice(0, 8), 16) % sides + 1"
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/games/leaderboard/submit": {
       "post": {
         "operationId": "submitLeaderboardScore",
-        "tags": ["Gaming & RNG"],
+        "tags": [
+          "Gaming & RNG"
+        ],
         "summary": "Submit a player score to a game leaderboard",
         "description": "Requires an API key (x-api-key) or a request proxied by RapidAPI. Scores are reported by your game client, so the server cannot prove them: every entry is stored with verified: false. score must be a whole number from 0 to 1,000,000,000; level from 1 to 10,000; playerName 1-32 characters; metadata at most 2 KB.",
         "security": [
@@ -650,7 +2019,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["gameId", "playerName", "score"],
+                "required": [
+                  "gameId",
+                  "playerName",
+                  "score"
+                ],
                 "properties": {
                   "gameId": {
                     "type": "string",
@@ -686,7 +2059,50 @@
         },
         "responses": {
           "200": {
-            "description": "Submission (verified: false) and the top 10 standings"
+            "description": "Submission (verified: false) and the top 10 standings",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "games",
+                      "latencyMs": 0.36,
+                      "data": {
+                        "submission": {
+                          "id": "sc_1796052583225_4t3yt",
+                          "gameId": "my_game",
+                          "playerName": "PlayerOne",
+                          "score": 2500,
+                          "level": 5,
+                          "metadata": {},
+                          "verified": false,
+                          "createdAt": "2026-11-30T15:29:43.225Z"
+                        },
+                        "topStandings": [
+                          {
+                            "rank": 1,
+                            "id": "sc_1796052583225_4t3yt",
+                            "playerName": "PlayerOne",
+                            "score": 2500,
+                            "level": 5,
+                            "verified": false,
+                            "metadata": {},
+                            "createdAt": "2026-11-30T15:29:43.225Z"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "A field is missing or outside the allowed range"
@@ -700,38 +2116,112 @@
     "/v1/tools/opengraph": {
       "get": {
         "operationId": "scrapeOpenGraphMetadata",
-        "tags": ["Developer Utilities"],
+        "tags": [
+          "Developer Utilities"
+        ],
         "summary": "Extract OpenGraph & Social Preview Cards from URL",
         "description": "Fetches the page at `url` (HTTP or HTTPS, 5-second timeout, first 1 MB) and returns its title, description, preview image, favicon, site name and canonical URL from its OpenGraph, Twitter and HTML tags. Follows up to 5 redirects. The host's resolved addresses are checked on every hop, including redirects, and a host with any private, loopback, link-local or other non-public address is refused (400). URLs with credentials are refused too.",
         "parameters": [
-          { "name": "url", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Scraped title, description, image, and favicon" }
+          "200": {
+            "description": "Scraped title, description, image, and favicon"
+          }
         }
       }
     },
     "/v1/tools/qrcode": {
       "get": {
         "operationId": "generateQrCode",
-        "tags": ["Developer Utilities"],
+        "tags": [
+          "Developer Utilities"
+        ],
         "summary": "Generate Vector SVG or Data URL QR Code",
         "description": "Encodes `text` (up to about 2,300 bytes) as a QR code with error correction level M, using the smallest QR version that fits, and returns it as SVG markup and a data URL, or as an `image/svg+xml` file with `format=svg`. `size` is 64 to 1024 pixels (default 256). `color` and `bg` are hex colors (default black on white); light-on-dark codes may not scan in every app. Returns 400 for text that is too long or a color that isn't hex.",
         "parameters": [
-          { "name": "text", "in": "query", "schema": { "type": "string" } },
-          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 256 } },
-          { "name": "color", "in": "query", "schema": { "type": "string", "default": "000000" } },
-          { "name": "bg", "in": "query", "schema": { "type": "string", "default": "ffffff" } }
+          {
+            "name": "text",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 256
+            }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "000000"
+            }
+          },
+          {
+            "name": "bg",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "ffffff"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Scalable SVG QR matrix and data URL" }
+          "200": {
+            "description": "Scalable SVG QR matrix and data URL",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.svg is cut to 400 of 6209 characters; data.dataUrl is cut to 400 of 7259 characters.",
+                    "value": {
+                      "success": true,
+                      "engine": "tools",
+                      "latencyMs": 6.5,
+                      "data": {
+                        "text": "https://dangling-dice-studios.com",
+                        "size": 256,
+                        "version": 3,
+                        "modules": 29,
+                        "errorCorrectionLevel": "M",
+                        "color": "#000000",
+                        "bg": "#ffffff",
+                        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 37 37\" width=\"256\" height=\"256\" shape-rendering=\"crispEdges\">\n  <rect width=\"37\" height=\"37\" fill=\"#ffffff\" />\n  <path d=\"M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h",
+                        "dataUrl": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2037%2037%22%20width%3D%22256%22%20height%3D%22256%22%20shape-rendering%3D%22crispEdges%22%3E%0A%20%20%3Crect%20width%3D%2237%22%20height%3D%2237%22%20fill%3D%22%23ffffff%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/tools/shorten": {
       "post": {
         "operationId": "createShortUrl",
-        "tags": ["Developer Utilities"],
+        "tags": [
+          "Developer Utilities"
+        ],
         "summary": "Shorten Target URL & Track Clicks",
         "description": "Creates a short link at `https://dangling-dice-studios.com/go/l/<slug>` that redirects to `targetUrl`. Pass `customSlug` to choose the slug. Returns the slug, the short URL and a click count starting at 0.",
         "requestBody": {
@@ -740,24 +2230,65 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["targetUrl"],
+                "required": [
+                  "targetUrl"
+                ],
                 "properties": {
-                  "targetUrl": { "type": "string", "example": "https://dangling-dice-studios.com/beats" },
-                  "title": { "type": "string", "example": "Dangling Beats Studio" }
+                  "targetUrl": {
+                    "type": "string",
+                    "example": "https://dangling-dice-studios.com/beats"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "Dangling Beats Studio"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Shortened URL slug and redirect endpoint" }
+          "200": {
+            "description": "Shortened URL slug and redirect endpoint",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "tools",
+                      "latencyMs": 0.15,
+                      "data": {
+                        "slug": "zedhet",
+                        "targetUrl": "https://dangling-dice-studios.com/beats",
+                        "title": "Dangling Beats Studio",
+                        "clicks": 0,
+                        "lastClickedAt": null,
+                        "createdByEmail": null,
+                        "createdAt": "2026-11-30T15:29:43.244Z",
+                        "shortUrl": "https://dangling-dice-studios.com/go/l/zedhet"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/media/waveform": {
       "post": {
         "operationId": "extractAudioWaveform",
-        "tags": ["Audio Engine"],
+        "tags": [
+          "Audio Engine"
+        ],
         "summary": "Calculate Audio Waveform Peaks & Visualizer Bars",
         "description": "Reduces an array of audio sample values (`samples`) to `targetBars` bars (16 to 256, default 64), each the larger of the block's peak and RMS, normalized so the tallest bar is 1.0. If `samples` is missing or empty, it uses a built-in example waveform instead.",
         "requestBody": {
@@ -766,21 +2297,56 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "targetBars": { "type": "integer", "default": 64 }
+                  "targetBars": {
+                    "type": "integer",
+                    "default": 64
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Normalized peak array (0.0 to 1.0) for sound visualizers" }
+          "200": {
+            "description": "Normalized peak array (0.0 to 1.0) for sound visualizers",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.peaks shows the first 3 of 64 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "media",
+                      "latencyMs": 0.42,
+                      "data": {
+                        "targetBars": 64,
+                        "inputLength": 512,
+                        "peaks": [
+                          0.99,
+                          1,
+                          0.56
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/v1/auth/keys": {
       "post": {
         "operationId": "generateApiKey",
-        "tags": ["API Key Management"],
+        "tags": [
+          "API Key Management"
+        ],
         "summary": "Provision New Developer API Key",
         "description": "Creates a free-tier key (100 requests a month, 60 a minute). Paid tiers are set only after payment through Stripe, so the request has no tier field.",
         "requestBody": {
@@ -789,24 +2355,64 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["ownerEmail"],
+                "required": [
+                  "ownerEmail"
+                ],
                 "properties": {
-                  "ownerEmail": { "type": "string", "example": "dev@dangling-dice-studios.com" },
-                  "name": { "type": "string", "example": "Production Key" }
+                  "ownerEmail": {
+                    "type": "string",
+                    "example": "dev@dangling-dice-studios.com"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Production Key"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "API Key token, rate limit, and quota information" }
+          "200": {
+            "description": "API Key token, rate limit, and quota information",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: the generated API key is shown as zeros.",
+                    "value": {
+                      "success": true,
+                      "engine": "auth",
+                      "latencyMs": 0.06,
+                      "data": {
+                        "message": "API Key generated successfully. Keep your key confidential.",
+                        "apiKey": "dds_live_000000000000000000000000000000000000000000000000",
+                        "ownerEmail": "dev@dangling-dice-studios.com",
+                        "tier": "free",
+                        "monthlyQuota": 100,
+                        "rateLimitPerMin": 60,
+                        "docs": "https://dev.dangling-dice-studios.com"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/storage/download/{filename}": {
       "get": {
         "operationId": "downloadStorageAsset",
-        "tags": ["Storage & Assets"],
+        "tags": [
+          "Storage & Assets"
+        ],
         "summary": "Download Asset via Zero-Egress Cloudflare R2 Presigned Redirect",
         "description": "Issues an HTTP 302 redirect directly to a Cloudflare R2 edge presigned URL, offloading 100% of egress bandwidth.",
         "parameters": [
@@ -815,13 +2421,21 @@
             "in": "path",
             "required": true,
             "description": "Object key/filename in the R2 asset bucket",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
-          "302": { "description": "Direct redirection to Cloudflare R2 edge presigned URL" },
-          "404": { "description": "Asset key not found in bucket" },
-          "503": { "description": "Cloudflare R2 storage credentials not configured" }
+          "302": {
+            "description": "Direct redirection to Cloudflare R2 edge presigned URL"
+          },
+          "404": {
+            "description": "Asset key not found in bucket"
+          },
+          "503": {
+            "description": "Cloudflare R2 storage credentials not configured"
+          }
         }
       }
     },
@@ -835,7 +2449,21 @@
         "description": "Returns 200 while the process is running; 503 once graceful shutdown has begun.",
         "responses": {
           "200": {
-            "description": "Process alive"
+            "description": "Process alive",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "status": "alive",
+                      "uptime": 1,
+                      "timestamp": "2026-11-30T15:29:43.253Z"
+                    }
+                  }
+                }
+              }
+            }
           },
           "503": {
             "description": "Shutting down"
@@ -871,7 +2499,28 @@
         "description": "Reports that the compute API is up, with its version, the current time, how the request was classified (`DIRECT_API`, `WEB_SANDBOX` or `RAPIDAPI`) and the list of engines it serves. It doesn't check the database.",
         "responses": {
           "200": {
-            "description": "Gateway status and available engines"
+            "description": "Gateway status and available engines",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: engines shows the first 3 of 9 items.",
+                    "value": {
+                      "status": "healthy",
+                      "service": "Dangling Dice Studios™ Stateless Compute & Connected Ecosystem Gateway",
+                      "version": "1.0.0",
+                      "timestamp": "2026-11-30T15:29:43.255Z",
+                      "channel": "DIRECT_API",
+                      "engines": [
+                        "finance (amortization, compound-interest, cashflow, extra-payments, project-scope)",
+                        "schema (infer, sql-to-ts, inspect-uri)",
+                        "geo (parcel-metrics, distance, point-in-polygon, wireguard-config, docscan-session)"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1010,7 +2659,52 @@
         },
         "responses": {
           "200": {
-            "description": "Future value, total contributions, and interest earned"
+            "description": "Future value, total contributions, and interest earned",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.yearlyBreakdown shows the first 3 of 10 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.24,
+                      "data": {
+                        "finalBalance": 20096.61,
+                        "totalPrincipalAndContributions": 10000,
+                        "totalInterestEarned": 10096.61,
+                        "effectiveAnnualYieldPercent": 7.229,
+                        "yearlyBreakdown": [
+                          {
+                            "year": 1,
+                            "totalContributions": 10000,
+                            "interestEarned": 722.9,
+                            "endingBalance": 10722.9
+                          },
+                          {
+                            "year": 2,
+                            "totalContributions": 10000,
+                            "interestEarned": 1498.06,
+                            "endingBalance": 11498.06
+                          },
+                          {
+                            "year": 3,
+                            "totalContributions": 10000,
+                            "interestEarned": 2329.26,
+                            "endingBalance": 12329.26
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1071,7 +2765,30 @@
         },
         "responses": {
           "200": {
-            "description": "Containment result"
+            "description": "Containment result",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.15,
+                      "data": {
+                        "inside": true,
+                        "distanceToCentroidMeters": 3698.21
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1105,7 +2822,32 @@
         },
         "responses": {
           "200": {
-            "description": "Luhn validity result"
+            "description": "Luhn validity result",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "privacy",
+                      "latencyMs": 0.03,
+                      "data": {
+                        "isValid": true,
+                        "network": "visa",
+                        "maskedNumber": "************4242",
+                        "digitCount": 16
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1168,7 +2910,30 @@
           "200": {
             "description": "Base64 MIDI in JSON, or binary audio/midi",
             "content": {
-              "application/json": {},
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.17,
+                      "data": {
+                        "bpm": 120,
+                        "title": "Dangling Beats Sequence",
+                        "fileSizeBytes": 60,
+                        "mimeType": "audio/midi",
+                        "base64Midi": "TVRoZAAAAAYAAAABAeBNVHJrAAAAJgD/AxdEYW5nbGluZyBCZWF0cyBTZXF1ZW5jZQD/UQMHoSAA/y8A"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              },
               "audio/midi": {
                 "schema": {
                   "type": "string",
@@ -1215,7 +2980,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Ranked leaderboard entries"
+            "description": "Ranked leaderboard entries",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "games",
+                      "latencyMs": 0.03,
+                      "data": {
+                        "gameId": "example",
+                        "totalEntries": 0,
+                        "offset": 0,
+                        "limit": 20,
+                        "leaderboard": []
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1241,7 +3032,36 @@
         ],
         "responses": {
           "200": {
-            "description": "Target URL and metadata"
+            "description": "Target URL and metadata",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "tools",
+                      "latencyMs": 0.06,
+                      "data": {
+                        "slug": "p72gxm",
+                        "targetUrl": "https://dangling-dice-studios.com/beats",
+                        "title": "Dangling Beats",
+                        "clicks": 1,
+                        "lastClickedAt": "2026-11-30T15:29:43.277Z",
+                        "createdByEmail": null,
+                        "createdAt": "2026-11-30T15:29:43.276Z",
+                        "shortUrl": "https://dangling-dice-studios.com/go/l/p72gxm"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "Slug not found"
@@ -1270,7 +3090,38 @@
         ],
         "responses": {
           "200": {
-            "description": "Key record"
+            "description": "Key record",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: the generated API key is shown as zeros.",
+                    "value": {
+                      "success": true,
+                      "engine": "auth",
+                      "latencyMs": 0.04,
+                      "data": {
+                        "key": "dds_live_000000000000000000000000000000000000000000000000",
+                        "ownerEmail": "examples@example.com",
+                        "tier": "free",
+                        "monthlyQuota": 100,
+                        "requestsThisMonth": 0,
+                        "remainingQuota": 100,
+                        "rateLimitPerMin": 60,
+                        "quotaResetsAt": "2026-12-01T00:00:00.000Z",
+                        "totalRequests": 0,
+                        "isActive": true
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "Unknown key"
@@ -1297,7 +3148,31 @@
         ],
         "responses": {
           "200": {
-            "description": "Key revoked"
+            "description": "Key revoked",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: the generated API key is shown as zeros.",
+                    "value": {
+                      "success": true,
+                      "engine": "auth",
+                      "latencyMs": 0.05,
+                      "data": {
+                        "message": "API key successfully revoked.",
+                        "key": "dds_live_000000000000000000000000000000000000000000000000",
+                        "isActive": false
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "Unknown key"
