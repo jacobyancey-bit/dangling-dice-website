@@ -166,7 +166,7 @@ function volatilePaths(a, b, at = '', out = new Set()) {
 // Fields that are generated or time-based. Some can repeat by chance within one run (latency, a
 // clock that hasn't ticked), so they're ignored by name as well as by the two-run comparison.
 const VARIES = new Set(['latencyMs', 'timestamp', 'time', 'createdAt', 'updatedAt', 'startedAt', 'scrapedAt',
-  'lastClickedAt', 'lastUsedAt', 'quotaResetsAt', 'uptimeSeconds', 'avgResponseTimeMs', 'totalRequests',
+  'lastClickedAt', 'lastUsedAt', 'quotaResetsAt', 'uptime', 'uptimeSeconds', 'avgResponseTimeMs', 'totalRequests',
   'id', 'slug', 'shortUrl', 'apiKey', 'key', 'serverSeed', 'serverSeedHash', 'nonce']);
 // Random results, ignored for that operation only (a die can land the same twice by chance)
 const VARIES_IN = {
