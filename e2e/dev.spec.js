@@ -66,3 +66,20 @@ test('the Dev home page links to the benchmark, and security.txt is served', asy
   expect(res.status()).toBe(200);
   expect(await res.text()).toContain('Contact: mailto:');
 });
+
+test('the limits page loads with its plan table and fits a phone screen', async ({ page, pageErrors }) => {
+  await page.goto(SITES.dev + '/limits.html');
+  await expect(page.locator('h1')).toHaveText('API limits and what we keep');
+  await expect(page.locator('.limits-table tbody tr')).toHaveCount(4);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  expectNoErrors(pageErrors);
+});
+
+test('a link to /#plans opens the billing tab and shows the plans', async ({ page, pageErrors }) => {
+  await page.goto(SITES.dev + '/#plans');
+  await expect(page.locator('#sectionBilling')).toBeVisible();
+  await expect(page.locator('#plans')).toBeInViewport();
+  await expect(page.locator('#plans')).not.toContainText('overage');
+  expectNoErrors(pageErrors);
+});
