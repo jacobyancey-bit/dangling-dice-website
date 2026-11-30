@@ -64,6 +64,10 @@
 .dds .legal p,
 .dds .legal li { color: var(--dds-ink-muted); }
 .dds .legal ul { display: grid; gap: var(--dds-space-1); margin: 0; padding-left: 1.25rem; }
+/* Corrections log: one entry per item, set off by a rule on the left */
+.dds .legal .corrections { gap: var(--dds-space-5); padding-left: 0; list-style: none; }
+.dds .legal .corrections > li { display: grid; gap: var(--dds-space-2); padding-left: var(--dds-space-4); border-left: var(--dds-border); }
+.dds .legal .corrections h3 { margin-top: 0; color: var(--dds-ink); }
 .dds .legal a,
 .dds .callout a,
 .dds .gear-more a { color: var(--dds-ink); }
