@@ -220,7 +220,7 @@ function headphonePage(hp) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'TechArticle', headline: `${hp.name} EQ settings`, description, url: canonical, dateModified: hp.source.retrieved, about: { '@type': 'Product', name: hp.name }, publisher: { '@type': 'Organization', name: 'Dangling Dice Studios', url: 'https://dangling-dice-studios.com/' } },
+      { '@type': 'TechArticle', headline: `${hp.name} EQ settings`, description, url: canonical, dateModified: hp.source.retrieved, about: { '@type': 'Thing', name: hp.name }, publisher: { '@type': 'Organization', name: 'Dangling Dice Studios', url: 'https://dangling-dice-studios.com/' } },
       breadcrumbs([['Dangling Dice Games', `${SITE}/`], ['Headphone EQ', `${SITE}/headphones/`], [hp.shortName, canonical]]),
     ],
   };
