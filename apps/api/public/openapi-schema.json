@@ -3,7 +3,7 @@
   "info": {
     "title": "Schema Transformer, Code Generator & DB Tooling API",
     "version": "1.0.0",
-    "description": "Sub-millisecond schema inference and code generation engine (<5ms latency). Converts raw JSON into TypeScript interfaces, Zod runtime schemas, JSON Schema Draft-07, and Postgres DDL tables. Converts SQL CREATE TABLE statements into TypeScript types and Zod schemas, and parses database connection URIs. Built for developer productivity tools, form builders, CLI utilities, and backend microservices.",
+    "description": "Schema generation: turns JSON into TypeScript interfaces, Zod schemas, JSON Schema (draft 2020-12) and PostgreSQL CREATE TABLE statements; turns a SQL CREATE TABLE into TypeScript and Zod; and parses database connection strings.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -45,8 +45,8 @@
         "tags": [
           "Schema Inference"
         ],
-        "summary": "Infer TypeScript, Zod, JSON Schema, and SQL from raw JSON",
-        "description": "Takes any JSON object or array and automatically synthesizes strict TypeScript interfaces, Zod schema validation code, JSON Schema (Draft-07), and PostgreSQL CREATE TABLE DDL.",
+        "summary": "Infer TypeScript, Zod, JSON Schema and SQL from JSON",
+        "description": "Reads a JSON object, array or JSON string and returns four matching definitions for it: a TypeScript interface, a Zod schema, a JSON Schema (draft 2020-12) and a PostgreSQL CREATE TABLE statement. Nested objects become their own types. `rootName` names the root type (default `RootRecord`).",
         "requestBody": {
           "required": true,
           "content": {
@@ -142,7 +142,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.47,
+                      "latencyMs": 0.45,
                       "data": {
                         "rootName": "UserAccount",
                         "typescript": "export interface UserAccountSettings {\n  theme: string;\n  notifications: boolean;\n}\n\nexport interface UserAccount {\n  id: string;\n  username: string;\n  email: string;\n  active: boolean;\n  reputation: number;\n  joinedAt: string;\n  settings: UserAccountSettings;\n}",
@@ -220,7 +220,7 @@
           "SQL to TypeScript"
         ],
         "summary": "Convert SQL CREATE TABLE DDL to TypeScript interfaces & Zod schemas",
-        "description": "Parses SQL CREATE TABLE definitions, determines column types, handles nullability and primary keys, and emits TypeScript interfaces and Zod schemas.",
+        "description": "Parses the first CREATE TABLE statement in `sqlDdl` and returns its columns with a TypeScript interface and a Zod schema. Column nullability follows NOT NULL. Returns 400 if no CREATE TABLE statement or column can be parsed.",
         "requestBody": {
           "required": true,
           "content": {
@@ -254,7 +254,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.17,
+                      "latencyMs": 0.16,
                       "data": {
                         "tableName": "billing_orders",
                         "interfaceName": "BillingOrders",
@@ -305,7 +305,7 @@
           "Database URI Inspection"
         ],
         "summary": "Parse and validate database connection URI strings",
-        "description": "Parses Postgres, MySQL, MongoDB, Redis, or CockroachDB connection strings into protocol, host, port, database, and connection parameters without leaking secrets in logs.",
+        "description": "Splits a database connection string into protocol, engine, host, port, database name and username, and reports whether a password is present without returning it. Returns the URI with the username and password percent-encoded, a ready-made environment variable line, and warnings (for example a port on a `mongodb+srv` URI). Nothing is connected to.",
         "requestBody": {
           "required": true,
           "content": {
@@ -337,7 +337,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.03,
+                      "latencyMs": 0.02,
                       "data": {
                         "isValid": true,
                         "protocol": "postgresql",

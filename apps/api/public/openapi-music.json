@@ -3,7 +3,7 @@
   "info": {
     "title": "Music Theory, Chord Progression & MIDI Generator API",
     "version": "1.0.0",
-    "description": "Sub-millisecond computational music theory, acoustic physics, chord voicing generator, modal scale resolver with guitar fretboard mapping, BPM delay timing, and on-the-fly Standard MIDI File (SMF 0) binary synthesis. Built for music production apps, VST/DAW developers, AI composition tools, and beatmakers.",
+    "description": "Music theory and MIDI: chord progressions with MIDI voicings, scale notes and fretboard positions, tempo-synced delay times, and Standard MIDI File (format 0) generation. Also normalized waveform bars for audio visualizers.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -54,7 +54,7 @@
           "Chord Progressions"
         ],
         "summary": "Generate chord progression with MIDI voicings and Roman numerals",
-        "description": "Generates harmonically rich chord progressions across genres (Lofi, Trap, Neo-Soul, Synthwave, Math Rock, Ambient). Returns chord names, Roman numeral analysis, root offsets, exact MIDI pitch arrays, and Hz frequencies.",
+        "description": "Returns a chord progression for one of six presets (lofi_chill, neo_soul, synthwave, dark_trap, math_rock, ambient_dream), optionally moved to another key: each chord's name, Roman numeral, MIDI notes, frequencies in Hz, note names, and bass and lead notes, plus a suggested tempo.",
         "requestBody": {
           "required": false,
           "content": {
@@ -333,7 +333,7 @@
           "Scales & Modes"
         ],
         "summary": "Resolve scale notes, frequencies in Hz, and fretboard positions",
-        "description": "Computes exact intervals, note names, octave 3 & 4 frequencies (Hz), and instrument fretboard coordinates across all church modes, minor/major pentatonics, harmonic minor, and phrygian dominant.",
+        "description": "Returns the notes, scale degrees and frequencies (octaves 3 and 4) of a scale, and the fret positions of every scale note on each string up to `maxFret` (default 15). Scales: major, minor, dorian, phrygian, lydian, mixolydian, harmonic_minor, phrygian_dominant, minor_pentatonic, major_pentatonic and blues. Tunings: guitar_standard, guitar_drop_d and bass_standard.",
         "parameters": [
           {
             "name": "root",
@@ -419,7 +419,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.06,
+                      "latencyMs": 0.05,
                       "data": {
                         "root": "C",
                         "scaleName": "Natural Minor (Aeolian)",
@@ -566,7 +566,7 @@
           "Acoustic Physics"
         ],
         "summary": "Calculate BPM-synced delay times, reverb pre-delays, and Hz frequencies",
-        "description": "Translates any BPM (Beats Per Minute) into exact milliseconds for straight, dotted, and triplet divisions (from whole notes 1/1 down to 1/64 notes), matching LFO frequencies in Hz and reverb pre-delay calculations.",
+        "description": "Converts a tempo (20 to 320 BPM, default 120) into delay times in milliseconds for whole notes through 64th notes, each straight, dotted and triplet, plus four suggested reverb pre-delay times.",
         "parameters": [
           {
             "name": "bpm",
@@ -600,7 +600,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.03,
+                      "latencyMs": 0.02,
                       "data": {
                         "bpm": 120,
                         "quarterNoteMs": 500,
@@ -701,7 +701,7 @@
           "MIDI Synthesis"
         ],
         "summary": "Synthesize binary Standard MIDI File (.mid) or Base64 sequence",
-        "description": "Generates a fully valid Standard MIDI File (SMF Type 0) containing note-on, note-off, delta-time events, and tempo metadata. Returns downloadable binary audio/midi or Base64 for instant browser DAW playback.",
+        "description": "Builds a Standard MIDI File (format 0, 480 ticks per quarter note) from `chordEvents` at the given `bpm`. Returns the file as base64 in JSON by default, or as an `audio/midi` download with `format: \"binary\"` or `?download=true`.",
         "requestBody": {
           "required": false,
           "content": {
@@ -789,7 +789,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.14,
+                      "latencyMs": 0.13,
                       "data": {
                         "bpm": 128,
                         "title": "Lead Synth Arp",
@@ -818,7 +818,7 @@
           "Audio Visualization"
         ],
         "summary": "Extract normalized RMS waveform peak bars for audio visualizers",
-        "description": "Processes raw audio sample peaks and normalizes them into float values between 0.0 and 1.0, partitioned into target bar counts for waveform player components.",
+        "description": "Reduces an array of audio sample values (`samples`) to `targetBars` bars (16 to 256, default 64), each the larger of the block's peak and RMS, normalized so the tallest bar is 1.0. If `samples` is missing or empty, it uses a built-in example waveform instead.",
         "requestBody": {
           "required": true,
           "content": {
@@ -869,7 +869,7 @@
                     "value": {
                       "success": true,
                       "engine": "media",
-                      "latencyMs": 0.14,
+                      "latencyMs": 0.13,
                       "data": {
                         "targetBars": 64,
                         "inputLength": 512,

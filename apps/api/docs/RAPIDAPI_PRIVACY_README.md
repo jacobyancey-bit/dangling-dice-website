@@ -10,10 +10,10 @@ A high-performance, stateless privacy firewall and data sanitization engine. Aut
 
 ## 🚀 Why Developers Use This API
 
-1. **LLM Privacy Guardrails**: Scrub user inputs *before* sending prompts to OpenAI (ChatGPT), Anthropic (Claude), or external LLMs to avoid leaking sensitive data or violating GDPR/CCPA.
+1. **LLM Privacy Guardrails**: Scrub user inputs *before* sending prompts to OpenAI (ChatGPT), Anthropic (Claude), or other LLMs, to keep emails, phone numbers, SSNs, card numbers, IP addresses and API keys out of them. It doesn't detect names or addresses. Measured accuracy: https://dev.dangling-dice-studios.com/pii-benchmark
 2. **Log Sanitization**: Clean application logs before sending them to Datadog, Sentry, CloudWatch, or Elasticsearch.
-3. **Card Pre-Validation**: Run instantaneous Luhn Mod-10 checksum validation and card network detection without handling full PCI-DSS scope.
-4. **HIPAA & Telemetry Stripping**: Strip Protected Health Information (PHI) indicators and ad-tech tracking beacons (`gclid`, `fbclid`, `utm_*`).
+3. **Card Number Checks**: Luhn (mod 10) checksum validation and card network detection. Sending real card numbers to any API, this one included, brings it into your PCI DSS scope, so use test or already-masked numbers unless your scope covers that.
+4. **Telemetry Scrubbing**: Remove fields that identify a person or carry health details from analytics events, and ad click IDs (`gclid`, `fbclid` and others). It removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.
 
 ---
 
