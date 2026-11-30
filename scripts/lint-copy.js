@@ -55,6 +55,11 @@ export const FILES = [
   'apps/dev/limits.html',
   'apps/games/src/gameData.js',
   'apps/beats/src/studioCatalog.js',
+  'apps/web/content/mathGuides.js',
+  // Generated math guide pages (scripts/build-math-pages.js)
+  ...(fs.existsSync(path.join(ROOT, 'apps/web/math'))
+    ? fs.readdirSync(path.join(ROOT, 'apps/web/math')).filter((f) => f.endsWith('.html')).map((f) => `apps/web/math/${f}`)
+    : []),
 ];
 
 const ALLOW = 'lint-copy-allow';
