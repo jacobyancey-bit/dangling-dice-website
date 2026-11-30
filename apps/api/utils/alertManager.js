@@ -11,6 +11,15 @@ import { discordBreaker } from './circuitBreaker.js';
 const recentAlerts = new Map();
 const ALERT_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes cool-down per unique error
 
+/**
+ * The request line for an alert: method and path only. The query string is dropped because it can
+ * carry API keys (?apiKey=), user text (?text=, ?url=) or click IDs, and alerts leave the server.
+ */
+export function alertEndpoint(req = {}) {
+  const url = String(req.originalUrl || req.url || req.path || '');
+  return `${req.method || 'GET'} ${url.split('?')[0] || 'Internal'}`;
+}
+
 export async function sendErrorAlert({ error, req = {}, context = '' }) {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
   if (!webhookUrl || process.env.NODE_ENV === 'test') {
@@ -18,7 +27,7 @@ export async function sendErrorAlert({ error, req = {}, context = '' }) {
   }
 
   // De-duplicate errors to prevent webhook spam
-  const signature = `${req.method || 'EVENT'}:${req.originalUrl || req.path || context}:${error?.message || 'Unknown'}`;
+  const signature = `${req.method || 'EVENT'}:${String(req.originalUrl || req.path || context).split('?')[0]}:${error?.message || 'Unknown'}`;
   const now = Date.now();
   const lastAlertTime = recentAlerts.get(signature);
 
@@ -55,7 +64,7 @@ export async function sendErrorAlert({ error, req = {}, context = '' }) {
         fields: [
           {
             name: 'Endpoint',
-            value: `\`${req.method || 'GET'} ${req.originalUrl || req.url || 'Internal'}\``,
+            value: `\`${alertEndpoint(req)}\``,
             inline: true,
           },
           {
