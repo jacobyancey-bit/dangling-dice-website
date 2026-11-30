@@ -10,8 +10,6 @@
  */
 
 const SOUNDFONT_BASE_URL = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM';
-const DRUMS_BASE_URL = 'https://tonejs.github.io/audio/drum-samples/acoustic-kit';
-const WESBOS_BASE_URL = 'https://raw.githubusercontent.com/wesbos/JavaScript30/master/01%20-%20JavaScript%20Drum%20Kit/sounds';
 
 export const NOTE_NAMES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -60,40 +58,37 @@ export const INSTRUMENT_SOUNDFONT_MAP = {
   bass: 'electric_bass_finger-mp3',
 };
 
+// Acoustic-style one-shots, all synthesized by scripts/generate-drum-samples.js (see
+// packages/shared/licenses/SOUNDS.md). Several pads share a sound.
+const D = '/samples/drums/';
 export const ACOUSTIC_DRUM_SAMPLE_MAP = {
-  // Kicks (Local studio punchy acoustic birch kick)
-  kick_acoustic: '/samples/drums/kick.mp3',
-  acoustic_kick: '/samples/drums/kick.mp3',
-  kick: '/samples/drums/kick.mp3',
+  kick_acoustic: D + 'kick.wav',
+  acoustic_kick: D + 'kick.wav',
+  kick: D + 'kick.wav',
 
-  // Snares & Claps (Local studio maple snare, room clap, woodblock)
-  snare_acoustic: '/samples/drums/snare.mp3',
-  acoustic_snare: '/samples/drums/snare.mp3',
-  snare: '/samples/drums/snare.mp3',
-  snare_rim: '/samples/drums/snare.mp3',
-  sidestick: '/samples/drums/woodblock.mp3',
-  clap_acoustic: '/samples/drums/clap.wav',
+  snare_acoustic: D + 'snare.wav',
+  acoustic_snare: D + 'snare.wav',
+  snare: D + 'snare.wav',
+  snare_rim: D + 'snare.wav',
+  sidestick: D + 'woodblock.wav',
+  clap_acoustic: D + 'clap.wav',
 
-  // Hi-Hats (Local closed, pedal & sizzle open hats)
-  hat_closed: '/samples/drums/hihat.mp3',
-  hat_pedal: '/samples/drums/hihat.mp3',
-  hat_open: '/samples/drums/openhat.wav',
+  hat_closed: D + 'hihat.wav',
+  hat_pedal: D + 'hihat.wav',
+  hat_open: D + 'openhat.wav',
 
-  // Toms (High, Mid, Floor tuned acoustic toms)
-  tom_high: '/samples/drums/tom1.mp3',
-  tom_mid: '/samples/drums/tom2.mp3',
-  tom_floor: '/samples/drums/tom3.mp3',
+  tom_high: D + 'tom1.wav',
+  tom_mid: D + 'tom2.wav',
+  tom_floor: D + 'tom3.wav',
 
-  // Cymbals & Bells (Local studio ride cymbal, tink, crash)
-  crash_acoustic: '/samples/drums/ride.wav',
-  ride_acoustic: '/samples/drums/ride.wav',
-  ride_bell: '/samples/drums/tink.wav',
-  china_acoustic: '/samples/drums/ride.wav',
-  splash_acoustic: '/samples/drums/ride.wav',
+  crash_acoustic: D + 'ride.wav',
+  ride_acoustic: D + 'ride.wav',
+  ride_bell: D + 'bell.wav',
+  china_acoustic: D + 'ride.wav',
+  splash_acoustic: D + 'ride.wav',
 
-  // Percussion (Organic woodblock & metallic tink)
-  cowbell_real: '/samples/drums/tink.wav',
-  tambourine: '/samples/drums/tink.wav',
+  cowbell_real: D + 'bell.wav',
+  tambourine: D + 'bell.wav',
 };
 
 class MultiSampleEngine {

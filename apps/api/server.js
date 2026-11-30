@@ -139,8 +139,6 @@ app.use(
           'https://www.youtube.com',
           'https://www.youtube-nocookie.com',
           'https://gleitz.github.io',
-          'https://tonejs.github.io',
-          'https://raw.githubusercontent.com',
           'https://cdn.jsdelivr.net',
           'https://challenges.cloudflare.com',
           'https://cloudflareinsights.com',
