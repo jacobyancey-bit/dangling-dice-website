@@ -310,7 +310,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] QA each site: PageSpeed ≥90, WebPageTest, axe/WAVE 0 serious, OG check, Search Console (2026-11-30: Lighthouse mobile on all 4 homepages + 5 key pages — every score ≥91, homepages perf 98/91/99/100; axe WCAG 2.2 AA on all 16 public pages in light and dark — only Beats failed (unlabelled controls, accent-on-dark text contrast, shell outside a landmark), fixed; OG: added twitter:card to 15 pages and OG tags to /privacy and /terms. Beats best-practices 82 is from Cloudflare's injected challenge script, not our code. WebPageTest and Search Console still to do)
 
 ## Phase 4: Money & community (ongoing)
-- [ ] Homepage: SEO problem-type pages (2026-11-30: built — /math/ with 6 guides (linear, quadratic, systems, factoring, derivatives, fractions), each with checked worked examples and that topic's Tutor score from evals/tutor-accuracy/RESULTS.md run 3; tick once deployed)
+- [x] Homepage: SEO problem-type pages (2026-11-30: live — /math/ with 6 guides (linear, quadratic, systems, factoring, derivatives, fractions), each with checked worked examples and that topic's Tutor score from evals/tutor-accuracy/RESULTS.md run 3)
 - [ ] Homepage: short videos + email cross-sell
 - [ ] Beats: paid sample/MIDI packs (after the licence audit)
 - [ ] Beats: Pro tier
