@@ -1,0 +1,61 @@
+n,record,detected_as,value,context,verdict,note
+0,73e7515c057341009b94ecb250579f25-intl,ipv4,192.168.1.0,"ACL-01"",           ""action"": ""deny"",           ""sourceIP"": ""<<192.168.1.0>>/24"",           ""destinat","right type, not personal",network address in a firewall rule
+1,b13147c4687f4a9781237fe02f0e3394-intl,ssn,267-92-8176,"anuals. You can also reference your device's serial number, <<267-92-8176>>, when contacting support",wrong type,device serial number in SSN format
+2,dd991c42d75c456595d1fd4c0cd483f0-us,phone,(123) 456-7890,"Harborview Mortgage Solutions 1234 Main Street Knox County <<(123) 456-7890>>  To Whom It May Concern,","right type, not personal",company phone number
+3,9bd355a786aa4710b1a12ae63650d427-intl,ssn,256-48-0683,Health Plan Beneficiary Number:** TXMCD-92374856 - **SSN:** <<256-48-0683>>,"personal data, unlabelled",an SSN given as an SSN
+4,d3b42d921f2540569e045abdb251c133-intl,ssn,428-79-5213,"eaks Azerbaijani, on 07/15/2026. The social security number <<428-79-5213>> is listed for identifica","personal data, unlabelled",an SSN given as an SSN
+5,f1ace09ac71145b995ea3d5353eb9103-intl,phone,(123) 456-7890, Information:** - Name: Dr. Jane Doe - Contact Information: <<(123) 456-7890>> - DEA Number: XX1234567 ,"personal data, unlabelled",a named doctor's contact number
+6,6e768e3630e84f4884c3f27dc86d8c58-intl,ssn,314-35-0967,ficiary number is FL-0003294668. The injured party's ssn is <<314-35-0967>>.,"personal data, unlabelled",an SSN given as an SSN
+7,3e8de749be8149dd8082cafcde65c82b-us,ipv4,0.0.0.0,: 8.8.4.4  routing_rules:   default_route:     destination: <<0.0.0.0>>/0     next_hop: 156.89.2,"right type, not personal",default route 0.0.0.0
+8,32bf88e2bb62401a9e83e52888a6ac86-intl,ssn,406-59-0731,de a visual representation of the proposed changes. The SSN <<406-59-0731>> will be used to verify t,"personal data, unlabelled",an SSN given as an SSN
+9,4e6570c6d201409287b53f53c79afa91-intl,ssn,011-35-3140,"ncryption measures for all customer data, including the ssn <<011-35-3140>>. 2. Ensure consistent us","personal data, unlabelled",an SSN given as an SSN
+10,2428a4ac504546df954c6c23c3f66cb8-intl,ssn,417-73-0748," and convenience. The participant's social security number, <<417-73-0748>>, was used to verify demo","personal data, unlabelled",an SSN given as an SSN
+11,a0100aaa10334e69b014757216e8a9b3-us,phone,800-123-4567,t Information:** - Email: support@innovatech.com - Phone: 1-<<800-123-4567>>,"right type, not personal",toll-free business number
+12,c2ecd78283fb4b21ad39a5d6e8db1d12-intl,ssn,134-14-3191,agefirm.com/investment-roadmap. Please note that our ssn is <<134-14-3191>>.,"personal data, unlabelled",an SSN given as an SSN
+13,d55e27b8c5d242218d4c55a5f8824a06-us,ipv4,141.18.67.23,<<141.18.67.23>> - - [2025-12-25T10:08:40,"personal data, unlabelled",client IP in a web server log
+14,286a56defb4e47548a6bdc46d1b5e9d2-intl,ssn,539-90-6192,rivileges: __________ 4. National ID: 1201234567890 5. SSN: <<539-90-6192>>  **Instructions:**  - Pl,"personal data, unlabelled",an SSN given as an SSN
+15,328f4b1d4eac494888f97045138424c7-intl,ssn,549-31-6275,be managed by an individual whose Social Security number is <<549-31-6275>>.,"personal data, unlabelled",an SSN given as an SSN
+16,488e7d23c96b4f1eb896b706372b05fa-intl,ssn,088-78-6203,"-03-15, blood type, B positive, and social security number, <<088-78-6203>>, matched the records on ","personal data, unlabelled",an SSN given as an SSN
+17,bccbed5ef7574d9ebc57ba071f3a1b41-intl,ipv4,8.8.8.8,Services>         <GatewaySettings>             <DNSPrimary><<8.8.8.8>></DNSPrimary>            ,"right type, not personal",public DNS server
+18,0ed4535a5b2444b8a3c463a10efc7af6-us,phone,(912) 486-6611, Contacts:** - Emergency Services: Dial 911 - Local Police: <<(912) 486-6611>> - Hospital: East Georgia,"right type, not personal",police phone number
+19,3e195318e35b4368a4af8eec9c0c4747-us,ipv4,8.8.8.8,col**: WPA3  ### DNS Configuration  **Primary DNS Server**: <<8.8.8.8>>  **Secondary DNS Server*,"right type, not personal",public DNS server
+20,7bc4fdca3a8542fa8283a6fc270749a3-intl,ssn,093-56-1569,192. - Copy of policyholder's Social Security card with SSN <<093-56-1569>>.  **Signatures:** - Poli,"personal data, unlabelled",an SSN given as an SSN
+21,7d8a27a16dc146b0b8884e2ccf482bdb-intl,ssn,572-58-1928,"ring the thematic analysis, Rossi's social security number, <<572-58-1928>>, was anonymized to prote","personal data, unlabelled",an SSN given as an SSN
+22,bf9397b4301248b2b8b91ccc81ea6b21-intl,ssn,547-19-9221,iometric identifier M98374562013. The policyholder's SSN is <<547-19-9221>>.,"personal data, unlabelled",an SSN given as an SSN
+23,ed3c086bc99f485fad5d1722679d4c15-intl,phone,(208) 555-1234,rvices Numbers**  - Emergency Services: 911 - Local Police: <<(208) 555-1234>> - Medical Services: (208,"right type, not personal",police phone number
+24,cb307302b7fe44f89894901e6688a2bd-intl,ipv4,192.168.1.0,Protocols:   Protocol: OSPF   Router ID: 1.1.1.1   Network: <<192.168.1.0>> 0.0.0.255 area 0  Access,"right type, not personal",network address
+25,87945f512264419389aca054e6f533ba-intl,ssn,354-04-8759,s for any further information. My social security number is <<354-04-8759>>.,"personal data, unlabelled",an SSN given as an SSN
+26,ed8688b03ff748be9a5db2a117fcaadd-intl,ssn,566-89-1964,t unauthorized access to his financial information. His ssn <<566-89-1964>> is another piece of sens,"personal data, unlabelled",an SSN given as an SSN
+27,9b6afb52e90d45fd98462ea3a3408ed4-intl,ssn,064-95-5295,_________ Broker's Signature                 Date  **SSN:** <<064-95-5295>>,"personal data, unlabelled",an SSN given as an SSN
+28,6314489181c74f5085bae98f0cc22a27-us,phone,800-555-1234,"*Name:** Green Leaf Credit Union - **Contact Information:** <<800-555-1234>>  **Credit Limit:** $50,0","right type, not personal",credit union phone number
+29,b5f5c0f0e0f74cfa9ee4d005a9b3cc68-us,ipv4,255.255.255.0, 7c3a:5b8e:1f2d:9a7b:3c4d:6e5f:8a9b:c7d6 - **Subnet Mask**: <<255.255.255.0>> - **Gateway**: 177.123.2,"right type, not personal",subnet mask
+30,522e9207e88a4b368bd5ddf66f9886f0-intl,ssn,373-90-1706,yhorodka  Postcode: 18137  National ID: 3140121575789  SSN: <<373-90-1706>>  **Employment History:**,"personal data, unlabelled",an SSN given as an SSN
+31,4a16a1ebbc6f400796c8a95695b90e32-intl,ssn,528-56-0631," system, you can now easily add your social security number <<528-56-0631>> to your profile, streaml","personal data, unlabelled",an SSN given as an SSN
+32,0f695fac2a8e4eea9439afb067450fe5-intl,phone,(555) 123-4567,"s, mole removal  | | Dr. Lee             | Orthopedics    | <<(555) 123-4567>>              | Joint rep","right type, not personal",clinic phone in a staff table
+33,4ec0cfc1c57c41e59cd16622a6d9ec05-us,ipv4,132.147.202.1, 132.147.202.89     subnet_mask: 255.255.255.0     gateway: <<132.147.202.1>>   routing_protocols:    ,"right type, not personal",router gateway
+34,0ca8f283178b493095c98c44355d2b9b-intl,ssn,243-74-7111, **First Name:** Ethan - **Last Name:** Hargrove - **SSN:** <<243-74-7111>>  **Charges:** - **Date T,"personal data, unlabelled",an SSN given as an SSN
+35,cc01806e953542fbb4a1fb15cf57486a-intl,ipv4,194.66.128.217,<<194.66.128.217>> - - [15/Oct/2023:14:30:0,"personal data, unlabelled",client IP in a web server log
+36,25e5a0b3df5840feb49375b01865a18f-intl,phone,800-555-5555, Disability Services Division - **Contact Phone Number:** 1-<<800-555-5555>>,"right type, not personal",toll-free business number
+37,27ad261446fd4676a92141c28aadcf94-intl,ssn,366-59-4759,"s BIO-4975826130. During the examination, the patient's SSN <<366-59-4759>> was verified for identif","personal data, unlabelled",an SSN given as an SSN
+38,e9d53faea8974c70af1af0987e667564-intl,ssn,433-23-8393,"ld you need to contact us directly, please provide your ssn <<433-23-8393>> to facilitate a smooth p","personal data, unlabelled",an SSN given as an SSN
+39,3429c6bb2ce4441d9053377ad17849bf-us,phone,555-123-4567,itness Information**  **Name:** Molly  **Contact Details:** <<555-123-4567>>  **Relationship to the I,"personal data, unlabelled",a witness's phone number
+40,f91e3afcb80944c5b1949d8e65f85667-intl,ssn,402-78-3190,rd number is LAC-00152847 and his social security number is <<402-78-3190>>. This evaluation assesse,"personal data, unlabelled",an SSN given as an SSN
+41,d3eb025f33944878930d2ec5fff52283-intl,ssn,269-53-7105,er and that her national id is QP 12 34 56 7 and her ssn is <<269-53-7105>>.,"personal data, unlabelled",an SSN given as an SSN
+42,7187751b7d1141618ac01283f2c5f385-intl,ipv4,8.8.4.4,0 Gateway: 5.163.220.1  DNS Server 1: 8.8.8.8 DNS Server 2: <<8.8.4.4>>  # DHCP Configuration  E,"right type, not personal",public DNS server
+43,4ea452567bb74f9fa6bc852e2f16e8fc-intl,ssn,251-26-3009,yment status is self-employed. My Social Security number is <<251-26-3009>>.,"personal data, unlabelled",an SSN given as an SSN
+44,679c559f782c40ccbf1a5927c4978399-us,phone,123-456-7890, Last Name: Doe - Email: john.doe@email.com - Phone Number: <<123-456-7890>> - Country: USA - State: ,"personal data, unlabelled",a named person's phone number
+45,95a2d32fb70f48ff80408852216f086d-intl,ssn,594-44-2891,.  **Additional Information:** - **PIN:** 963336 - **SSN:** <<594-44-2891>>,"personal data, unlabelled",an SSN given as an SSN
+46,3dfd8d1b14584217b8c120ad4d07e17c-us,phone,800-555-5555, 01/01/2024  **Contact Information**  Insurance Provider: 1-<<800-555-5555>>  **Chip**  Time: 17:22,"right type, not personal",toll-free business number
+47,8fdc9c58af5845eb9697b51221723f6d-us,ipv4,197.53.120.150,<<197.53.120.150>> - - [12/Dec/2024:05:43:5,"personal data, unlabelled",client IP in a web server log
+48,a17ee1a704644cedb5f3d4abd3e3df79-intl,ssn,261-29-5261,"Keep pushing forward, DeclanMcK77, and remember your SSN is <<261-29-5261>>.","personal data, unlabelled",an SSN given as an SSN
+49,1d5d326975b145c78adbec46b3b10640-intl,ssn,399-63-3924,e representing the borrowing club.  7.5 The player's ssn is <<399-63-3924>> and must be kept confide,"personal data, unlabelled",an SSN given as an SSN
+50,56f2dc681ac144869fbbc62b8cb83e11-intl,ssn,395-01-4726,gi - **Age**: 24 - **Race Ethnicity**: Bulgarian - **SSN**: <<395-01-4726>>  **Narrative Description,"personal data, unlabelled",an SSN given as an SSN
+51,ab14f2d2a89b4c95aef748b1cdc06ec9-intl,ipv4,255.255.255.0,c5:d6e7:f8a9:b5c3</IPv6>     </IPAddresses>     <SubnetMask><<255.255.255.0>></SubnetMask>     <Gatewa,"right type, not personal",subnet mask
+52,535235ac4b834a73a69aaae106f86bcd-us,phone,555-765-4321,"ith          | IT Director        | jane.smith@example.com, <<555-765-4321>>     |  **Signature**  I,","personal data, unlabelled",a named person's work phone
+53,c335096633ae483bac3dfa423706ef1c-intl,phone,(123) 456-7890,rance Provider: Global Travel Insurance - Customer Service: <<(123) 456-7890>> - Email: support@globalt,"right type, not personal",customer service number
+54,8bd5ed927d034a23a95d79f1a0e4117c-intl,ipv4,194.176.144.1,"          ""netmask"": ""255.255.240.0"",           ""gateway"": ""<<194.176.144.1>>"",           ""type"": ""pub","right type, not personal",router gateway
+55,200dbabb27f64bfcb4002a86e475925b-intl,ssn,423-56-4874,"_method"": ""credit_card"",     ""card_number"": ""**** **** **** <<423-56-4874>>"",     ""biometric_identif",wrong type,end of a masked card number
+56,5138212d60dc4f3ba090e257e98ab388-intl,ssn,104-84-0276,tional id is 5012-21-3890. The ssn of the property owner is <<104-84-0276>>.,"personal data, unlabelled",an SSN given as an SSN
+57,688899010c3245249b6ac86e43d6e3f2-intl,ssn,154-99-1046,or her weekly counseling session.  Ellie Hendricks's SSN is <<154-99-1046>>.  Ellie Hendricks spoke ,"personal data, unlabelled",an SSN given as an SSN
+58,40b53fddb29b4bf297a3d756f33a045a-intl,ipv4,255.255.255.0,03:4c56     MAC Address: 6E:8A:B7:4F:32:9A     Subnet Mask: <<255.255.255.0>>     Gateway: 72.213.20.1,"right type, not personal",subnet mask
+59,76773b0c00f546a985ac8c92c8020f2e-intl,ipv4,8.8.4.4,A:3F:1E  [DNS Settings] Primary DNS: 8.8.8.8 Secondary DNS: <<8.8.4.4>>  [Authentication] Userna,"right type, not personal",public DNS server
