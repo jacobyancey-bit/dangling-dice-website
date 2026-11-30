@@ -50,7 +50,9 @@
     "/v1/finance/amortization": {
       "post": {
         "operationId": "calculateLoanAmortization",
-        "tags": ["Loan Amortization"],
+        "tags": [
+          "Loan Amortization"
+        ],
         "summary": "Calculate monthly loan amortization schedule & interest breakdown",
         "description": "Computes fixed monthly loan payment, total interest paid, total payment amount, and full month-by-month amortization schedule.",
         "requestBody": {
@@ -59,11 +61,27 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["principal", "annualRatePercent", "termMonths"],
+                "required": [
+                  "principal",
+                  "annualRatePercent",
+                  "termMonths"
+                ],
                 "properties": {
-                  "principal": { "type": "number", "example": 350000, "description": "Total loan principal amount" },
-                  "annualRatePercent": { "type": "number", "example": 6.5, "description": "Annual interest rate percentage" },
-                  "termMonths": { "type": "integer", "example": 360, "description": "Loan term in months (e.g. 360 for 30 years)" }
+                  "principal": {
+                    "type": "number",
+                    "example": 350000,
+                    "description": "Total loan principal amount"
+                  },
+                  "annualRatePercent": {
+                    "type": "number",
+                    "example": 6.5,
+                    "description": "Annual interest rate percentage"
+                  },
+                  "termMonths": {
+                    "type": "integer",
+                    "example": 360,
+                    "description": "Loan term in months (e.g. 360 for 30 years)"
+                  }
                 }
               },
               "example": {
@@ -82,28 +100,105 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "engine": { "type": "string", "example": "finance" },
-                    "latencyMs": { "type": "number", "example": 0.42 },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "engine": {
+                      "type": "string",
+                      "example": "finance"
+                    },
+                    "latencyMs": {
+                      "type": "number",
+                      "example": 0.42
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "monthlyPayment": { "type": "number", "example": 2212.24 },
-                        "totalInterest": { "type": "number", "example": 446405.12 },
-                        "totalPayment": { "type": "number", "example": 796405.12 },
+                        "monthlyPayment": {
+                          "type": "number",
+                          "example": 2212.24
+                        },
+                        "totalInterest": {
+                          "type": "number",
+                          "example": 446405.12
+                        },
+                        "totalPayment": {
+                          "type": "number",
+                          "example": 796405.12
+                        },
                         "schedule": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "month": { "type": "integer", "example": 1 },
-                              "payment": { "type": "number", "example": 2212.24 },
-                              "principal": { "type": "number", "example": 316.41 },
-                              "interest": { "type": "number", "example": 1895.83 },
-                              "remainingBalance": { "type": "number", "example": 349683.59 }
+                              "month": {
+                                "type": "integer",
+                                "example": 1
+                              },
+                              "payment": {
+                                "type": "number",
+                                "example": 2212.24
+                              },
+                              "principal": {
+                                "type": "number",
+                                "example": 316.41
+                              },
+                              "interest": {
+                                "type": "number",
+                                "example": 1895.83
+                              },
+                              "remainingBalance": {
+                                "type": "number",
+                                "example": 349683.59
+                              }
                             }
                           }
                         }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.schedule shows the first 3 of 360 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.07,
+                      "data": {
+                        "monthlyPayment": 2212.24,
+                        "totalPrincipal": 350000,
+                        "totalInterest": 446404.05,
+                        "totalCost": 796404.05,
+                        "schedule": [
+                          {
+                            "month": 1,
+                            "payment": 2212.24,
+                            "principalPaid": 316.41,
+                            "interestPaid": 1895.83,
+                            "remainingBalance": 349683.59
+                          },
+                          {
+                            "month": 2,
+                            "payment": 2212.24,
+                            "principalPaid": 318.12,
+                            "interestPaid": 1894.12,
+                            "remainingBalance": 349365.47
+                          },
+                          {
+                            "month": 3,
+                            "payment": 2212.24,
+                            "principalPaid": 319.84,
+                            "interestPaid": 1892.4,
+                            "remainingBalance": 349045.63
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
                       }
                     }
                   }
@@ -117,7 +212,9 @@
     "/v1/finance/extra-payments": {
       "post": {
         "operationId": "simulateExtraPayments",
-        "tags": ["Extra Payment Savings"],
+        "tags": [
+          "Extra Payment Savings"
+        ],
         "summary": "Simulate extra monthly principal payments and interest savings",
         "description": "Calculates how many months earlier a loan will be paid off and how much total interest is saved by paying extra towards the principal each month.",
         "requestBody": {
@@ -126,12 +223,29 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["principal", "annualRatePercent", "termMonths", "extraMonthlyPayment"],
+                "required": [
+                  "principal",
+                  "annualRatePercent",
+                  "termMonths",
+                  "extraMonthlyPayment"
+                ],
                 "properties": {
-                  "principal": { "type": "number", "example": 350000 },
-                  "annualRatePercent": { "type": "number", "example": 6.5 },
-                  "termMonths": { "type": "integer", "example": 360 },
-                  "extraMonthlyPayment": { "type": "number", "example": 300 }
+                  "principal": {
+                    "type": "number",
+                    "example": 350000
+                  },
+                  "annualRatePercent": {
+                    "type": "number",
+                    "example": 6.5
+                  },
+                  "termMonths": {
+                    "type": "integer",
+                    "example": 360
+                  },
+                  "extraMonthlyPayment": {
+                    "type": "number",
+                    "example": 300
+                  }
                 }
               },
               "example": {
@@ -145,7 +259,64 @@
         },
         "responses": {
           "200": {
-            "description": "Extra payment simulation completed successfully"
+            "description": "Extra payment simulation completed successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.accelerated.schedule shows the first 3 of 261 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.11,
+                      "data": {
+                        "baseline": {
+                          "monthlyPayment": 2212.24,
+                          "totalInterest": 446404.05,
+                          "totalCost": 796404.05,
+                          "payoffMonths": 360
+                        },
+                        "accelerated": {
+                          "totalInterest": 303411.04,
+                          "totalCost": 653411.04,
+                          "payoffMonths": 261,
+                          "schedule": [
+                            {
+                              "month": 1,
+                              "payment": 2512.24,
+                              "principalPaid": 616.41,
+                              "interestPaid": 1895.83,
+                              "remainingBalance": 349383.59
+                            },
+                            {
+                              "month": 2,
+                              "payment": 2512.24,
+                              "principalPaid": 619.75,
+                              "interestPaid": 1892.49,
+                              "remainingBalance": 348763.84
+                            },
+                            {
+                              "month": 3,
+                              "payment": 2512.24,
+                              "principalPaid": 623.1,
+                              "interestPaid": 1889.14,
+                              "remainingBalance": 348140.74
+                            }
+                          ]
+                        },
+                        "interestSaved": 142993.01,
+                        "monthsSaved": 99
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -153,7 +324,9 @@
     "/v1/finance/compound-interest": {
       "post": {
         "operationId": "calculateCompoundInterest",
-        "tags": ["Compound Interest"],
+        "tags": [
+          "Compound Interest"
+        ],
         "summary": "Calculate future value with compound interest and recurring contributions",
         "description": "Projects investment growth over time with initial principal, recurring monthly contributions, and flexible compounding frequencies.",
         "requestBody": {
@@ -162,18 +335,43 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["principal", "annualRatePercent", "years"],
+                "required": [
+                  "principal",
+                  "annualRatePercent",
+                  "years"
+                ],
                 "properties": {
-                  "principal": { "type": "number", "example": 10000 },
-                  "annualRatePercent": { "type": "number", "example": 8.0 },
-                  "years": { "type": "integer", "example": 20 },
-                  "monthlyContribution": { "type": "number", "example": 500 },
-                  "compoundingFrequency": { "type": "string", "enum": ["monthly", "annually", "quarterly", "daily"], "default": "monthly" }
+                  "principal": {
+                    "type": "number",
+                    "example": 10000
+                  },
+                  "annualRatePercent": {
+                    "type": "number",
+                    "example": 8
+                  },
+                  "years": {
+                    "type": "integer",
+                    "example": 20
+                  },
+                  "monthlyContribution": {
+                    "type": "number",
+                    "example": 500
+                  },
+                  "compoundingFrequency": {
+                    "type": "string",
+                    "enum": [
+                      "monthly",
+                      "annually",
+                      "quarterly",
+                      "daily"
+                    ],
+                    "default": "monthly"
+                  }
                 }
               },
               "example": {
                 "principal": 10000,
-                "annualRatePercent": 8.0,
+                "annualRatePercent": 8,
                 "years": 20,
                 "monthlyContribution": 500,
                 "compoundingFrequency": "monthly"
@@ -183,7 +381,52 @@
         },
         "responses": {
           "200": {
-            "description": "Compound interest projected successfully"
+            "description": "Compound interest projected successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.yearlyBreakdown shows the first 3 of 20 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.02,
+                      "data": {
+                        "finalBalance": 343778.24,
+                        "totalPrincipalAndContributions": 130000,
+                        "totalInterestEarned": 213778.24,
+                        "effectiveAnnualYieldPercent": 8.3,
+                        "yearlyBreakdown": [
+                          {
+                            "year": 1,
+                            "totalContributions": 16000,
+                            "interestEarned": 1054.96,
+                            "endingBalance": 17054.96
+                          },
+                          {
+                            "year": 2,
+                            "totalContributions": 22000,
+                            "interestEarned": 2695.47,
+                            "endingBalance": 24695.47
+                          },
+                          {
+                            "year": 3,
+                            "totalContributions": 28000,
+                            "interestEarned": 4970.15,
+                            "endingBalance": 32970.15
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -191,7 +434,9 @@
     "/v1/finance/cashflow": {
       "post": {
         "operationId": "calculateCashFlowMetrics",
-        "tags": ["Cashflow & Investment"],
+        "tags": [
+          "Cashflow & Investment"
+        ],
         "summary": "Calculate Net Present Value (NPV), Internal Rate of Return (IRR) & ROI",
         "description": "Evaluates commercial project and real estate cash flows, computing NPV at a target discount rate, IRR percentage, total net profit, and payback period.",
         "requestBody": {
@@ -201,25 +446,68 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "discountRatePercent": { "type": "number", "example": 8.0, "default": 8.0 },
+                  "discountRatePercent": {
+                    "type": "number",
+                    "example": 8,
+                    "default": 8
+                  },
                   "cashFlows": {
                     "type": "array",
                     "description": "Initial investment (negative number) followed by periodic cash returns",
-                    "items": { "type": "number" },
-                    "example": [-50000, 15000, 18000, 22000, 25000]
+                    "items": {
+                      "type": "number"
+                    },
+                    "example": [
+                      -50000,
+                      15000,
+                      18000,
+                      22000,
+                      25000
+                    ]
                   }
                 }
               },
               "example": {
-                "discountRatePercent": 8.0,
-                "cashFlows": [-50000, 15000, 18000, 22000, 25000]
+                "discountRatePercent": 8,
+                "cashFlows": [
+                  -50000,
+                  15000,
+                  18000,
+                  22000,
+                  25000
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Cash flow metrics calculated successfully"
+            "description": "Cash flow metrics calculated successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.02,
+                      "data": {
+                        "npv": 15161.04,
+                        "irrPercent": 19.8,
+                        "paybackPeriodPeriods": 2.77,
+                        "totalNetCashFlow": 30000
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -227,7 +515,9 @@
     "/v1/finance/project-scope": {
       "post": {
         "operationId": "estimateProjectScope",
-        "tags": ["Project Cost Scoping"],
+        "tags": [
+          "Project Cost Scoping"
+        ],
         "summary": "Estimate software development hours, costs & delivery timeline",
         "description": "Generates breakdown estimates for engineering, QA, DevOps, design hours, and cost brackets based on project category and feature requirements.",
         "requestBody": {
@@ -237,8 +527,26 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "category": { "type": "string", "enum": ["WEBSITE_CREATION", "FULLSTACK", "MOBILE_APPS", "ECOMMERCE", "CUSTOM_INTEGRATION"], "default": "FULLSTACK" },
-                  "complexity": { "type": "string", "enum": ["simple", "moderate", "complex"], "default": "moderate" }
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "WEBSITE_CREATION",
+                      "FULLSTACK",
+                      "MOBILE_APPS",
+                      "ECOMMERCE",
+                      "CUSTOM_INTEGRATION"
+                    ],
+                    "default": "FULLSTACK"
+                  },
+                  "complexity": {
+                    "type": "string",
+                    "enum": [
+                      "simple",
+                      "moderate",
+                      "complex"
+                    ],
+                    "default": "moderate"
+                  }
                 }
               },
               "example": {
@@ -250,7 +558,73 @@
         },
         "responses": {
           "200": {
-            "description": "Project scope estimated successfully"
+            "description": "Project scope estimated successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "finance",
+                      "latencyMs": 0.03,
+                      "data": {
+                        "category": "FULLSTACK",
+                        "estimatedHourRange": [
+                          70,
+                          116
+                        ],
+                        "hourlyRateUsd": 80,
+                        "estimatedCostRangeUsd": [
+                          5600,
+                          9280
+                        ],
+                        "initialDepositUsd": 2800,
+                        "adjustments": [
+                          {
+                            "rule": "hasBrandAssets",
+                            "applied": false,
+                            "type": "neutral",
+                            "minHoursDelta": 0,
+                            "maxHoursDelta": 0,
+                            "reason": "Brand assets not provided; baseline design discovery retained"
+                          },
+                          {
+                            "rule": "hasWrittenContent",
+                            "applied": false,
+                            "type": "neutral",
+                            "minHoursDelta": 0,
+                            "maxHoursDelta": 0,
+                            "reason": "Copywriting and content structuring included in scope"
+                          },
+                          {
+                            "rule": "hasDomainAndDns",
+                            "applied": false,
+                            "type": "neutral",
+                            "minHoursDelta": 0,
+                            "maxHoursDelta": 0,
+                            "reason": "Domain registration and SSL/DNS setup handled by studio"
+                          },
+                          {
+                            "rule": "designPreference_bespoke",
+                            "applied": true,
+                            "type": "addition",
+                            "minHoursDelta": 10,
+                            "maxHoursDelta": 16,
+                            "reason": "Custom bespoke scratch UI/UX design system (+10h to +16h)"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
