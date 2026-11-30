@@ -181,7 +181,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 
 ### About page (`apps/web/about.html`)
 - [x] Write the copy yourself: who you are, the "Dangling Dice" origin, what you make, how you work, contact
-- [ ] Add a real photo
+- [x] Add a real photo (2026-11-30: added apps/web/public/images/jacob-founder.jpg to apps/web/about.html)
 - [x] Create `about.html` and add it to `apps/web/vite.config.js` input
 - [x] Add an entry to `scripts/build-shell.js`
 - [x] Add title, description, canonical and OG tags
