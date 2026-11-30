@@ -41,6 +41,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: './index.html',
+        piiBenchmark: './pii-benchmark.html',
       },
     },
   },

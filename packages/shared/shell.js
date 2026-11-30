@@ -14,7 +14,7 @@ export const SHELL_SITES = {
   web: { name: 'Studio', icon: 'dice-1', url: `${ROOT}/`, cta: { label: 'Get the app', href: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&utm_source=website&utm_campaign=nav_cta', external: true } },
   beats: { name: 'Beats', icon: 'dice-2', url: 'https://beats.dangling-dice-studios.com/', cta: { label: 'Open sequencer', href: '#projectSequencerWorkspace' } },
   games: { name: 'Games', icon: 'dice-3', url: 'https://games.dangling-dice-studios.com/', cta: { label: 'Browse games', href: '#gamesCatalogSection' } },
-  dev: { name: 'Dev', icon: 'dice-4', url: 'https://dev.dangling-dice-studios.com/', cta: { label: 'Open sandboxes', href: '#sandboxes' } },
+  dev: { name: 'Dev', icon: 'dice-4', url: 'https://dev.dangling-dice-studios.com/', cta: { label: 'Open sandboxes', href: '/#sandboxes' } },
 };
 
 // "Get the apps" points at the homepage app section from every site
