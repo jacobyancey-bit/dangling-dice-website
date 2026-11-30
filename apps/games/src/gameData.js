@@ -1608,7 +1608,7 @@ export const SOFTWARE_GUIDE = [
     license: 'Dangling Dice Studios™',
     icon: 'radar',
     badge: 'In-house Windows app',
-    downloadUrl: 'https://github.com/jacobyancey-bit/dangling-dice-website/releases/download/v1.0.0-omnisound/OmniSound.exe',
+    downloadUrl: 'https://github.com/jacobyancey-bit/omnisound/releases/download/v1.0.0/OmniSound.exe',
     officialSite: 'https://games.dangling-dice-studios.com/#omniSoundSection',
     version: 'v1.0.0 (Windows 10/11 x64)',
     description: 'Our own Windows app. It shows an overlay that points toward loud sounds (footsteps, gunfire, reloads) and can limit sudden loud noises. It does not replace an EQ.',
