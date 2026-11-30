@@ -50,7 +50,9 @@
     "/v1/music/progression": {
       "post": {
         "operationId": "generateChordProgression",
-        "tags": ["Chord Progressions"],
+        "tags": [
+          "Chord Progressions"
+        ],
         "summary": "Generate chord progression with MIDI voicings and Roman numerals",
         "description": "Generates harmonically rich chord progressions across genres (Lofi, Trap, Neo-Soul, Synthwave, Math Rock, Ambient). Returns chord names, Roman numeral analysis, root offsets, exact MIDI pitch arrays, and Hz frequencies.",
         "requestBody": {
@@ -63,7 +65,16 @@
                   "preset": {
                     "type": "string",
                     "description": "Genre/mood preset",
-                    "enum": ["lofi_chill", "synthwave", "dark_trap", "math_rock", "ambient_dream", "neo_soul", "jazz_standard", "pop_hit"],
+                    "enum": [
+                      "lofi_chill",
+                      "synthwave",
+                      "dark_trap",
+                      "math_rock",
+                      "ambient_dream",
+                      "neo_soul",
+                      "jazz_standard",
+                      "pop_hit"
+                    ],
                     "default": "lofi_chill"
                   },
                   "key": {
@@ -107,32 +118,204 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "engine": { "type": "string", "example": "music" },
-                    "latencyMs": { "type": "number", "example": 0.42 },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "engine": {
+                      "type": "string",
+                      "example": "music"
+                    },
+                    "latencyMs": {
+                      "type": "number",
+                      "example": 0.42
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "preset": { "type": "string", "example": "lofi_chill" },
-                        "genre": { "type": "string", "example": "Lofi & Chillhop" },
-                        "key": { "type": "string", "example": "F" },
-                        "scale": { "type": "string", "example": "minor" },
-                        "recommendedBpm": { "type": "integer", "example": 88 },
-                        "chordCount": { "type": "integer", "example": 6 },
+                        "preset": {
+                          "type": "string",
+                          "example": "lofi_chill"
+                        },
+                        "genre": {
+                          "type": "string",
+                          "example": "Lofi & Chillhop"
+                        },
+                        "key": {
+                          "type": "string",
+                          "example": "F"
+                        },
+                        "scale": {
+                          "type": "string",
+                          "example": "minor"
+                        },
+                        "recommendedBpm": {
+                          "type": "integer",
+                          "example": 88
+                        },
+                        "chordCount": {
+                          "type": "integer",
+                          "example": 6
+                        },
                         "chords": {
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "name": { "type": "string", "example": "Bbm9" },
-                              "numeral": { "type": "string", "example": "iv9" },
-                              "root": { "type": "string", "example": "Bb" },
-                              "midiNotes": { "type": "array", "items": { "type": "integer" }, "example": [34, 46, 49, 53, 56, 60] },
-                              "frequenciesHz": { "type": "array", "items": { "type": "number" } },
-                              "noteNames": { "type": "array", "items": { "type": "string" }, "example": ["Bb", "Db", "F", "Ab", "C"] }
+                              "name": {
+                                "type": "string",
+                                "example": "Bbm9"
+                              },
+                              "numeral": {
+                                "type": "string",
+                                "example": "iv9"
+                              },
+                              "root": {
+                                "type": "string",
+                                "example": "Bb"
+                              },
+                              "midiNotes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer"
+                                },
+                                "example": [
+                                  34,
+                                  46,
+                                  49,
+                                  53,
+                                  56,
+                                  60
+                                ]
+                              },
+                              "frequenciesHz": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "noteNames": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "example": [
+                                  "Bb",
+                                  "Db",
+                                  "F",
+                                  "Ab",
+                                  "C"
+                                ]
+                              }
                             }
                           }
                         }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.chords shows the first 3 of 6 items; data.chords[0].midiNotes shows the first 3 of 6 items; data.chords[0].frequenciesHz shows the first 3 of 6 items; data.chords[0].noteNames shows the first 3 of 6 items; data.chords[2].midiNotes shows the first 3 of 6 items; data.chords[2].frequenciesHz shows the first 3 of 6 items; data.chords[2].noteNames shows the first 3 of 6 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.03,
+                      "data": {
+                        "preset": "lofi_chill",
+                        "genre": "Lo-Fi Chillhop",
+                        "key": "F",
+                        "scale": "major",
+                        "recommendedBpm": 82,
+                        "chordCount": 6,
+                        "chords": [
+                          {
+                            "name": "Abmaj9",
+                            "numeral": "IVmaj9",
+                            "root": "Bb",
+                            "midiNotes": [
+                              34,
+                              46,
+                              50
+                            ],
+                            "frequenciesHz": [
+                              58.27,
+                              116.54,
+                              146.83
+                            ],
+                            "noteNames": [
+                              "Bb",
+                              "Bb",
+                              "D"
+                            ],
+                            "voicing": {
+                              "bassNote": "Bb",
+                              "leadNote": "C",
+                              "spreadSemitones": 26
+                            }
+                          },
+                          {
+                            "name": "Gm7",
+                            "numeral": "iii7",
+                            "root": "A",
+                            "midiNotes": [
+                              33,
+                              45,
+                              48,
+                              52,
+                              55
+                            ],
+                            "frequenciesHz": [
+                              55,
+                              110,
+                              130.81,
+                              164.81,
+                              196
+                            ],
+                            "noteNames": [
+                              "A",
+                              "A",
+                              "C",
+                              "E",
+                              "G"
+                            ],
+                            "voicing": {
+                              "bassNote": "A",
+                              "leadNote": "G",
+                              "spreadSemitones": 22
+                            }
+                          },
+                          {
+                            "name": "Fm9",
+                            "numeral": "ii9",
+                            "root": "G",
+                            "midiNotes": [
+                              31,
+                              43,
+                              46
+                            ],
+                            "frequenciesHz": [
+                              49,
+                              98,
+                              116.54
+                            ],
+                            "noteNames": [
+                              "G",
+                              "G",
+                              "Bb"
+                            ],
+                            "voicing": {
+                              "bassNote": "G",
+                              "leadNote": "A",
+                              "spreadSemitones": 26
+                            }
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
                       }
                     }
                   }
@@ -146,7 +329,9 @@
     "/v1/music/scale": {
       "get": {
         "operationId": "resolveMusicalScale",
-        "tags": ["Scales & Modes"],
+        "tags": [
+          "Scales & Modes"
+        ],
         "summary": "Resolve scale notes, frequencies in Hz, and fretboard positions",
         "description": "Computes exact intervals, note names, octave 3 & 4 frequencies (Hz), and instrument fretboard coordinates across all church modes, minor/major pentatonics, harmonic minor, and phrygian dominant.",
         "parameters": [
@@ -157,7 +342,20 @@
             "description": "Root note",
             "schema": {
               "type": "string",
-              "enum": ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"],
+              "enum": [
+                "C",
+                "C#",
+                "D",
+                "Eb",
+                "E",
+                "F",
+                "F#",
+                "G",
+                "Ab",
+                "A",
+                "Bb",
+                "B"
+              ],
               "default": "C"
             }
           },
@@ -168,7 +366,18 @@
             "description": "Scale or mode identifier",
             "schema": {
               "type": "string",
-              "enum": ["minor", "major", "dorian", "phrygian", "lydian", "mixolydian", "harmonic_minor", "phrygian_dominant", "minor_pentatonic", "major_pentatonic"],
+              "enum": [
+                "minor",
+                "major",
+                "dorian",
+                "phrygian",
+                "lydian",
+                "mixolydian",
+                "harmonic_minor",
+                "phrygian_dominant",
+                "minor_pentatonic",
+                "major_pentatonic"
+              ],
               "default": "minor"
             }
           },
@@ -179,7 +388,12 @@
             "description": "Instrument tuning for fretboard mapping",
             "schema": {
               "type": "string",
-              "enum": ["guitar_standard", "guitar_drop_d", "bass_standard", "ukulele"],
+              "enum": [
+                "guitar_standard",
+                "guitar_drop_d",
+                "bass_standard",
+                "ukulele"
+              ],
               "default": "guitar_standard"
             }
           },
@@ -196,7 +410,151 @@
         ],
         "responses": {
           "200": {
-            "description": "Scale resolved successfully"
+            "description": "Scale resolved successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.notes shows the first 3 of 7 items; data.fretboard shows the first 3 of 6 items; data.fretboard[0].frets shows the first 3 of 9 items; data.fretboard[1].frets shows the first 3 of 9 items; data.fretboard[2].frets shows the first 3 of 10 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.06,
+                      "data": {
+                        "root": "C",
+                        "scaleName": "Natural Minor (Aeolian)",
+                        "mood": "Emotional, Dark, Melancholic (Lofi & Trap staple)",
+                        "noteCount": 7,
+                        "notes": [
+                          {
+                            "degree": "1",
+                            "intervalSemitones": 0,
+                            "name": "C",
+                            "semitone": 0,
+                            "frequencyOctave3": 130.81,
+                            "frequencyOctave4": 261.63
+                          },
+                          {
+                            "degree": "2",
+                            "intervalSemitones": 2,
+                            "name": "D",
+                            "semitone": 2,
+                            "frequencyOctave3": 146.83,
+                            "frequencyOctave4": 293.66
+                          },
+                          {
+                            "degree": "b3",
+                            "intervalSemitones": 3,
+                            "name": "Eb",
+                            "semitone": 3,
+                            "frequencyOctave3": 155.56,
+                            "frequencyOctave4": 311.13
+                          }
+                        ],
+                        "tuning": "Guitar Standard 6-String (E A D G B E)",
+                        "fretboard": [
+                          {
+                            "stringName": "E4",
+                            "openMidi": 64,
+                            "frets": [
+                              {
+                                "fret": 1,
+                                "midi": 65,
+                                "note": "F",
+                                "degree": "4",
+                                "frequency": 349.23,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 3,
+                                "midi": 67,
+                                "note": "G",
+                                "degree": "5",
+                                "frequency": 392,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 4,
+                                "midi": 68,
+                                "note": "Ab",
+                                "degree": "b6",
+                                "frequency": 415.3,
+                                "isRoot": false
+                              }
+                            ]
+                          },
+                          {
+                            "stringName": "B3",
+                            "openMidi": 59,
+                            "frets": [
+                              {
+                                "fret": 1,
+                                "midi": 60,
+                                "note": "C",
+                                "degree": "1",
+                                "frequency": 261.63,
+                                "isRoot": true
+                              },
+                              {
+                                "fret": 3,
+                                "midi": 62,
+                                "note": "D",
+                                "degree": "2",
+                                "frequency": 293.66,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 4,
+                                "midi": 63,
+                                "note": "Eb",
+                                "degree": "b3",
+                                "frequency": 311.13,
+                                "isRoot": false
+                              }
+                            ]
+                          },
+                          {
+                            "stringName": "G3",
+                            "openMidi": 55,
+                            "frets": [
+                              {
+                                "fret": 0,
+                                "midi": 55,
+                                "note": "G",
+                                "degree": "5",
+                                "frequency": 196,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 1,
+                                "midi": 56,
+                                "note": "Ab",
+                                "degree": "b6",
+                                "frequency": 207.65,
+                                "isRoot": false
+                              },
+                              {
+                                "fret": 3,
+                                "midi": 58,
+                                "note": "Bb",
+                                "degree": "b7",
+                                "frequency": 233.08,
+                                "isRoot": false
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -204,7 +562,9 @@
     "/v1/music/delay-calc": {
       "get": {
         "operationId": "calculateDelayTimes",
-        "tags": ["Acoustic Physics"],
+        "tags": [
+          "Acoustic Physics"
+        ],
         "summary": "Calculate BPM-synced delay times, reverb pre-delays, and Hz frequencies",
         "description": "Translates any BPM (Beats Per Minute) into exact milliseconds for straight, dotted, and triplet divisions (from whole notes 1/1 down to 1/64 notes), matching LFO frequencies in Hz and reverb pre-delay calculations.",
         "parameters": [
@@ -231,7 +591,105 @@
         ],
         "responses": {
           "200": {
-            "description": "Delay timings computed successfully"
+            "description": "Delay timings computed successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.timings shows the first 3 of 7 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.03,
+                      "data": {
+                        "bpm": 120,
+                        "quarterNoteMs": 500,
+                        "sampleRateHz": "44100",
+                        "timings": [
+                          {
+                            "division": "1/1 Whole",
+                            "straight": {
+                              "ms": 2000,
+                              "hz": 0.5,
+                              "samples": 88200
+                            },
+                            "dotted": {
+                              "ms": 3000,
+                              "hz": 0.33,
+                              "samples": 132300
+                            },
+                            "triplet": {
+                              "ms": 1333.33,
+                              "hz": 0.75,
+                              "samples": 58800
+                            }
+                          },
+                          {
+                            "division": "1/2 Half",
+                            "straight": {
+                              "ms": 1000,
+                              "hz": 1,
+                              "samples": 44100
+                            },
+                            "dotted": {
+                              "ms": 1500,
+                              "hz": 0.67,
+                              "samples": 66150
+                            },
+                            "triplet": {
+                              "ms": 666.67,
+                              "hz": 1.5,
+                              "samples": 29400
+                            }
+                          },
+                          {
+                            "division": "1/4 Quarter",
+                            "straight": {
+                              "ms": 500,
+                              "hz": 2,
+                              "samples": 22050
+                            },
+                            "dotted": {
+                              "ms": 750,
+                              "hz": 1.33,
+                              "samples": 33075
+                            },
+                            "triplet": {
+                              "ms": 333.33,
+                              "hz": 3,
+                              "samples": 14700
+                            }
+                          }
+                        ],
+                        "reverbPreDelays": {
+                          "intimateRoom": {
+                            "ms": 15.63,
+                            "desc": "Tight reflections, drums & snappy vocals"
+                          },
+                          "chamber": {
+                            "ms": 31.25,
+                            "desc": "Lush vocal depth without cluttering transients"
+                          },
+                          "grandHall": {
+                            "ms": 62.5,
+                            "desc": "Cinematic orchestral atmosphere & wide leads"
+                          },
+                          "ambientSpace": {
+                            "ms": 125,
+                            "desc": "Massive cavernous decay for synth pads"
+                          }
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -239,7 +697,9 @@
     "/v1/music/midi": {
       "post": {
         "operationId": "synthesizeMidiFile",
-        "tags": ["MIDI Synthesis"],
+        "tags": [
+          "MIDI Synthesis"
+        ],
         "summary": "Synthesize binary Standard MIDI File (.mid) or Base64 sequence",
         "description": "Generates a fully valid Standard MIDI File (SMF Type 0) containing note-on, note-off, delta-time events, and tempo metadata. Returns downloadable binary audio/midi or Base64 for instant browser DAW playback.",
         "requestBody": {
@@ -249,18 +709,40 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "bpm": { "type": "number", "default": 120 },
-                  "title": { "type": "string", "default": "Dangling Beats Sequence" },
-                  "format": { "type": "string", "enum": ["json", "binary"], "default": "json" },
+                  "bpm": {
+                    "type": "number",
+                    "default": 120
+                  },
+                  "title": {
+                    "type": "string",
+                    "default": "Dangling Beats Sequence"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "binary"
+                    ],
+                    "default": "json"
+                  },
                   "notes": {
                     "type": "array",
                     "description": "List of MIDI notes to synthesize",
                     "items": {
                       "type": "object",
                       "properties": {
-                        "pitch": { "type": "integer", "example": 60 },
-                        "durationTicks": { "type": "integer", "default": 480 },
-                        "velocity": { "type": "integer", "default": 96 }
+                        "pitch": {
+                          "type": "integer",
+                          "example": 60
+                        },
+                        "durationTicks": {
+                          "type": "integer",
+                          "default": 480
+                        },
+                        "velocity": {
+                          "type": "integer",
+                          "default": 96
+                        }
                       }
                     }
                   }
@@ -271,10 +753,26 @@
                 "title": "Lead Synth Arp",
                 "format": "json",
                 "notes": [
-                  { "pitch": 60, "durationTicks": 240, "velocity": 100 },
-                  { "pitch": 63, "durationTicks": 240, "velocity": 95 },
-                  { "pitch": 67, "durationTicks": 240, "velocity": 90 },
-                  { "pitch": 70, "durationTicks": 240, "velocity": 85 }
+                  {
+                    "pitch": 60,
+                    "durationTicks": 240,
+                    "velocity": 100
+                  },
+                  {
+                    "pitch": 63,
+                    "durationTicks": 240,
+                    "velocity": 95
+                  },
+                  {
+                    "pitch": 67,
+                    "durationTicks": 240,
+                    "velocity": 90
+                  },
+                  {
+                    "pitch": 70,
+                    "durationTicks": 240,
+                    "velocity": 85
+                  }
                 ]
               }
             }
@@ -282,7 +780,33 @@
         },
         "responses": {
           "200": {
-            "description": "MIDI file synthesized successfully"
+            "description": "MIDI file synthesized successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "music",
+                      "latencyMs": 0.14,
+                      "data": {
+                        "bpm": 128,
+                        "title": "Lead Synth Arp",
+                        "fileSizeBytes": 51,
+                        "mimeType": "audio/midi",
+                        "base64Midi": "TVRoZAAAAAYAAAABAeBNVHJrAAAAHQD/Aw5MZWFkIFN5bnRoIEFycAD/UQMHJw4A/y8A"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -290,7 +814,9 @@
     "/v1/media/waveform": {
       "post": {
         "operationId": "generateWaveformPeaks",
-        "tags": ["Audio Visualization"],
+        "tags": [
+          "Audio Visualization"
+        ],
         "summary": "Extract normalized RMS waveform peak bars for audio visualizers",
         "description": "Processes raw audio sample peaks and normalizes them into float values between 0.0 and 1.0, partitioned into target bar counts for waveform player components.",
         "requestBody": {
@@ -299,11 +825,15 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["peaks"],
+                "required": [
+                  "peaks"
+                ],
                 "properties": {
                   "peaks": {
                     "type": "array",
-                    "items": { "type": "number" },
+                    "items": {
+                      "type": "number"
+                    },
                     "description": "Array of raw amplitude numbers"
                   },
                   "bars": {
@@ -314,7 +844,15 @@
                 }
               },
               "example": {
-                "peaks": [0.12, 0.45, 0.88, 0.34, 0.91, 0.15, 0.72],
+                "peaks": [
+                  0.12,
+                  0.45,
+                  0.88,
+                  0.34,
+                  0.91,
+                  0.15,
+                  0.72
+                ],
                 "bars": 32
               }
             }
@@ -322,7 +860,35 @@
         },
         "responses": {
           "200": {
-            "description": "Waveform peaks normalized successfully"
+            "description": "Waveform peaks normalized successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.peaks shows the first 3 of 64 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "media",
+                      "latencyMs": 0.14,
+                      "data": {
+                        "targetBars": 64,
+                        "inputLength": 512,
+                        "peaks": [
+                          0.99,
+                          1,
+                          0.56
+                        ]
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

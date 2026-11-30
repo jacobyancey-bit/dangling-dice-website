@@ -42,7 +42,9 @@
     "/v1/schema/infer": {
       "post": {
         "operationId": "inferSchemaFromJson",
-        "tags": ["Schema Inference"],
+        "tags": [
+          "Schema Inference"
+        ],
         "summary": "Infer TypeScript, Zod, JSON Schema, and SQL from raw JSON",
         "description": "Takes any JSON object or array and automatically synthesizes strict TypeScript interfaces, Zod schema validation code, JSON Schema (Draft-07), and PostgreSQL CREATE TABLE DDL.",
         "requestBody": {
@@ -51,14 +53,23 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["jsonInput"],
+                "required": [
+                  "jsonInput"
+                ],
                 "properties": {
                   "jsonInput": {
                     "description": "Raw JSON object, array, or JSON string to analyze",
                     "oneOf": [
-                      { "type": "object" },
-                      { "type": "array", "items": {} },
-                      { "type": "string" }
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "array",
+                        "items": {}
+                      },
+                      {
+                        "type": "string"
+                      }
                     ]
                   },
                   "rootName": {
@@ -94,16 +105,104 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "engine": { "type": "string", "example": "schema" },
-                    "latencyMs": { "type": "number", "example": 0.8 },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "engine": {
+                      "type": "string",
+                      "example": "schema"
+                    },
+                    "latencyMs": {
+                      "type": "number",
+                      "example": 0.8
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "typescript": { "type": "string" },
-                        "zod": { "type": "string" },
-                        "jsonSchema": { "type": "object" },
-                        "sqlDdl": { "type": "string" }
+                        "typescript": {
+                          "type": "string"
+                        },
+                        "zod": {
+                          "type": "string"
+                        },
+                        "jsonSchema": {
+                          "type": "object"
+                        },
+                        "sqlDdl": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.jsonSchema.required shows the first 3 of 7 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "schema",
+                      "latencyMs": 0.47,
+                      "data": {
+                        "rootName": "UserAccount",
+                        "typescript": "export interface UserAccountSettings {\n  theme: string;\n  notifications: boolean;\n}\n\nexport interface UserAccount {\n  id: string;\n  username: string;\n  email: string;\n  active: boolean;\n  reputation: number;\n  joinedAt: string;\n  settings: UserAccountSettings;\n}",
+                        "zod": "import { z } from \"zod\";\n\nexport const UserAccountSchema = z.object({\n  id: z.string().uuid(),\n  username: z.string(),\n  email: z.string().email(),\n  active: z.boolean(),\n  reputation: z.number().int(),\n  joinedAt: z.string().datetime(),\n  settings: z.object({\n    theme: z.string(),\n    notifications: z.boolean(),\n  }),\n});\n\nexport type UserAccount = z.infer<typeof UserAccountSchema>;",
+                        "jsonSchema": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "title": "UserAccount",
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "type": "string",
+                              "format": "email"
+                            },
+                            "active": {
+                              "type": "boolean"
+                            },
+                            "reputation": {
+                              "type": "integer"
+                            },
+                            "joinedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "settings": {
+                              "type": "object",
+                              "properties": {
+                                "theme": {
+                                  "type": "string"
+                                },
+                                "notifications": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "theme",
+                                "notifications"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "username",
+                            "email"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "sqlDdl": "CREATE TABLE user_account (\n  id UUID PRIMARY KEY,\n  username VARCHAR(255) NOT NULL,\n  email VARCHAR(255) NOT NULL,\n  active BOOLEAN NOT NULL,\n  reputation INTEGER NOT NULL,\n  joined_at TIMESTAMPTZ NOT NULL,\n  settings JSONB NOT NULL\n);"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
                       }
                     }
                   }
@@ -117,7 +216,9 @@
     "/v1/schema/sql-to-ts": {
       "post": {
         "operationId": "convertSqlToTypescript",
-        "tags": ["SQL to TypeScript"],
+        "tags": [
+          "SQL to TypeScript"
+        ],
         "summary": "Convert SQL CREATE TABLE DDL to TypeScript interfaces & Zod schemas",
         "description": "Parses SQL CREATE TABLE definitions, determines column types, handles nullability and primary keys, and emits TypeScript interfaces and Zod schemas.",
         "requestBody": {
@@ -126,7 +227,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["sql"],
+                "required": [
+                  "sql"
+                ],
                 "properties": {
                   "sql": {
                     "type": "string",
@@ -142,7 +245,55 @@
         },
         "responses": {
           "200": {
-            "description": "SQL converted to TypeScript successfully"
+            "description": "SQL converted to TypeScript successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.columns shows the first 3 of 6 items.",
+                    "value": {
+                      "success": true,
+                      "engine": "schema",
+                      "latencyMs": 0.17,
+                      "data": {
+                        "tableName": "billing_orders",
+                        "interfaceName": "BillingOrders",
+                        "columns": [
+                          {
+                            "name": "id",
+                            "sqlType": "UUID",
+                            "tsType": "string",
+                            "zodType": "z.string().uuid()",
+                            "nullable": false
+                          },
+                          {
+                            "name": "customer_email",
+                            "sqlType": "VARCHAR(255)",
+                            "tsType": "string",
+                            "zodType": "z.string()",
+                            "nullable": false
+                          },
+                          {
+                            "name": "amount_cents",
+                            "sqlType": "INTEGER",
+                            "tsType": "number",
+                            "zodType": "z.number().int()",
+                            "nullable": false
+                          }
+                        ],
+                        "typescript": "export interface BillingOrders {\n  id: string;\n  customer_email: string;\n  amount_cents: number;\n  is_paid: boolean;\n  notes: string | null;\n  created_at: string;\n}",
+                        "zod": "import { z } from \"zod\";\n\nexport const BillingOrdersSchema = z.object({\n  id: z.string().uuid(),\n  customer_email: z.string(),\n  amount_cents: z.number().int(),\n  is_paid: z.boolean(),\n  notes: z.string().nullable(),\n  created_at: z.string().datetime(),\n});"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -150,7 +301,9 @@
     "/v1/schema/inspect-uri": {
       "post": {
         "operationId": "inspectDatabaseUri",
-        "tags": ["Database URI Inspection"],
+        "tags": [
+          "Database URI Inspection"
+        ],
         "summary": "Parse and validate database connection URI strings",
         "description": "Parses Postgres, MySQL, MongoDB, Redis, or CockroachDB connection strings into protocol, host, port, database, and connection parameters without leaking secrets in logs.",
         "requestBody": {
@@ -159,7 +312,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["uri"],
+                "required": [
+                  "uri"
+                ],
                 "properties": {
                   "uri": {
                     "type": "string",
@@ -173,7 +328,39 @@
         },
         "responses": {
           "200": {
-            "description": "Database URI inspected successfully"
+            "description": "Database URI inspected successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "schema",
+                      "latencyMs": 0.03,
+                      "data": {
+                        "isValid": true,
+                        "protocol": "postgresql",
+                        "engine": "postgresql",
+                        "host": "db.cluster.render.com",
+                        "port": 5432,
+                        "databaseName": "production_db",
+                        "username": "dbuser",
+                        "hasPassword": true,
+                        "encodedSafeUri": "postgresql://dbuser:mypassword@db.cluster.render.com:5432/production_db?sslmode=require",
+                        "envSnippet": "DATABASE_URL=\"postgresql://dbuser:mypassword@db.cluster.render.com:5432/production_db?sslmode=require\"",
+                        "warnings": []
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -46,7 +46,9 @@
     "/v1/geo/parcel-metrics": {
       "post": {
         "operationId": "calculateParcelAcreage",
-        "tags": ["Parcel & Acreage Math"],
+        "tags": [
+          "Parcel & Acreage Math"
+        ],
         "summary": "Calculate surveyed land acreage, hectares, square feet, perimeter & centroid",
         "description": "Computes exact polygon surface area over the Earth's ellipsoidal curvature using spherical excess math. Returns acreage, hectares, square meters, square feet, perimeter lengths, and geometric centroid.",
         "requestBody": {
@@ -55,7 +57,9 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["coordinates"],
+                "required": [
+                  "coordinates"
+                ],
                 "properties": {
                   "coordinates": {
                     "type": "array",
@@ -63,8 +67,14 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "lat": { "type": "number", "example": 35.6895 },
-                        "lng": { "type": "number", "example": 139.6917 }
+                        "lat": {
+                          "type": "number",
+                          "example": 35.6895
+                        },
+                        "lng": {
+                          "type": "number",
+                          "example": 139.6917
+                        }
                       }
                     }
                   }
@@ -72,10 +82,22 @@
               },
               "example": {
                 "coordinates": [
-                  { "lat": 30.2672, "lng": -97.7431 },
-                  { "lat": 30.2700, "lng": -97.7431 },
-                  { "lat": 30.2700, "lng": -97.7400 },
-                  { "lat": 30.2672, "lng": -97.7400 }
+                  {
+                    "lat": 30.2672,
+                    "lng": -97.7431
+                  },
+                  {
+                    "lat": 30.27,
+                    "lng": -97.7431
+                  },
+                  {
+                    "lat": 30.27,
+                    "lng": -97.74
+                  },
+                  {
+                    "lat": 30.2672,
+                    "lng": -97.74
+                  }
                 ]
               }
             }
@@ -89,26 +111,96 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean", "example": true },
-                    "engine": { "type": "string", "example": "geo" },
-                    "latencyMs": { "type": "number", "example": 0.45 },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "engine": {
+                      "type": "string",
+                      "example": "geo"
+                    },
+                    "latencyMs": {
+                      "type": "number",
+                      "example": 0.45
+                    },
                     "data": {
                       "type": "object",
                       "properties": {
-                        "acreage": { "type": "number", "example": 19.82 },
-                        "hectares": { "type": "number", "example": 8.02 },
-                        "squareFeet": { "type": "number", "example": 863334.12 },
-                        "squareMeters": { "type": "number", "example": 80206.5 },
-                        "perimeterFeet": { "type": "number", "example": 3724.8 },
-                        "perimeterMeters": { "type": "number", "example": 1135.32 },
+                        "acreage": {
+                          "type": "number",
+                          "example": 19.82
+                        },
+                        "hectares": {
+                          "type": "number",
+                          "example": 8.02
+                        },
+                        "squareFeet": {
+                          "type": "number",
+                          "example": 863334.12
+                        },
+                        "squareMeters": {
+                          "type": "number",
+                          "example": 80206.5
+                        },
+                        "perimeterFeet": {
+                          "type": "number",
+                          "example": 3724.8
+                        },
+                        "perimeterMeters": {
+                          "type": "number",
+                          "example": 1135.32
+                        },
                         "centroid": {
                           "type": "object",
                           "properties": {
-                            "lat": { "type": "number", "example": 30.2686 },
-                            "lng": { "type": "number", "example": -97.7415 }
+                            "lat": {
+                              "type": "number",
+                              "example": 30.2686
+                            },
+                            "lng": {
+                              "type": "number",
+                              "example": -97.7415
+                            }
                           }
                         },
-                        "vertexCount": { "type": "integer", "example": 4 }
+                        "vertexCount": {
+                          "type": "integer",
+                          "example": 4
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.04,
+                      "data": {
+                        "vertexCount": 4,
+                        "areaSquareMeters": 92691.45,
+                        "areaSquareFeet": 997722.45,
+                        "areaAcres": 22.9046,
+                        "areaHectares": 9.2691,
+                        "perimeterMeters": 1218.13,
+                        "perimeterFeet": 3996.49,
+                        "centroid": {
+                          "lat": 30.2686,
+                          "lng": -97.74155
+                        },
+                        "boundingBox": {
+                          "minLng": -97.7431,
+                          "minLat": 30.2672,
+                          "maxLng": -97.74,
+                          "maxLat": 30.27
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
                       }
                     }
                   }
@@ -122,7 +214,9 @@
     "/v1/geo/distance": {
       "post": {
         "operationId": "calculateDistanceBearing",
-        "tags": ["Distance & Bearing"],
+        "tags": [
+          "Distance & Bearing"
+        ],
         "summary": "Calculate Haversine distance, initial compass bearing & path midpoint",
         "description": "Computes great-circle distance between two GPS coordinates with meter, kilometer, mile, and foot precision. Returns initial bearing degrees, compass card direction (N, NE, SW, etc.), and the exact spherical midpoint.",
         "requestBody": {
@@ -135,29 +229,78 @@
                   "from": {
                     "type": "object",
                     "properties": {
-                      "lat": { "type": "number", "example": 40.7128 },
-                      "lng": { "type": "number", "example": -74.006 }
+                      "lat": {
+                        "type": "number",
+                        "example": 40.7128
+                      },
+                      "lng": {
+                        "type": "number",
+                        "example": -74.006
+                      }
                     }
                   },
                   "to": {
                     "type": "object",
                     "properties": {
-                      "lat": { "type": "number", "example": 34.0522 },
-                      "lng": { "type": "number", "example": -118.2437 }
+                      "lat": {
+                        "type": "number",
+                        "example": 34.0522
+                      },
+                      "lng": {
+                        "type": "number",
+                        "example": -118.2437
+                      }
                     }
                   }
                 }
               },
               "example": {
-                "from": { "lat": 40.7128, "lng": -74.006 },
-                "to": { "lat": 34.0522, "lng": -118.2437 }
+                "from": {
+                  "lat": 40.7128,
+                  "lng": -74.006
+                },
+                "to": {
+                  "lat": 34.0522,
+                  "lng": -118.2437
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Distance and bearing computed successfully"
+            "description": "Distance and bearing computed successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.01,
+                      "data": {
+                        "distanceMeters": 3935751.69,
+                        "distanceKilometers": 3935.7517,
+                        "distanceMiles": 2445.5627,
+                        "distanceFeet": 12912571.16,
+                        "initialBearingDegrees": 273.69,
+                        "compassDirection": "W",
+                        "midpoint": {
+                          "lat": 39.510308,
+                          "lng": -97.160132
+                        }
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -165,7 +308,9 @@
     "/v1/geo/point-in-polygon": {
       "post": {
         "operationId": "checkPointInPolygon",
-        "tags": ["Geofencing"],
+        "tags": [
+          "Geofencing"
+        ],
         "summary": "Geofencing check: determine if GPS point is inside polygon boundary",
         "description": "Runs high-speed ray-casting point-in-polygon verification to determine whether a target coordinate is located within a custom geofence.",
         "requestBody": {
@@ -174,13 +319,22 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["point", "polygon"],
+                "required": [
+                  "point",
+                  "polygon"
+                ],
                 "properties": {
                   "point": {
                     "type": "object",
                     "properties": {
-                      "lat": { "type": "number", "example": 30.2685 },
-                      "lng": { "type": "number", "example": -97.7415 }
+                      "lat": {
+                        "type": "number",
+                        "example": 30.2685
+                      },
+                      "lng": {
+                        "type": "number",
+                        "example": -97.7415
+                      }
                     }
                   },
                   "polygon": {
@@ -188,20 +342,39 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "lat": { "type": "number" },
-                        "lng": { "type": "number" }
+                        "lat": {
+                          "type": "number"
+                        },
+                        "lng": {
+                          "type": "number"
+                        }
                       }
                     }
                   }
                 }
               },
               "example": {
-                "point": { "lat": 30.2685, "lng": -97.7415 },
+                "point": {
+                  "lat": 30.2685,
+                  "lng": -97.7415
+                },
                 "polygon": [
-                  { "lat": 30.2672, "lng": -97.7431 },
-                  { "lat": 30.2700, "lng": -97.7431 },
-                  { "lat": 30.2700, "lng": -97.7400 },
-                  { "lat": 30.2672, "lng": -97.7400 }
+                  {
+                    "lat": 30.2672,
+                    "lng": -97.7431
+                  },
+                  {
+                    "lat": 30.27,
+                    "lng": -97.7431
+                  },
+                  {
+                    "lat": 30.27,
+                    "lng": -97.74
+                  },
+                  {
+                    "lat": 30.2672,
+                    "lng": -97.74
+                  }
                 ]
               }
             }
@@ -209,7 +382,30 @@
         },
         "responses": {
           "200": {
-            "description": "Geofence containment verified successfully"
+            "description": "Geofence containment verified successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.11,
+                      "data": {
+                        "inside": true,
+                        "distanceToCentroidMeters": 12.11
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -217,7 +413,9 @@
     "/v1/geo/wireguard-config": {
       "post": {
         "operationId": "generateWireGuardConfig",
-        "tags": ["VPN Infrastructure"],
+        "tags": [
+          "VPN Infrastructure"
+        ],
         "summary": "Generate cryptographic WireGuard client & server configuration files",
         "description": "Generates cryptographically secure Curve25519 keypairs, preshared keys, subnet IP allocations, and formatted .conf files for WireGuard VPN setups.",
         "requestBody": {
@@ -227,9 +425,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "endpoint": { "type": "string", "example": "vpn.dangling-dice.com:51820" },
-                  "clientIp": { "type": "string", "example": "10.0.0.2/32" },
-                  "dns": { "type": "string", "example": "1.1.1.1, 1.0.0.1" }
+                  "endpoint": {
+                    "type": "string",
+                    "example": "vpn.dangling-dice.com:51820"
+                  },
+                  "clientIp": {
+                    "type": "string",
+                    "example": "10.0.0.2/32"
+                  },
+                  "dns": {
+                    "type": "string",
+                    "example": "1.1.1.1, 1.0.0.1"
+                  }
                 }
               }
             }
@@ -237,7 +444,35 @@
         },
         "responses": {
           "200": {
-            "description": "WireGuard config generated successfully"
+            "description": "WireGuard config generated successfully",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "captured": {
+                    "summary": "Real response from the API, captured 2026-11-30.",
+                    "value": {
+                      "success": true,
+                      "engine": "geo",
+                      "latencyMs": 0.02,
+                      "data": {
+                        "clientName": "dangling-dice-dev",
+                        "assignedClientIpCidr": "10.66.66.2/32",
+                        "serverGatewayIp": "10.66.66.1/24",
+                        "dns": "1.1.1.1, 1.0.0.1",
+                        "allowedIps": "0.0.0.0/0, ::/0",
+                        "clientConfigFile": "# Dangling Dice Studios™ WireGuard Client Profile (dangling-dice-dev)\n[Interface]\nPrivateKey = <CLIENT_PRIVATE_KEY_GENERATED_LOCALLY>\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = 1420\n\n[Peer]\nPublicKey = DDS_SERVER_WG_PUBKEY_REPLACE_OR_PROVISION=\nEndpoint = vpn.dangling-dice-studios.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25",
+                        "serverPeerSnippet": "# Add to /etc/wireguard/wg0.conf on vpn.dangling-dice-studios.com:51820\n[Peer] # dangling-dice-dev\nPublicKey = <CLIENT_PUBLIC_KEY>\nAllowedIPs = 10.66.66.2/32"
+                      },
+                      "meta": {
+                        "tier": "PRODUCTION",
+                        "source": "DIRECT_API",
+                        "enterprise": "https://dangling-dice-studios.com/#computeApiSuite"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
