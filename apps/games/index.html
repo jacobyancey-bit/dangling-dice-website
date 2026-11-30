@@ -165,6 +165,132 @@
       </div>
     </section>
 
+    <!-- Browser-based diagnostics: stick drift tester and live Web Audio EQ A/B -->
+    <section class="container panel-section" id="diagnosticsSection" aria-labelledby="diagnosticsTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="diagnosticsTitle">Test your hardware &amp; EQ in the browser</h2>
+        <p class="muted">
+          Measure real analog stick drift via the Gamepad API and audition the selected game's 10-band peaking EQ curve with instant flat bypass. Everything runs locally in your browser.
+        </p>
+      </div>
+
+      <div class="diag-grid">
+        <!-- Controller Stick Drift & Deadzone Tester -->
+        <article class="card diag-card" aria-labelledby="stickDriftTitle">
+          <div class="diag-head">
+            <div>
+              <p class="eyebrow">Gamepad API</p>
+              <h3 class="panel-title" id="stickDriftTitle">Controller stick drift &amp; deadzone</h3>
+            </div>
+            <span class="tag" id="gamepadStatusTag" aria-live="polite">No controller</span>
+          </div>
+
+          <p class="muted small" id="gamepadNameText">
+            Plug in a controller (USB or Bluetooth) and press any button to wake the browser Gamepad API.
+          </p>
+
+          <div class="stick-pair">
+            <div class="stick-box">
+              <div class="stick-box-head small">
+                <span class="ink">Left stick</span>
+                <span class="mono muted" id="leftStickCoords">0.000, 0.000</span>
+              </div>
+              <canvas id="leftStickCanvas" class="stick-canvas" width="180" height="180" aria-label="Left analog stick position plot"></canvas>
+            </div>
+            <div class="stick-box">
+              <div class="stick-box-head small">
+                <span class="ink">Right stick</span>
+                <span class="mono muted" id="rightStickCoords">0.000, 0.000</span>
+              </div>
+              <canvas id="rightStickCanvas" class="stick-canvas" width="180" height="180" aria-label="Right analog stick position plot"></canvas>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" id="measureDriftBtn" class="btn btn-primary btn-sm" disabled>
+              <span data-icon="gamepad-2"></span>Measure resting drift (3s)
+            </button>
+            <button type="button" id="circularityToggleBtn" class="btn btn-sm" aria-pressed="false" disabled>
+              Circularity trace
+            </button>
+            <button type="button" id="resetDriftBtn" class="btn btn-ghost btn-sm" disabled>Reset</button>
+          </div>
+
+          <dl class="spec-grid">
+            <div>
+              <dt>Left resting peak / deadzone</dt>
+              <dd class="mono" id="leftDriftReadout">—</dd>
+            </div>
+            <div>
+              <dt>Right resting peak / deadzone</dt>
+              <dd class="mono" id="rightDriftReadout">—</dd>
+            </div>
+            <div>
+              <dt>Outer ring circularity error</dt>
+              <dd class="mono" id="circularityReadout">—</dd>
+            </div>
+          </dl>
+
+          <div class="callout" id="driftGameCompare" aria-live="polite">
+            Release both sticks and run the 3-second resting test to compare your measured drift against the selected game's inner deadzone.
+          </div>
+        </article>
+
+        <!-- Live Web Audio EQ A/B Tester -->
+        <article class="card diag-card" aria-labelledby="eqTesterTitle">
+          <div class="diag-head">
+            <div>
+              <p class="eyebrow">Web Audio biquad preview</p>
+              <h3 class="panel-title" id="eqTesterTitle">Live EQ A/B audition</h3>
+            </div>
+            <span class="tag mono" id="eqTesterStateTag" aria-live="polite">Stopped</span>
+          </div>
+
+          <p class="muted small">
+            Audition <strong class="ink" id="eqTesterGameName">Call of Duty: Warzone &amp; BO6</strong>
+            (<span id="eqTesterProfileName">Footstep Clarity &amp; Audio Occlusion Tamer</span>) through a real 10-band peaking biquad chain (<code class="mono">Q = 1.41</code>) with matching preamp headroom.
+          </p>
+
+          <div class="button-row">
+            <button type="button" id="eqPlayToggleBtn" class="btn btn-primary btn-sm" aria-pressed="false">
+              <span data-icon="headphones"></span>Play test signal
+            </button>
+            <button type="button" id="eqBypassToggleBtn" class="btn btn-sm diag-toggle active" aria-pressed="true">
+              EQ active
+            </button>
+          </div>
+
+          <div class="button-row" role="group" aria-label="Test audio signal type">
+            <button type="button" id="eqSignalFootstepBtn" class="btn btn-sm diag-toggle active" aria-pressed="true">
+              Footstep + rumble
+            </button>
+            <button type="button" id="eqSignalPinkBtn" class="btn btn-sm diag-toggle" aria-pressed="false">
+              Pink noise
+            </button>
+          </div>
+
+          <dl class="spec-grid">
+            <div>
+              <dt>Peak boost band</dt>
+              <dd class="mono" id="eqPeakBoostReadout">—</dd>
+            </div>
+            <div>
+              <dt>Deepest cut band</dt>
+              <dd class="mono" id="eqDeepestCutReadout">—</dd>
+            </div>
+            <div>
+              <dt>Preamp headroom</dt>
+              <dd class="mono" id="eqPreampReadout">—</dd>
+            </div>
+          </dl>
+
+          <div class="callout">
+            Toggle <strong class="ink">EQ active / Flat bypass</strong> while listening on your headphones. Switch any game above to hot-swap the 10 biquad filters in real time.
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- OmniSound: our own Windows app -->
     <section class="container panel-section" id="omniSoundSection" aria-labelledby="omniTitle">
       <div class="card card-featured omni">
