@@ -35,3 +35,7 @@ playwright-report/
 # Tutor accuracy runs (raw model output; publish the summary, not every run)
 evals/tutor-accuracy/results/
 __pycache__/
+
+# PII benchmark: the downloaded dataset and raw detector output (publish RESULTS.md and summary.json)
+evals/pii-benchmark/data/
+evals/pii-benchmark/results/
