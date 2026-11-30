@@ -315,7 +315,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Beats: paid sample/MIDI packs (after the licence audit)
 - [ ] Beats: Pro tier
 - [ ] Games: per-headphone EQ pages
-- [ ] Games: "worked / didn't work" widget (API + Turnstile)
+- [ ] Games: "worked / didn't work" widget (API + Turnstile) (2026-11-30: built on branch feat/games-feedback-widget — POST /api/games/feedback with Turnstile + 10/hour per-IP limit, public tallies at /api/games/feedback/summary, notes private, no IP stored; tick once deployed)
 - [ ] Games: Discord + outside reviewers
 - [ ] Dev: decide between a paid PII tier and keeping it as a portfolio, based on the benchmark
 
