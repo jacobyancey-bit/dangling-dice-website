@@ -2383,7 +2383,7 @@ class TouchControllerEngine {
         return `
           <div style="display: flex; align-items: center; gap: 0.4rem;">
             <label class="ctrl-label">Kit:</label>
-            <select class="theory-select" onchange="window.handleDrumKitChange(this.value)">
+            <select aria-label="Kit" class="theory-select" onchange="window.handleDrumKitChange(this.value)">
               <option value="studio_acoustic" ${instrumentEngine.settings.drumKit === 'studio_acoustic' ? 'selected' : ''}>Studio Acoustic</option>
               <option value="trap_808" ${instrumentEngine.settings.drumKit === 'trap_808' ? 'selected' : ''}>808 Trap &amp; Drill</option>
               <option value="dance_909" ${instrumentEngine.settings.drumKit === 'dance_909' ? 'selected' : ''}>909 Dance</option>
@@ -2397,7 +2397,7 @@ class TouchControllerEngine {
         return `
           <div style="display: flex; align-items: center; gap: 0.4rem;">
             <label class="ctrl-label">Guitar Voice:</label>
-            <select class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
+            <select aria-label="Guitar Voice" class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
               <option value="steel_acoustic" selected>Steel Acoustic</option>
               <option value="classical_guitar">Classical Nylon</option>
               <option value="electric_clean">Clean Electric</option>
@@ -2766,7 +2766,7 @@ class TouchControllerEngine {
             <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
               <div class="ctrl-editor-field">
                 <label>Drum Kit Profile:</label>
-                <select class="theory-select" onchange="window.handleDrumKitChange(this.value)">
+                <select aria-label="Drum Kit Profile" class="theory-select" onchange="window.handleDrumKitChange(this.value)">
                   <option value="studio_acoustic" ${instrumentEngine.settings.drumKit === 'studio_acoustic' ? 'selected' : ''}>Studio Acoustic</option>
                   <option value="trap_808" ${instrumentEngine.settings.drumKit === 'trap_808' ? 'selected' : ''}>808 Trap &amp; Drill</option>
                   <option value="dance_909" ${instrumentEngine.settings.drumKit === 'dance_909' ? 'selected' : ''}>909 Dance</option>
@@ -2792,7 +2792,7 @@ class TouchControllerEngine {
               </div>
               <div class="ctrl-editor-field">
                 <label>Pitch Shift: <span id="ctrlSlicePitchVal" style="color: var(--dds-ink);">${this.slicePitchShift > 0 ? '+' : ''}${this.slicePitchShift} st</span></label>
-                <input 
+                <input aria-label="Pitch Shift" 
                   type="range" 
                   min="-12" 
                   max="12" 
@@ -2816,7 +2816,7 @@ class TouchControllerEngine {
             <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
               <div class="ctrl-editor-field">
                 <label>Guitar Voice:</label>
-                <select class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
+                <select aria-label="Guitar Voice" class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
                   <option value="steel_acoustic" selected>Steel Acoustic</option>
                   <option value="classical_guitar">Classical Nylon</option>
                   <option value="electric_clean">Clean Electric</option>
@@ -2826,7 +2826,7 @@ class TouchControllerEngine {
               </div>
               <div class="ctrl-editor-field">
                 <label>Pitch Shift: <span id="ctrlSlicePitchVal" style="color: var(--dds-ink);">${this.slicePitchShift > 0 ? '+' : ''}${this.slicePitchShift} st</span></label>
-                <input 
+                <input aria-label="Pitch Shift" 
                   type="range" 
                   min="-12" 
                   max="12" 
@@ -2858,7 +2858,7 @@ class TouchControllerEngine {
           <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
             <div class="ctrl-editor-field">
               <label>Pitch Shift: <span id="ctrlSlicePitchVal" style="color: var(--dds-ink);">${this.slicePitchShift > 0 ? '+' : ''}${this.slicePitchShift} st</span></label>
-              <input 
+              <input aria-label="Pitch Shift" 
                 type="range" 
                 min="-12" 
                 max="12" 
@@ -2915,7 +2915,7 @@ class TouchControllerEngine {
               <!-- Target Main Part for Fills to Drop Into -->
               <div class="ctrl-editor-field">
                 <label>Target Main Part (Fill Drops Into):</label>
-                <select class="theory-select" onchange="window.touchController.setSelectedMainPart(this.value)">
+                <select aria-label="Target Main Part (Fill Drops Into)" class="theory-select" onchange="window.touchController.setSelectedMainPart(this.value)">
                   ${DRUM_MAIN_PARTS_CATALOG.map((mp, idx) => `
                     <option value="${idx}" ${this.selectedMainPartIndex === idx ? 'selected' : ''}>${idx + 1}. ${mp.name}</option>
                   `).join('')}
@@ -2939,7 +2939,7 @@ class TouchControllerEngine {
               <!-- Drum Kit Profile -->
               <div class="ctrl-editor-field">
                 <label>Drum Kit Profile:</label>
-                <select class="theory-select" onchange="window.handleDrumKitChange(this.value)">
+                <select aria-label="Drum Kit Profile" class="theory-select" onchange="window.handleDrumKitChange(this.value)">
                   <option value="studio_acoustic" ${instrumentEngine.settings.drumKit === 'studio_acoustic' ? 'selected' : ''}>Studio Acoustic</option>
                   <option value="trap_808" ${instrumentEngine.settings.drumKit === 'trap_808' ? 'selected' : ''}>808 Trap &amp; Drill</option>
                   <option value="dance_909" ${instrumentEngine.settings.drumKit === 'dance_909' ? 'selected' : ''}>909 Dance</option>
@@ -2987,7 +2987,7 @@ class TouchControllerEngine {
             <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
               <div class="ctrl-editor-field">
                 <label>Guitar Voice:</label>
-                <select class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
+                <select aria-label="Guitar Voice" class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
                   <option value="steel_acoustic" selected>Steel Acoustic</option>
                   <option value="classical_guitar">Classical Nylon</option>
                   <option value="electric_clean">Clean Electric</option>
@@ -2997,7 +2997,7 @@ class TouchControllerEngine {
               </div>
               <div class="ctrl-editor-field">
                 <label>Root Note:</label>
-                <select class="theory-select" onchange="window.touchController.selectedChordRoot = parseInt(this.value)">
+                <select aria-label="Root Note" class="theory-select" onchange="window.touchController.selectedChordRoot = parseInt(this.value)">
                   <option value="0">C</option>
                   <option value="1">C# / Db</option>
                   <option value="2">D</option>
@@ -3014,7 +3014,7 @@ class TouchControllerEngine {
               </div>
               <div class="ctrl-editor-field">
                 <label>Chord Type:</label>
-                <select class="theory-select" onchange="window.touchController.selectedChordType = this.value">
+                <select aria-label="Chord Type" class="theory-select" onchange="window.touchController.selectedChordType = this.value">
                   <option value="maj7" selected>Major 7th (Maj7)</option>
                   <option value="min7">Minor 7th (m7)</option>
                   <option value="dom7">Dominant 7th (7)</option>
@@ -3052,7 +3052,7 @@ class TouchControllerEngine {
           <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
             <div class="ctrl-editor-field">
               <label>Root Note:</label>
-              <select class="theory-select" onchange="window.touchController.selectedChordRoot = parseInt(this.value)">
+              <select aria-label="Root Note" class="theory-select" onchange="window.touchController.selectedChordRoot = parseInt(this.value)">
                 <option value="0">C</option>
                 <option value="1">C# / Db</option>
                 <option value="2">D</option>
@@ -3069,7 +3069,7 @@ class TouchControllerEngine {
             </div>
             <div class="ctrl-editor-field">
               <label>Chord Type:</label>
-              <select class="theory-select" onchange="window.touchController.selectedChordType = this.value">
+              <select aria-label="Chord Type" class="theory-select" onchange="window.touchController.selectedChordType = this.value">
                 <option value="maj7" selected>Major 7th (Maj7)</option>
                 <option value="min7">Minor 7th (m7)</option>
                 <option value="dom7">Dominant 7th (7)</option>
@@ -3113,7 +3113,7 @@ class TouchControllerEngine {
           <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
             <div class="ctrl-editor-field">
               <label>Drum Kit Profile:</label>
-              <select class="theory-select" onchange="window.handleDrumKitChange(this.value)">
+              <select aria-label="Drum Kit Profile" class="theory-select" onchange="window.handleDrumKitChange(this.value)">
                 <option value="studio_acoustic" ${instrumentEngine.settings.drumKit === 'studio_acoustic' ? 'selected' : ''}>Studio Acoustic</option>
                 <option value="trap_808" ${instrumentEngine.settings.drumKit === 'trap_808' ? 'selected' : ''}>808 Trap &amp; Drill</option>
                 <option value="dance_909" ${instrumentEngine.settings.drumKit === 'dance_909' ? 'selected' : ''}>909 Dance</option>
@@ -3123,7 +3123,7 @@ class TouchControllerEngine {
             </div>
             <div class="ctrl-editor-field">
               <label>Pad Hit Velocity: <span style="color: var(--dds-ink);">95%</span></label>
-              <input type="range" min="40" max="100" value="95" class="calc-slider" />
+              <input aria-label="Pad Hit Velocity" type="range" min="40" max="100" value="95" class="calc-slider" />
             </div>
           </div>
         </div>
@@ -3139,7 +3139,7 @@ class TouchControllerEngine {
           <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
             <div class="ctrl-editor-field">
               <label>Guitar Voice:</label>
-              <select class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
+              <select aria-label="Guitar Voice" class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
                 <option value="steel_acoustic" selected>Steel Acoustic</option>
                 <option value="classical_guitar">Classical Nylon</option>
                 <option value="electric_clean">Clean Electric</option>
@@ -3149,7 +3149,7 @@ class TouchControllerEngine {
             </div>
             <div class="ctrl-editor-field">
               <label>Pick Attack Velocity: <span style="color: var(--dds-ink);">95%</span></label>
-              <input type="range" min="40" max="100" value="95" class="calc-slider" />
+              <input aria-label="Pick Attack Velocity" type="range" min="40" max="100" value="95" class="calc-slider" />
             </div>
           </div>
         </div>
@@ -3165,7 +3165,7 @@ class TouchControllerEngine {
         <div class="ctrl-editor-controls" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
           <div class="ctrl-editor-field">
             <label>Master Velocity: <span style="color: var(--dds-ink);">95%</span></label>
-            <input type="range" min="40" max="100" value="95" class="calc-slider" />
+            <input aria-label="Master Velocity" type="range" min="40" max="100" value="95" class="calc-slider" />
           </div>
           <div class="ctrl-editor-field">
             <label>Acoustic Resonance &bull; Sustain Pedal:</label>

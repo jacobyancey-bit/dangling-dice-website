@@ -793,7 +793,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Sustain Hold Decay</span>
             <span class="rack-slider-val" id="val_sustainDecay">${Number(settings.sustainDecay).toFixed(1)}s</span>
           </div>
-          <input 
+          <input aria-label="Sustain Hold Decay" 
             type="range" 
             class="rack-range" 
             min="0.5" 
@@ -809,7 +809,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Key Release Damping</span>
             <span class="rack-slider-val" id="val_releaseTime">${Math.round(settings.releaseTime * 1000)}ms</span>
           </div>
-          <input 
+          <input aria-label="Key Release Damping" 
             type="range" 
             class="rack-range" 
             min="0.04" 
@@ -825,7 +825,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Legato Portamento Glide</span>
             <span class="rack-slider-val" id="val_glideTime">${Math.round(settings.glideTime * 1000)}ms</span>
           </div>
-          <input 
+          <input aria-label="Legato Portamento Glide" 
             type="range" 
             class="rack-range" 
             min="0" 
@@ -845,7 +845,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Palm Mute / String Damp</span>
             <span class="rack-slider-val" id="val_guitarDamp">${Math.round(settings.guitarDamp * 100)}%</span>
           </div>
-          <input 
+          <input aria-label="Palm Mute / String Damp" 
             type="range" 
             class="rack-range" 
             min="0" 
@@ -861,7 +861,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Overdrive / Drive Gain</span>
             <span class="rack-slider-val" id="val_driveGain">${settings.driveGain}</span>
           </div>
-          <input 
+          <input aria-label="Overdrive / Drive Gain" 
             type="range" 
             class="rack-range" 
             min="0" 
@@ -877,7 +877,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Guitar Tone (Presence)</span>
             <span class="rack-slider-val" id="val_guitarTone">${settings.guitarTone}Hz</span>
           </div>
-          <input 
+          <input aria-label="Guitar Tone (Presence)" 
             type="range" 
             class="rack-range" 
             min="1000" 
@@ -896,7 +896,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Hammer Felt Attack</span>
             <span class="rack-slider-val" id="val_hammerHardness">${Math.round(settings.hammerHardness * 100)}%</span>
           </div>
-          <input 
+          <input aria-label="Hammer Felt Attack" 
             type="range" 
             class="rack-range" 
             min="0.1" 
@@ -912,7 +912,7 @@ function renderInstrumentSettingsRack() {
             <span class="rack-slider-label">Stereo Chorus / Detune</span>
             <span class="rack-slider-val" id="val_chorusDepth">${Math.round(settings.chorusDepth * 100)}%</span>
           </div>
-          <input 
+          <input aria-label="Stereo Chorus / Detune" 
             type="range" 
             class="rack-range" 
             min="0" 
@@ -2169,11 +2169,11 @@ function renderEuclideanTracks() {
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <div style="flex: 1;">
           <label style="font-size: 0.65rem; color: var(--dds-ink-muted); display: block;">Steps</label>
-          <input type="number" class="theory-select" value="${tr.steps}" min="4" max="32" style="width: 50px; padding: 2px 4px; font-size: 0.75rem;" onchange="window.updateEuclideanTrack('${tr.id}', this.value, null)" />
+          <input aria-label="Steps" type="number" class="theory-select" value="${tr.steps}" min="4" max="32" style="width: 50px; padding: 2px 4px; font-size: 0.75rem;" onchange="window.updateEuclideanTrack('${tr.id}', this.value, null)" />
         </div>
         <div style="flex: 1;">
           <label style="font-size: 0.65rem; color: var(--dds-ink-muted); display: block;">Pulses</label>
-          <input type="number" class="theory-select" value="${tr.pulses}" min="0" max="${tr.steps}" style="width: 50px; padding: 2px 4px; font-size: 0.75rem;" onchange="window.updateEuclideanTrack('${tr.id}', null, this.value)" />
+          <input aria-label="Pulses" type="number" class="theory-select" value="${tr.pulses}" min="0" max="${tr.steps}" style="width: 50px; padding: 2px 4px; font-size: 0.75rem;" onchange="window.updateEuclideanTrack('${tr.id}', null, this.value)" />
         </div>
       </div>
     </div>

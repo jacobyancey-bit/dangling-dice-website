@@ -307,7 +307,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Games: evidence assets on the Warzone page
 - [x] Games: OmniSound Security & Safety page (2026-11-30: published at apps/games/omnisound-security.html)
 - [ ] Dev: status page, PII benchmark page, versioned docs, limits, retention terms, `security.txt` (2026-11-30: PII benchmark page at /pii-benchmark and `security.txt` on the main and Dev sites done; plan limits enforced and the limits and retention page at /limits done 2026-11-30; status page and versioned docs still to do)
-- [ ] QA each site: PageSpeed ≥90, WebPageTest, axe/WAVE 0 serious, OG check, Search Console
+- [ ] QA each site: PageSpeed ≥90, WebPageTest, axe/WAVE 0 serious, OG check, Search Console (2026-11-30: Lighthouse mobile on all 4 homepages + 5 key pages — every score ≥91, homepages perf 98/91/99/100; axe WCAG 2.2 AA on all 16 public pages in light and dark — only Beats failed (unlabelled controls, accent-on-dark text contrast, shell outside a landmark), fixed; OG: added twitter:card to 15 pages and OG tags to /privacy and /terms. Beats best-practices 82 is from Cloudflare's injected challenge script, not our code. WebPageTest and Search Console still to do)
 
 ## Phase 4: Money & community (ongoing)
 - [ ] Homepage: SEO problem-type pages

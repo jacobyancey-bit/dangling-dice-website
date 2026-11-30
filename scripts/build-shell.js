@@ -23,7 +23,7 @@ const PAGES = [
   { site: 'web', file: 'apps/web/changelog.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/corrections.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/showcase.html', options: { landmark: true } },
-  { site: 'beats', file: 'apps/beats/index.html' },
+  { site: 'beats', file: 'apps/beats/index.html', options: { landmark: true } },
   { site: 'dev', file: 'apps/dev/index.html', options: { landmark: true } }, // migrated (Phase 3)
   { site: 'dev', file: 'apps/dev/pii-benchmark.html', options: { landmark: true } },
   { site: 'dev', file: 'apps/dev/schema-benchmark.html', options: { landmark: true } },
