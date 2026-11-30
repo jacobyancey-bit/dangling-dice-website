@@ -3,7 +3,7 @@
   "info": {
     "title": "Financial Math, Loan Amortization & Cashflow API",
     "version": "1.0.0",
-    "description": "High-precision financial calculations and lending analytics engine (<1ms latency). Calculates monthly loan amortization schedules, extra payment interest savings, compound interest with periodic contributions, Net Present Value (NPV), Internal Rate of Return (IRR), payback period, and software project cost estimates. Built for fintech apps, mortgage calculators, real estate investment modeling, and SaaS billing tools.",
+    "description": "Loan and investment maths: monthly amortization schedules rounded to the cent, extra-payment savings, compound interest with monthly contributions, net present value, internal rate of return, payback period, and rough software project estimates.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -39,11 +39,11 @@
     },
     {
       "name": "Cashflow & Investment",
-      "description": "Net Present Value (NPV), Internal Rate of Return (IRR), Payback Period, and ROI"
+      "description": "Net present value (NPV), internal rate of return (IRR) and payback period"
     },
     {
       "name": "Project Cost Scoping",
-      "description": "Software architecture cost and timeline estimation models"
+      "description": "Rough software project hour and cost estimates"
     }
   ],
   "paths": {
@@ -54,7 +54,7 @@
           "Loan Amortization"
         ],
         "summary": "Calculate monthly loan amortization schedule & interest breakdown",
-        "description": "Computes fixed monthly loan payment, total interest paid, total payment amount, and full month-by-month amortization schedule.",
+        "description": "Computes the fixed monthly payment for a loan and the full month-by-month schedule of principal, interest and remaining balance, rounded to the cent. The last payment absorbs any rounding so the balance ends at exactly zero. `termMonths` defaults to 360; `termYears` is also accepted.",
         "requestBody": {
           "required": true,
           "content": {
@@ -165,7 +165,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.07,
+                      "latencyMs": 0.06,
                       "data": {
                         "monthlyPayment": 2212.24,
                         "totalPrincipal": 350000,
@@ -216,7 +216,7 @@
           "Extra Payment Savings"
         ],
         "summary": "Simulate extra monthly principal payments and interest savings",
-        "description": "Calculates how many months earlier a loan will be paid off and how much total interest is saved by paying extra towards the principal each month.",
+        "description": "Runs the same loan twice, without and with a fixed extra amount each month (`extraMonthlyPayment`), and returns both schedules with the interest saved and months saved.",
         "requestBody": {
           "required": true,
           "content": {
@@ -328,7 +328,7 @@
           "Compound Interest"
         ],
         "summary": "Calculate future value with compound interest and recurring contributions",
-        "description": "Projects investment growth over time with initial principal, recurring monthly contributions, and flexible compounding frequencies.",
+        "description": "Projects a balance over a whole number of years with an optional monthly contribution, compounding daily, monthly, quarterly or annually. Returns the final balance, total contributed, interest earned, the effective annual yield and a year-by-year breakdown.",
         "requestBody": {
           "required": true,
           "content": {
@@ -437,8 +437,8 @@
         "tags": [
           "Cashflow & Investment"
         ],
-        "summary": "Calculate Net Present Value (NPV), Internal Rate of Return (IRR) & ROI",
-        "description": "Evaluates commercial project and real estate cash flows, computing NPV at a target discount rate, IRR percentage, total net profit, and payback period.",
+        "summary": "Calculate net present value (NPV), internal rate of return (IRR) and payback period",
+        "description": "Computes net present value, internal rate of return (Newton's method; `null` when it doesn't converge or the flows don't change sign), payback period and total net cash flow for a series of period cash flows. `initialInvestment`, if given, is added as a negative first flow. `discountRatePercent` defaults to 8.",
         "requestBody": {
           "required": true,
           "content": {
@@ -518,8 +518,8 @@
         "tags": [
           "Project Cost Scoping"
         ],
-        "summary": "Estimate software development hours, costs & delivery timeline",
-        "description": "Generates breakdown estimates for engineering, QA, DevOps, design hours, and cost brackets based on project category and feature requirements.",
+        "summary": "Estimate software project hours and cost",
+        "description": "Estimates an hour range and cost range for a software project from a category baseline (website, full-stack, mobile app, e-commerce or custom integration), adjusted for brand assets, written content, domain setup and design preference. Returns each adjustment applied and a deposit amount. `hourlyRateUsd` defaults to 80. These are rule-of-thumb estimates, not a quote.",
         "requestBody": {
           "required": false,
           "content": {

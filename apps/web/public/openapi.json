@@ -3,7 +3,7 @@
   "info": {
     "title": "Dangling Dice Studios™ Central & Stateless Compute API",
     "version": "1.2.0",
-    "description": "Official unified developer API for Dangling Dice Studios™. Includes Discovery & SEO, Catalog & Releases, plus 15+ Stateless Compute APIs for FinTech Amortization, Software Project Scoping, JSON/Zod/SQL Schema Inference, GIS Parcel & WireGuard Config Generation, and HIPAA/PCI-DSS PII Scrubbing.",
+    "description": "The public API for Dangling Dice Studios: oEmbed and catalog endpoints, plus small stateless compute APIs for loan and cash-flow maths, JSON/Zod/SQL schema generation, polygon area and distance, personal-data redaction, music theory and MIDI, QR codes and short links. Limits and what we keep about requests: https://dev.dangling-dice-studios.com/limits",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -39,11 +39,11 @@
     },
     {
       "name": "Discovery & SEO",
-      "description": "oEmbed 1.0 rich preview generation & crawler endpoints"
+      "description": "oEmbed responses for rich link previews"
     },
     {
       "name": "Catalog & Releases",
-      "description": "Dangling Beats instrumentals, coding tutorials, and apps"
+      "description": "Dangling Beats instrumentals, courses and apps"
     },
     {
       "name": "Schema Engine",
@@ -51,15 +51,15 @@
     },
     {
       "name": "Finance Engine",
-      "description": "Penny-accurate loan amortization, extra payment simulator, cash flow metrics, and software project scoping"
+      "description": "Loan amortization rounded to the cent, extra payments, compound interest, cash-flow metrics and software project estimates"
     },
     {
       "name": "Geo & Network Engine",
-      "description": "GIS polygon acreage/perimeter, Haversine distance/bearing, WireGuard tunnel generator, and DocScanner sessions"
+      "description": "Polygon area and perimeter, great-circle distance and bearing, point-in-polygon, WireGuard config text and DocScanner links"
     },
     {
       "name": "Privacy Engine",
-      "description": "Luhn credit card & PII text redaction, recursive JSON secret masking, and HIPAA PHI telemetry firewall"
+      "description": "Redaction of emails, phones, SSNs, cards, IPs and API keys in text; masking secrets in JSON; removing identifiers from analytics events"
     },
     {
       "name": "Music & Audio Theory",
@@ -67,7 +67,7 @@
     },
     {
       "name": "Gaming & RNG",
-      "description": "Provably fair cryptographic dice rolling and global high score leaderboards"
+      "description": "Dice rolls from HMAC-SHA256 seeds you can recompute, and game leaderboards"
     },
     {
       "name": "Developer Utilities",
@@ -79,11 +79,11 @@
     },
     {
       "name": "Storage & Assets",
-      "description": "Cloudflare R2 zero-egress presigned asset download redirection"
+      "description": "Signed download redirects to Cloudflare R2"
     },
     {
       "name": "System & Telemetry",
-      "description": "Real-time health diagnostics, database state, and request counters"
+      "description": "Health and readiness checks"
     }
   ],
   "paths": {
@@ -94,7 +94,7 @@
           "Discovery & SEO"
         ],
         "summary": "oEmbed 1.0 Rich Preview Provider",
-        "description": "Returns compliant oEmbed 1.0 JSON representation used by Discord, Twitter/X, Reddit, and Slack for rich embeds.",
+        "description": "Returns an oEmbed 1.0 JSON response for a page on the site, for apps that build rich link previews from oEmbed.",
         "parameters": [
           {
             "name": "url",
@@ -159,8 +159,8 @@
         "tags": [
           "Discovery & SEO"
         ],
-        "summary": "Verified Cloud Credits & Partner Deals",
-        "description": "Returns verified developer cloud credits (DigitalOcean $200, MongoDB Atlas) and music production perks.",
+        "summary": "Partner links and offers",
+        "description": "Returns the partner links and offers listed on the site. Offers are set by each partner and can change; check the partner's own page for the current terms.",
         "responses": {
           "200": {
             "description": "Directory of verified developer partner deals"
@@ -174,8 +174,8 @@
         "tags": [
           "Catalog & Releases"
         ],
-        "summary": "List Studio Resources & Beats",
-        "description": "Fetches verified studio releases, including Dangling Beats music instrumentals, coding courses, and phone apps.",
+        "summary": "List studio releases and beats",
+        "description": "Returns the studio catalog: Dangling Beats instrumentals, courses and apps.",
         "parameters": [
           {
             "name": "category",
@@ -261,7 +261,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 1.19,
+                      "latencyMs": 1.01,
                       "data": {
                         "rootName": "RootRecord",
                         "typescript": "export interface RootRecord {\n  userId: number;\n  email: string;\n  active: boolean;\n}",
@@ -343,7 +343,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 1.18,
+                      "latencyMs": 0.9,
                       "data": {
                         "tableName": "users",
                         "interfaceName": "Users",
@@ -425,7 +425,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.23,
+                      "latencyMs": 0.21,
                       "data": {
                         "isValid": true,
                         "protocol": "mongodb+srv",
@@ -503,7 +503,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.46,
+                      "latencyMs": 0.33,
                       "data": {
                         "monthlyPayment": 2212.24,
                         "totalPrincipal": 350000,
@@ -599,7 +599,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.42,
+                      "latencyMs": 0.35,
                       "data": {
                         "baseline": {
                           "monthlyPayment": 2212.24,
@@ -708,7 +708,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.24,
+                      "latencyMs": 0.2,
                       "data": {
                         "npv": 23697.83,
                         "irrPercent": 17.28,
@@ -925,7 +925,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.43,
+                      "latencyMs": 0.47,
                       "data": {
                         "vertexCount": 4,
                         "areaSquareMeters": 10678.84,
@@ -1028,7 +1028,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.08,
+                      "latencyMs": 0.09,
                       "data": {
                         "distanceMeters": 293095.48,
                         "distanceKilometers": 293.0955,
@@ -1102,7 +1102,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.11,
+                      "latencyMs": 0.1,
                       "data": {
                         "clientName": "workstation-alpha",
                         "assignedClientIpCidr": "10.66.66.2/32",
@@ -1242,7 +1242,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.7,
+                      "latencyMs": 0.72,
                       "data": {
                         "sanitizedText": "Customer [REDACTED_EMAIL] paid with card [REDACTED_CREDIT_CARD] and SSN [REDACTED_SSN].",
                         "redactionCount": 3,
@@ -1331,7 +1331,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.19,
+                      "latencyMs": 0.18,
                       "data": {
                         "maskedPayload": {
                           "user": "demo_user",
@@ -1405,7 +1405,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.41,
+                      "latencyMs": 0.42,
                       "data": {
                         "sanitizedPayload": {
                           "event": "dosage_logged",
@@ -1443,7 +1443,7 @@
           "Music & Audio Theory"
         ],
         "summary": "Synthesize Chord Progression & MIDI Note Voicings",
-        "description": "Calculates chord names, Roman numerals, bass notes, MIDI pitches, and frequencies in Hz for lo-fi, neo-soul, trap, or custom scales.",
+        "description": "Returns a chord progression for one of six presets (lofi_chill, neo_soul, synthwave, dark_trap, math_rock, ambient_dream), optionally moved to another key: each chord's name, Roman numeral, MIDI notes, frequencies in Hz, note names, and bass and lead notes, plus a suggested tempo.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1478,7 +1478,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.25,
+                      "latencyMs": 0.24,
                       "data": {
                         "preset": "lofi_chill",
                         "genre": "Lo-Fi Chillhop",
@@ -1629,7 +1629,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.32,
+                      "latencyMs": 0.26,
                       "data": {
                         "root": "C",
                         "scaleName": "Dorian Mode",
@@ -1806,7 +1806,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.19,
+                      "latencyMs": 0.2,
                       "data": {
                         "bpm": 120,
                         "quarterNoteMs": 500,
@@ -1906,8 +1906,8 @@
         "tags": [
           "Gaming & RNG"
         ],
-        "summary": "Cryptographically Provably Fair Dice Roll",
-        "description": "Generates tamper-proof dice rolls using HMAC-SHA256 with verifiable cryptographic seed proofs.",
+        "summary": "Roll dice with seeds you can recompute",
+        "description": "Rolls dice from HMAC-SHA256 of a random server seed and your client seed, and returns both seeds and each HMAC, so you can recompute every roll. The server seed is revealed in the same response and isn't committed in advance, so this shows each roll matches its seeds; it doesn't prove the server chose its seed before seeing yours.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1952,34 +1952,34 @@
                       "engine": "games",
                       "latencyMs": 0.48,
                       "data": {
-                        "game": "Provably Fair Dice Engine",
+                        "game": "Seeded Dice Engine",
                         "count": 2,
                         "sides": 6,
                         "modifier": 0,
                         "rolls": [
-                          3,
-                          3
+                          1,
+                          1
                         ],
                         "rollsDetail": [
                           {
                             "dieIndex": 1,
-                            "roll": 3,
-                            "rawInt": 3083503160,
-                            "hmacSignature": "b7ca8638d8b98190"
+                            "roll": 1,
+                            "rawInt": 350356830,
+                            "hmacSignature": "14e2055e85f035fc"
                           },
                           {
                             "dieIndex": 2,
-                            "roll": 3,
-                            "rawInt": 3190981982,
-                            "hmacSignature": "be32855e042d3d52"
+                            "roll": 1,
+                            "rawInt": 4185667200,
+                            "hmacSignature": "f97c3680868ae796"
                           }
                         ],
-                        "sum": 6,
-                        "totalWithModifier": 6,
-                        "average": 3,
+                        "sum": 2,
+                        "totalWithModifier": 2,
+                        "average": 1,
                         "provablyFairProof": {
-                          "serverSeedHash": "4aceadc84e2d90ca0e68b14f75bde1be9fd97272d65c175fb467ea487db219bb",
-                          "serverSeed": "b0b1ebe7a8b26b69d22eddf66cd3817345136d590ac349d7723e5ade9124b5cb",
+                          "serverSeedHash": "44cd0d9d005b2004696c2aee5bb5a20cb561fc1216d791598cb65a8cd1456e4f",
+                          "serverSeed": "aceff1f3c455ae451ed1fa932e2975bc86f3207c5bd04bb650738194d181ec81",
                           "clientSeed": "custom_player_seed",
                           "nonce": 1,
                           "algorithm": "HMAC-SHA256",
@@ -2068,28 +2068,28 @@
                     "value": {
                       "success": true,
                       "engine": "games",
-                      "latencyMs": 0.36,
+                      "latencyMs": 0.31,
                       "data": {
                         "submission": {
-                          "id": "sc_1796052583225_4t3yt",
+                          "id": "sc_1796052895201_d3wdy",
                           "gameId": "my_game",
                           "playerName": "PlayerOne",
                           "score": 2500,
                           "level": 5,
                           "metadata": {},
                           "verified": false,
-                          "createdAt": "2026-11-30T15:29:43.225Z"
+                          "createdAt": "2026-11-30T15:34:55.201Z"
                         },
                         "topStandings": [
                           {
                             "rank": 1,
-                            "id": "sc_1796052583225_4t3yt",
+                            "id": "sc_1796052895201_d3wdy",
                             "playerName": "PlayerOne",
                             "score": 2500,
                             "level": 5,
                             "verified": false,
                             "metadata": {},
-                            "createdAt": "2026-11-30T15:29:43.225Z"
+                            "createdAt": "2026-11-30T15:34:55.201Z"
                           }
                         ]
                       },
@@ -2190,7 +2190,7 @@
                     "value": {
                       "success": true,
                       "engine": "tools",
-                      "latencyMs": 6.5,
+                      "latencyMs": 6.3,
                       "data": {
                         "text": "https://dangling-dice-studios.com",
                         "size": 256,
@@ -2258,16 +2258,16 @@
                     "value": {
                       "success": true,
                       "engine": "tools",
-                      "latencyMs": 0.15,
+                      "latencyMs": 0.14,
                       "data": {
-                        "slug": "zedhet",
+                        "slug": "97x9dr",
                         "targetUrl": "https://dangling-dice-studios.com/beats",
                         "title": "Dangling Beats Studio",
                         "clicks": 0,
                         "lastClickedAt": null,
                         "createdByEmail": null,
-                        "createdAt": "2026-11-30T15:29:43.244Z",
-                        "shortUrl": "https://dangling-dice-studios.com/go/l/zedhet"
+                        "createdAt": "2026-11-30T15:34:55.220Z",
+                        "shortUrl": "https://dangling-dice-studios.com/go/l/97x9dr"
                       },
                       "meta": {
                         "tier": "PRODUCTION",
@@ -2317,7 +2317,7 @@
                     "value": {
                       "success": true,
                       "engine": "media",
-                      "latencyMs": 0.42,
+                      "latencyMs": 0.41,
                       "data": {
                         "targetBars": 64,
                         "inputLength": 512,
@@ -2383,7 +2383,7 @@
                     "value": {
                       "success": true,
                       "engine": "auth",
-                      "latencyMs": 0.06,
+                      "latencyMs": 0.05,
                       "data": {
                         "message": "API Key generated successfully. Keep your key confidential.",
                         "apiKey": "dds_live_000000000000000000000000000000000000000000000000",
@@ -2414,7 +2414,7 @@
           "Storage & Assets"
         ],
         "summary": "Download Asset via Zero-Egress Cloudflare R2 Presigned Redirect",
-        "description": "Issues an HTTP 302 redirect directly to a Cloudflare R2 edge presigned URL, offloading 100% of egress bandwidth.",
+        "description": "Redirects (HTTP 302) to a short-lived signed URL for the file in Cloudflare R2 storage, so the download comes from R2 rather than this server.",
         "parameters": [
           {
             "name": "filename",
@@ -2458,7 +2458,7 @@
                     "value": {
                       "status": "alive",
                       "uptime": 1,
-                      "timestamp": "2026-11-30T15:29:43.253Z"
+                      "timestamp": "2026-11-30T15:34:55.228Z"
                     }
                   }
                 }
@@ -2509,7 +2509,7 @@
                       "status": "healthy",
                       "service": "Dangling Dice Studios™ Stateless Compute & Connected Ecosystem Gateway",
                       "version": "1.0.0",
-                      "timestamp": "2026-11-30T15:29:43.255Z",
+                      "timestamp": "2026-11-30T15:34:55.230Z",
                       "channel": "DIRECT_API",
                       "engines": [
                         "finance (amortization, compound-interest, cashflow, extra-payments, project-scope)",
@@ -2668,7 +2668,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.24,
+                      "latencyMs": 0.19,
                       "data": {
                         "finalBalance": 20096.61,
                         "totalPrincipalAndContributions": 10000,
@@ -2774,7 +2774,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.15,
+                      "latencyMs": 0.12,
                       "data": {
                         "inside": true,
                         "distanceToCentroidMeters": 3698.21
@@ -2917,7 +2917,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.17,
+                      "latencyMs": 0.18,
                       "data": {
                         "bpm": 120,
                         "title": "Dangling Beats Sequence",
@@ -2989,7 +2989,7 @@
                     "value": {
                       "success": true,
                       "engine": "games",
-                      "latencyMs": 0.03,
+                      "latencyMs": 0.02,
                       "data": {
                         "gameId": "example",
                         "totalEntries": 0,
@@ -3041,16 +3041,16 @@
                     "value": {
                       "success": true,
                       "engine": "tools",
-                      "latencyMs": 0.06,
+                      "latencyMs": 0.07,
                       "data": {
-                        "slug": "p72gxm",
+                        "slug": "jz2rzk",
                         "targetUrl": "https://dangling-dice-studios.com/beats",
                         "title": "Dangling Beats",
                         "clicks": 1,
-                        "lastClickedAt": "2026-11-30T15:29:43.277Z",
+                        "lastClickedAt": "2026-11-30T15:34:55.248Z",
                         "createdByEmail": null,
-                        "createdAt": "2026-11-30T15:29:43.276Z",
-                        "shortUrl": "https://dangling-dice-studios.com/go/l/p72gxm"
+                        "createdAt": "2026-11-30T15:34:55.247Z",
+                        "shortUrl": "https://dangling-dice-studios.com/go/l/jz2rzk"
                       },
                       "meta": {
                         "tier": "PRODUCTION",
@@ -3157,7 +3157,7 @@
                     "value": {
                       "success": true,
                       "engine": "auth",
-                      "latencyMs": 0.05,
+                      "latencyMs": 0.04,
                       "data": {
                         "message": "API key successfully revoked.",
                         "key": "dds_live_000000000000000000000000000000000000000000000000",
