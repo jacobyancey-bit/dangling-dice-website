@@ -138,15 +138,15 @@
                 },
                 "examples": {
                   "captured": {
-                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.jsonSchema.required shows the first 3 of 7 items.",
+                    "summary": "Real response from the API, captured 2026-11-30. Shortened: data.zod is cut to 400 of 403 characters; data.jsonSchema.required shows the first 3 of 7 items.",
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.45,
+                      "latencyMs": 0.84,
                       "data": {
                         "rootName": "UserAccount",
                         "typescript": "export interface UserAccountSettings {\n  theme: string;\n  notifications: boolean;\n}\n\nexport interface UserAccount {\n  id: string;\n  username: string;\n  email: string;\n  active: boolean;\n  reputation: number;\n  joinedAt: string;\n  settings: UserAccountSettings;\n}",
-                        "zod": "import { z } from \"zod\";\n\nexport const UserAccountSchema = z.object({\n  id: z.string().uuid(),\n  username: z.string(),\n  email: z.string().email(),\n  active: z.boolean(),\n  reputation: z.number().int(),\n  joinedAt: z.string().datetime(),\n  settings: z.object({\n    theme: z.string(),\n    notifications: z.boolean(),\n  }),\n});\n\nexport type UserAccount = z.infer<typeof UserAccountSchema>;",
+                        "zod": "import { z } from \"zod\";\n\nexport const UserAccountSchema = z.object({\n  id: z.string().uuid(),\n  username: z.string(),\n  email: z.string().email(),\n  active: z.boolean(),\n  reputation: z.number().int(),\n  joinedAt: z.string().datetime({ offset: true }),\n  settings: z.object({\n    theme: z.string(),\n    notifications: z.boolean(),\n  }),\n});\n\nexport type UserAccount = z.infer<typeof UserAccountSchem",
                         "jsonSchema": {
                           "$schema": "https://json-schema.org/draft/2020-12/schema",
                           "title": "UserAccount",
@@ -197,7 +197,7 @@
                           ],
                           "additionalProperties": false
                         },
-                        "sqlDdl": "CREATE TABLE user_account (\n  id UUID PRIMARY KEY,\n  username VARCHAR(255) NOT NULL,\n  email VARCHAR(255) NOT NULL,\n  active BOOLEAN NOT NULL,\n  reputation INTEGER NOT NULL,\n  joined_at TIMESTAMPTZ NOT NULL,\n  settings JSONB NOT NULL\n);"
+                        "sqlDdl": "CREATE TABLE \"user_account\" (\n  \"id\" UUID PRIMARY KEY,\n  \"username\" TEXT NOT NULL,\n  \"email\" TEXT NOT NULL,\n  \"active\" BOOLEAN NOT NULL,\n  \"reputation\" BIGINT NOT NULL,\n  \"joined_at\" TIMESTAMPTZ NOT NULL,\n  \"settings\" JSONB NOT NULL\n);"
                       },
                       "meta": {
                         "tier": "PRODUCTION",
@@ -254,7 +254,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.16,
+                      "latencyMs": 0.17,
                       "data": {
                         "tableName": "billing_orders",
                         "interfaceName": "BillingOrders",
@@ -337,7 +337,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.02,
+                      "latencyMs": 0.03,
                       "data": {
                         "isValid": true,
                         "protocol": "postgresql",
