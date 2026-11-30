@@ -218,6 +218,18 @@ app.use((req, res, next) => {
   next();
 });
 
+// Keep machine files and redirects out of search results (Search Console listed llms.txt, openapi.json,
+// a font file, the API root and a /go/ link as "Crawled – currently not indexed"). This is a header, not a
+// robots.txt Disallow, so crawlers can still fetch these files and see the noindex. HTML pages are unaffected.
+const NOINDEX_PATH = /^\/(go\/|llms(-full)?\.txt$|\.well-known\/)|\.(json|webmanifest|woff2?|ttf|otf|map)$/i;
+app.use((req, res, next) => {
+  const hostname = (req.hostname || '').toLowerCase();
+  if (hostname.startsWith('api.') || NOINDEX_PATH.test(req.path)) {
+    res.setHeader('X-Robots-Tag', 'noindex');
+  }
+  next();
+});
+
 // AI Search Crawler Discovery Standards (llms.txt)
 app.get(['/llms.txt', '/.well-known/llms.txt', '/llms-full.txt'], (req, res) => {
   const llmsPath = path.join(__dirname, '..', 'web', 'public', 'llms.txt');

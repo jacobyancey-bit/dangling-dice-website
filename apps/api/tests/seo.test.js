@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 const webPublicDir = path.join(__dirname, '..', '..', 'web', 'public');
 
 test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
-  await t.test('SEO-01: Sitemap XML lists all production subdomains (media retired) with high priority', () => {
+  await t.test('SEO-01: Sitemap XML lists the public sites (media retired, API host noindexed)', () => {
     const sitemapPath = path.join(webPublicDir, 'sitemap.xml');
     assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist');
 
@@ -20,7 +20,9 @@ test('🔍 SEO, Social Graph & AI Discoverability Suite', async (t) => {
     assert.ok(!content.includes('media.dangling-dice-studios.com'));
     assert.ok(content.includes('https://dev.dangling-dice-studios.com/'));
     assert.ok(content.includes('https://games.dangling-dice-studios.com/'));
-    assert.ok(content.includes('https://api.dangling-dice-studios.com/'));
+    assert.ok(content.includes('https://rx.dangling-dice-studios.com/'));
+    // The API host sends X-Robots-Tag: noindex, so listing it in the sitemap would contradict that
+    assert.ok(!content.includes('https://api.dangling-dice-studios.com/'));
   });
 
   await t.test('SEO-02: llms.txt provides accurate context on subdomains, R2 storage, and APIs', () => {
