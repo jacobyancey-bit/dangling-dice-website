@@ -266,7 +266,7 @@
   border: var(--dds-border);
   border-radius: var(--dds-radius-tag);
   background: var(--dds-surface-subtle);
-  color: var(--dds-accent);
+  color: var(--dds-ink);
   font-family: var(--dds-font-mono);
   font-size: var(--dds-text-xs);
   font-weight: 600;
@@ -674,7 +674,7 @@
 .dds .chord-pad-card.playing,
 .dds .chord-pad-card:active { border-color: var(--dds-accent); background: var(--dds-surface-subtle); }
 .dds .chord-pad-top { display: flex; align-items: center; justify-content: space-between; }
-.dds .chord-numeral { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-accent); font-weight: 600; }
+.dds .chord-numeral { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-ink); font-weight: 600; }
 .dds .chord-name { font-size: var(--dds-text-md); font-weight: 600; color: var(--dds-ink); }
 .dds .chord-notes { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-ink-muted); }
 .dds .chord-add-btn {
@@ -789,7 +789,7 @@
 .dds .reverb-spaces-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--dds-space-3); }
 .dds .reverb-space-card { display: grid; gap: var(--dds-space-1); padding: var(--dds-space-3); border: var(--dds-border); border-radius: var(--dds-radius-control); background: var(--dds-canvas); }
 .dds .reverb-space-card .space-title { font-weight: 600; font-size: var(--dds-text-sm); color: var(--dds-ink); }
-.dds .reverb-space-card .space-timings { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-accent); }
+.dds .reverb-space-card .space-timings { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-ink-muted); }
 .dds .reverb-space-card .space-desc { font-size: var(--dds-text-xs); color: var(--dds-ink-muted); }
 
 .dds .room-modes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--dds-space-2); }
@@ -804,7 +804,7 @@
 }
 .dds .room-mode-pill:hover { border-color: var(--dds-accent); }
 .dds .room-mode-hz { font-family: var(--dds-font-mono); font-weight: 600; font-size: var(--dds-text-sm); color: var(--dds-ink); }
-.dds .room-mode-note { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-accent); }
+.dds .room-mode-note { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-ink-muted); }
 .dds .room-mode-dim { font-size: var(--dds-text-xs); color: var(--dds-ink-muted); }
 
 /* Chopper, Slice Pads, Tagger, Euclidean & 808 */
@@ -822,7 +822,7 @@
 .dds .slice-pad:hover,
 .dds .slice-pad:active,
 .dds .slice-pad.active { border-color: var(--dds-accent); background: var(--dds-surface-subtle); }
-.dds .slice-pad-key { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-accent); font-weight: 600; }
+.dds .slice-pad-key { font-family: var(--dds-font-mono); font-size: var(--dds-text-xs); color: var(--dds-ink); font-weight: 600; }
 .dds .slice-pad-label { font-size: var(--dds-text-xs); color: var(--dds-ink); }
 
 .dds .tagger-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--dds-space-3); }
