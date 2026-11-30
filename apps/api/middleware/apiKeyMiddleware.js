@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { findApiKeyRecord, incrementApiKeyUsage } from '../models/ApiKey.js';
+import { findApiKeyRecord, incrementApiKeyUsage, requestsThisPeriod } from '../models/ApiKey.js';
 
 /**
  * Extracts API key from request headers or query params
@@ -27,6 +27,8 @@ export function extractApiKey(req) {
  * Strict middleware: requires an active API key with available quota
  */
 export async function requireApiKey(req, res, next) {
+  // planLimits (in front of /v1) already checked and counted this key
+  if (req.apiKey?.resolvedByPlanLimits && req.apiKey.key) return next();
   const rawKey = extractApiKey(req);
 
   if (!rawKey) {
@@ -48,7 +50,7 @@ export async function requireApiKey(req, res, next) {
     });
   }
 
-  if (keyRecord.requestsThisMonth >= keyRecord.monthlyQuota) {
+  if (requestsThisPeriod(keyRecord) >= keyRecord.monthlyQuota) {
     return res.status(429).json({
       success: false,
       error: 'QuotaExceeded',
@@ -66,7 +68,7 @@ export async function requireApiKey(req, res, next) {
     ownerEmail: keyRecord.ownerEmail,
     tier: keyRecord.tier,
     monthlyQuota: keyRecord.monthlyQuota,
-    requestsThisMonth: keyRecord.requestsThisMonth + 1,
+    requestsThisMonth: requestsThisPeriod(keyRecord) + 1,
   };
 
   next();
@@ -101,6 +103,8 @@ export async function requireApiKeyOrRapidApi(req, res, next) {
  * Optional middleware: attaches key if present, otherwise marks as DEMO / GUEST
  */
 export async function optionalApiKey(req, res, next) {
+  // planLimits (in front of /v1) already checked and counted this key
+  if (req.apiKey?.resolvedByPlanLimits) return next();
   const rawKey = extractApiKey(req);
 
   if (!rawKey) {
@@ -115,7 +119,7 @@ export async function optionalApiKey(req, res, next) {
 
   const keyRecord = await findApiKeyRecord(rawKey);
   if (keyRecord && keyRecord.isActive) {
-    if (keyRecord.requestsThisMonth >= keyRecord.monthlyQuota) {
+    if (requestsThisPeriod(keyRecord) >= keyRecord.monthlyQuota) {
       return res.status(429).json({
         success: false,
         error: 'QuotaExceeded',
@@ -128,7 +132,7 @@ export async function optionalApiKey(req, res, next) {
       ownerEmail: keyRecord.ownerEmail,
       tier: keyRecord.tier,
       monthlyQuota: keyRecord.monthlyQuota,
-      requestsThisMonth: keyRecord.requestsThisMonth + 1,
+      requestsThisMonth: requestsThisPeriod(keyRecord) + 1,
     };
   } else {
     req.apiKey = {
