@@ -2,6 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { encodeMidiFile, encodeStandardMidiFile, DRUM_CHANNEL, TICKS_PER_BEAT } from '../../beats/src/midiFile.js';
 import { calculateEuclideanPattern } from '../../beats/src/euclidean.js';
+import { buildExampleMidi, EXAMPLE_FILE } from '../../../scripts/generate-example-midi.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 /** Minimal Standard MIDI File reader: tempo, tracks, and notes with absolute ticks and channels. */
 function parseMidi(bytes) {
@@ -109,6 +115,20 @@ describe('Beats MIDI export (apps/beats/src/midiFile.js)', () => {
   it('MIDI-05: track names longer than 127 bytes are written correctly', () => {
     const name = 'x'.repeat(200);
     assert.equal(parseMidi(encodeStandardMidiFile([], 120, name)).tracks[0].name, name);
+  });
+
+  it('MIDI-06: the example file on the Beats page is the free loop as MIDI, and is current', () => {
+    const file = path.join(root, 'apps/beats/public/examples', EXAMPLE_FILE);
+    const built = Buffer.from(buildExampleMidi());
+    assert.ok(fs.readFileSync(file).equals(built), 'run node scripts/generate-example-midi.js');
+    const m = parseMidi(built);
+    assert.equal(m.format, 1);
+    assert.equal(m.tracks[0].tempo, Math.round(60000000 / 85));
+    assert.deepEqual(m.tracks.map((t) => t.endTick), [15360, 15360, 15360], '8 bars of 4/4');
+    const [keys, bass, drums] = m.tracks;
+    assert.deepEqual([keys.notes.length, bass.notes.length, drums.notes.length], [80, 12, 104]);
+    assert.ok(keys.notes.every((n) => n.ch === 0) && bass.notes.every((n) => n.ch === 1));
+    assert.ok(drums.notes.every((n) => n.ch === DRUM_CHANNEL && [36, 38, 42].includes(n.pitch)));
   });
 });
 
