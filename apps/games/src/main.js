@@ -865,9 +865,16 @@ function renderAudioSetupWizard() {
 // ============================================================================
 // Global Window Handlers
 // ============================================================================
-window.selectGame = function (gameId, { scroll = true } = {}) {
+window.selectGame = function (gameId, { scroll = true, pushUrl = true } = {}) {
   if (!findGame(gameId)) return;
   selectedGameId = gameId;
+  if (pushUrl && typeof window !== 'undefined' && window.history?.pushState) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('game') !== gameId) {
+      url.searchParams.set('game', gameId);
+      window.history.pushState({ gameId }, '', url.toString());
+    }
+  }
   renderGameChips();
   renderHeroEq();
   renderGameDashboard();
@@ -1678,6 +1685,11 @@ function initDiagnosticsSection() {
 
 // App Startup
 document.addEventListener('DOMContentLoaded', () => {
+  const urlGame = new URLSearchParams(window.location.search).get('game');
+  if (urlGame && findGame(urlGame)) {
+    selectedGameId = urlGame;
+  }
+
   renderGameChips();
   renderHeroEq();
   renderGamesCatalog('');
@@ -1686,6 +1698,13 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSoftwareGuide();
   renderAudioSetupWizard();
   renderMasterAccessories('all');
+
+  window.addEventListener('popstate', () => {
+    const nextGame = new URLSearchParams(window.location.search).get('game') || 'warzone';
+    if (findGame(nextGame) && nextGame !== selectedGameId) {
+      window.selectGame(nextGame, { scroll: false, pushUrl: false });
+    }
+  });
 
   let resizeFrame = 0;
   window.addEventListener('resize', () => {

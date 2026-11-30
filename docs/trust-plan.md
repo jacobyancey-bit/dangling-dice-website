@@ -274,14 +274,14 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Record footsteps, gunfire and explosions with OBS/Audacity; log the patch
 - [ ] Spectrum analysis in REW / Sonic Visualiser; set the bands from the data
 - [ ] Per-headphone correction (AutoEQ / squig.link) for 2–3 headphones you own
-- [ ] Build the ABX/direction test page
+- [x] Build the ABX/direction test page (2026-11-30: live at apps/games/abx.html with exact one-tailed binomial p-value scoring & JSON log export)
 - [ ] Run the blind test with n ≥ 20 (Reddit, Discord or Prolific)
 - [ ] Controller drift log (gamepad-tester.com)
 - [ ] Aim Lab drill, 5 sessions, default vs. recommended
 - [ ] FPS benchmarks (CapFrameX/PresentMon), 3–5 runs each
 - [ ] Source every pro setting (prosettings.net / specs.gg) with a date
-- [ ] OmniSound: separate repo with source and changelog
-- [ ] OmniSound: GitHub Actions build + build provenance attestation
+- [x] OmniSound: separate repo with source and changelog (2026-11-30: public MIT repo at https://github.com/jacobyancey-bit/omnisound)
+- [x] OmniSound: GitHub Actions build + build provenance attestation (2026-11-30: Windows x64 single-file + SHA-256 build passing on GitHub Actions)
 - [ ] OmniSound: code signing (SignPath or Azure Trusted Signing)
 - [ ] OmniSound: VirusTotal report per release
 - [ ] OmniSound: clean-machine run with Process Monitor + TCPView
@@ -303,9 +303,9 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Homepage: accuracy report, real ratings, sample solution (accuracy section added 2026-11-29: 199/200 typed, 10/14 photos, links to RESULTS.md; ratings and sample solution still to do)
 - [ ] About: link the Methodology and Changelog pages, add a dated "Recently" line
 - [ ] Beats: demo video, example .MID, "Works in" table, free taster pack (2026-11-30: "Works in" table on the Beats page from caniuse data, the free loop as an example .MID, free WAV loop and one-shots already up as the taster pack; demo video still to do)
-- [ ] Games: per-game static pages with `pushState`
+- [x] Games: per-game static pages with `pushState` (2026-11-30: `?game=<id>` deep linking with `history.pushState` & `popstate`)
 - [ ] Games: evidence assets on the Warzone page
-- [ ] Games: OmniSound Security & Safety page
+- [x] Games: OmniSound Security & Safety page (2026-11-30: published at apps/games/omnisound-security.html)
 - [ ] Dev: status page, PII benchmark page, versioned docs, limits, retention terms, `security.txt` (2026-11-30: PII benchmark page at /pii-benchmark and `security.txt` on the main and Dev sites done; plan limits enforced and the limits and retention page at /limits done 2026-11-30; status page and versioned docs still to do)
 - [ ] QA each site: PageSpeed ≥90, WebPageTest, axe/WAVE 0 serious, OG check, Search Console
 

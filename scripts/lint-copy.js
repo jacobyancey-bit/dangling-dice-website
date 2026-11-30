@@ -48,6 +48,7 @@ export const FILES = [
   'apps/beats/index.html',
   'apps/games/index.html',
   'apps/games/abx.html',
+  'apps/games/omnisound-security.html',
   'apps/dev/index.html',
   'apps/dev/pii-benchmark.html',
   'apps/dev/schema-benchmark.html',
