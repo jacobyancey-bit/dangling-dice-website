@@ -60,6 +60,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@stoplight/spectral-cli": "6.17.1",
+    "jsqr": "1.4.0",
     "sharp": "^0.35.5"
   }
 }
