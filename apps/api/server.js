@@ -104,7 +104,10 @@ app.use(
         defaultSrc: ["'self'"],
         baseUri: ["'self'"],
         objectSrc: ["'none'"],
+        frameAncestors: ["'self'"],
         formAction: ["'self'", 'https://buttondown.com'],
+        workerSrc: ["'self'", 'blob:'],
+        manifestSrc: ["'self'"],
         scriptSrc: [
           "'self'",
           "'unsafe-inline'",
@@ -147,6 +150,7 @@ app.use(
         upgradeInsecureRequests: [],
       },
     },
+    hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
