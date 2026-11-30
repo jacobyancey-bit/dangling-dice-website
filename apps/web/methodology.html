@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-site="web">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>How we test | Dangling Dice Studios</title>
+  <meta name="description" content="How Dangling Dice Studios tests what it claims: the method, the dated results and what hasn't been tested yet, for Tutor Math Solver, Dangling Beats, the developer APIs and the game settings." />
+  <link rel="canonical" href="https://dangling-dice-studios.com/methodology" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dangling-dice-studios.com/methodology" />
+  <meta property="og:title" content="How we test | Dangling Dice Studios" />
+  <meta property="og:description" content="The method, dated results and open gaps behind every claim on the site." />
+  <meta property="og:image" content="https://dangling-dice-studios.com/images/banner.jpg" />
+  <meta name="theme-color" content="#0A0B0B" />
+  <link rel="icon" type="image/png" href="/images/logo.png" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body class="dds">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- dds-shell:start -->
+  <header class="dds-shell" data-dds-shell="web">
+    <div class="dds-shell-inner">
+      <a class="dds-shell-brand" href="/">
+        <svg class="icon icon-dice-1 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M12 12h.01" /></svg>
+        <span class="dds-shell-name">Dangling Dice Studios</span>
+      </a>
+      <nav class="dds-shell-nav" aria-label="Studio subdomains">
+        <a class="dds-shell-link" href="/" aria-current="page">Studio</a><a class="dds-shell-link" href="https://beats.dangling-dice-studios.com/">Beats</a><a class="dds-shell-link" href="https://games.dangling-dice-studios.com/">Games</a><a class="dds-shell-link" href="https://dev.dangling-dice-studios.com/">Dev</a><a class="dds-shell-link" href="/#apps">Get the apps</a>
+        <div class="dds-shell-more">
+          <button type="button" class="dds-shell-link dds-shell-more-btn" aria-expanded="false" aria-controls="ddsShellMoreMenu">More<svg class="icon icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button>
+          <div class="dds-shell-menu" id="ddsShellMoreMenu" hidden><a class="dds-shell-menu-item" href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>Discord</span><span class="dds-sr-only"> (opens in a new tab)</span></a><a class="dds-shell-menu-item" href="https://www.youtube.com/@danglingdicestudios" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>YouTube</span><span class="dds-sr-only"> (opens in a new tab)</span></a></div>
+        </div>
+      </nav>
+      <div class="dds-shell-actions">
+        <span id="ddsShellStaffSlot" class="dds-shell-staff-slot"></span>
+        <a class="dds-shell-cta" href="https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&#38;utm_source=website&#38;utm_campaign=nav_cta" target="_blank" rel="noopener noreferrer">Get the app<span class="dds-sr-only">: Tutor Math Solver on Google Play (opens in a new tab)</span></a>
+        <button type="button" class="dds-shell-icon-btn dds-shell-menu-btn" aria-expanded="false" aria-controls="ddsShellMobileMenu" aria-label="Open menu"><svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
+      </div>
+    </div>
+    <div class="dds-shell-mobile" id="ddsShellMobileMenu" hidden>
+      <nav aria-label="Studio subdomains (mobile)"><a class="dds-shell-menu-item" href="/" aria-current="page"><span>Studio</span></a><a class="dds-shell-menu-item" href="https://beats.dangling-dice-studios.com/"><span>Beats</span></a><a class="dds-shell-menu-item" href="https://games.dangling-dice-studios.com/"><span>Games</span></a><a class="dds-shell-menu-item" href="https://dev.dangling-dice-studios.com/"><span>Dev</span></a><a class="dds-shell-menu-item" href="/#apps"><span>Get the apps</span></a></nav>
+      <div class="dds-shell-mobile-divider"></div>
+      <a class="dds-shell-menu-item" href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>Discord</span><span class="dds-sr-only"> (opens in a new tab)</span></a><a class="dds-shell-menu-item" href="https://www.youtube.com/@danglingdicestudios" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>YouTube</span><span class="dds-sr-only"> (opens in a new tab)</span></a>
+    </div>
+  </header>
+  <!-- dds-shell:end -->
+  <main id="main" class="container panel-section legal">
+    <h1>How we test</h1>
+    <p>
+      Every claim on this site should be something we've tested, with the date we tested it. This page says how we
+      test each product, what we found, and what we haven't tested yet. When something we said turns out to be wrong,
+      it goes in the <a href="/corrections">corrections log</a>. What changed and when is in the
+      <a href="/changelog">changelog</a>.
+    </p>
+
+    <section aria-labelledby="m-rules">
+      <h2 id="m-rules">The rules we follow</h2>
+      <ul>
+        <li>We don't claim what we haven't tested. Untested things are labelled untested.</li>
+        <li>Results carry a date and say which version was tested.</li>
+        <li>We publish the method, the full results and the misses, not just the headline number.</li>
+        <li>Tests run on the same version you use: the same app version, the same code that serves the site, the real files you download.</li>
+        <li>On every change to the sites, automated checks run before anything is published: unit tests, browser tests in the engines behind Chrome, Firefox and Safari, a check that the API documentation still matches the API, and a check that blocks words we can't back up, like "guaranteed".</li> <!-- lint-copy-allow: names the banned word as an example of what the lint blocks -->
+      </ul>
+    </section>
+
+    <section aria-labelledby="m-tutor">
+      <h2 id="m-tutor">Tutor Math Solver</h2>
+      <h3>What we test</h3>
+      <p>
+        Whether the final answer is right. We wrote 200 math problems across 14 topics, from arithmetic and fractions
+        through quadratics, logarithms, geometry, word problems and calculus, following the chapter topics of the
+        OpenStax algebra and calculus textbooks. The answer to each was worked out by a computer algebra system
+        (SymPy), not by hand. We also drew 14 of the problems as handwritten photos.
+      </p>
+      <h3>How</h3>
+      <p>
+        Each problem goes to the same version of the Tutor that students use, with an empty cache, the way the app
+        sends it. A scoring program compares the final answer with the answer key: numbers within rounding, solution
+        sets exactly, expressions algebraically. Answers it can't read are checked by hand, and we say how many were.
+      </p>
+      <h3>Result, 29 November 2026</h3>
+      <ul>
+        <li><strong>Typed problems:</strong> 199 of 200 fully correct. The one miss swapped x and y in a pair of equations.</li>
+        <li><strong>Handwritten photos:</strong> 10 of 14 correct. Reading handwriting is the weaker part, and photo results vary more from run to run.</li>
+        <li>3 answers were scored by hand because the scorer couldn't read their format.</li>
+      </ul>
+      <p>
+        <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/tutor-accuracy/RESULTS.md" target="_blank" rel="noopener noreferrer">Every problem and result<span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
+      <h3>Not tested yet</h3>
+      <p>Runs on a range of real Android phones, and sessions with students using the app.</p>
+    </section>
+
+    <section aria-labelledby="m-beats">
+      <h2 id="m-beats">Dangling Beats</h2>
+      <h3>What we test, and the results</h3>
+      <ul>
+        <li><strong>Timing:</strong> we record a kick on every beat with Beats' own recorder and measure each one. At 120 BPM over 64 seconds, the tempo had drifted 0.02 ms by the end, and no beat landed more than 0.03 ms off. At 85 BPM the drift was 0.03 ms and the largest wobble 0.26 ms. Both are far below the few milliseconds anyone can hear.</li>
+        <li><strong>MIDI files:</strong> every export is read back with mido, an independent MIDI library, to check notes, lengths, tempo, and that drums are on channel 10.</li>
+        <li><strong>Browser support:</strong> the "Works in" table on the Beats page comes from caniuse data for the browser features Beats uses. Automated tests run Beats in the engines behind Chrome, Firefox and Safari.</li>
+        <li><strong>Sound licences:</strong> every bundled sound was matched to its source. Every drum sound is now generated by our own code, and the one sound set we use from someone else is credited as its licence requires.</li>
+      </ul>
+      <p>These checks ran on 29 and 30 November 2026.
+        <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/beats/README.md" target="_blank" rel="noopener noreferrer">How the checks work<span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
+      <h3>Not tested yet</h3>
+      <p>Real iPhones, iPads and Android phones, the delay between pressing a key and hearing the sound, sessions with producers, and a listen to the new drum sounds on real speakers.</p>
+    </section>
+
+    <section aria-labelledby="m-dev">
+      <h2 id="m-dev">Developer APIs</h2>
+      <ul>
+        <li><strong>Personal-data redactor:</strong> measured on 100,000 labelled documents and compared with Microsoft Presidio, including where it misses. <a href="https://dev.dangling-dice-studios.com/pii-benchmark">Results from 30 November 2026</a>.</li>
+        <li><strong>API documentation:</strong> the example responses are real responses from the API, for every endpoint that runs without a database or an outside service (34 of the 42), and a check fails if the API stops returning them.</li>
+        <li><strong>Plan limits:</strong> automated tests check each plan's per-minute limit and monthly quota. <a href="https://dev.dangling-dice-studios.com/limits">The limits and what we keep</a>.</li>
+      </ul>
+      <h3>Not tested yet</h3>
+      <p>A load test, a security scan by someone outside the studio, a public uptime page, and the schema converter on a large set of real-world JSON.</p>
+    </section>
+
+    <section aria-labelledby="m-games">
+      <h2 id="m-games">Game settings</h2>
+      <p>
+        Nothing on the games site has been tested yet. The EQ curves and settings are starting points, and each game's
+        page says "Untested starting point" until it has been.
+      </p>
+      <h3>How we'll test them</h3>
+      <p>
+        Record footsteps, gunfire and explosions in each game, measure where their sound sits in frequency, set the
+        EQ from that data, then run a blind listening test with at least 20 people. Warzone comes first. Results will be
+        published with the date and the game version tested.
+      </p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/changelog">Changelog</a>
+        <a href="/corrections">Corrections</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+      <p class="muted small">&copy; 2026 Dangling Dice Studios</p>
+    </div>
+  </footer>
+  <script type="module" src="/js/page.js"></script>
+</body>
+</html>

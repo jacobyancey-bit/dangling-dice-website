@@ -294,7 +294,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Real status page (UptimeRobot / Better Stack)
 - [ ] k6 load + rate-limit test
 - [ ] OWASP ZAP baseline scan
-- [x] Spectral lint on the OpenAPI spec; replace the docs examples with real responses (2026-11-30: Spectral runs in CI; 55 operations have real captured responses, checked against the API in CI; 7 that need a database, Stripe, R2 or the internet keep hand-written docs)
+- [x] Spectral lint on the OpenAPI spec; replace the docs examples with real responses (2026-11-30: Spectral runs in CI; 34 of the 42 endpoints in openapi.json (55 operations across all six specs) have real captured responses, checked against the API in CI; 8 that need a database, Stripe, R2 or the internet, report live connections, or return an image keep hand-written docs)
 
 ## Phase 3: Publish the evidence
 - [ ] Methodology page
