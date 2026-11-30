@@ -12,6 +12,8 @@ import {
 } from '@dangling-dice/shared';
 import { GAMES_CATALOG, ACCESSORIES_CATALOG, SOFTWARE_GUIDE, AUDIO_SETUPS, EVIDENCE_LABELS } from './gameData.js';
 import { formatGain, bandLabel, apoConfigText, sonarValues, dolbyApproxValues } from './eq.js';
+import { analyzeRestingSamples, analyzeCircularitySamples, compareDeadzoneToGame } from './stickDrift.js';
+import { computeCompositeResponse, createEqPreviewPlayer } from './eqAudio.js';
 
 // Swap <span data-icon> placeholders for stroke icons before any handlers run
 hydrateIcons();
@@ -257,6 +259,7 @@ function redrawCharts() {
   const game = currentGame();
   drawEqCurve(document.getElementById('heroEqCanvas'), game.audioProfile.bands);
   if (activeDashboardTab === 'audio') drawEqCurve(document.getElementById('eqCanvas'), game.audioProfile.bands);
+  drawStickCanvases();
 }
 
 // Test status pill: every profile says honestly whether it has been tested yet
@@ -868,6 +871,7 @@ window.selectGame = function (gameId, { scroll = true } = {}) {
   renderGameChips();
   renderHeroEq();
   renderGameDashboard();
+  syncDiagnosticsToGame();
   document.querySelectorAll('.game-card').forEach((card) => {
     card.classList.toggle('is-selected', card.querySelector('.game-card-link')?.getAttribute('onclick')?.includes(`'${gameId}'`) || false);
   });
@@ -1284,12 +1288,401 @@ document.getElementById('heroEqDownloadBtn')?.addEventListener('click', () => wi
 // Dashboard tabs: arrow keys / Home / End (delegated, survives re-renders)
 initTabKeyboard(document.getElementById('gameDashboardSection'));
 
+// ============================================================================
+// Hardware & EQ Diagnostics (Gamepad API stick drift + Web Audio biquad A/B)
+// ============================================================================
+const diagState = {
+  gamepadIndex: null,
+  pollRaf: 0,
+  left: { x: 0, y: 0 },
+  right: { x: 0, y: 0 },
+  measuringDrift: false,
+  driftEndAt: 0,
+  leftRestSamples: [],
+  rightRestSamples: [],
+  leftRestResult: null,
+  rightRestResult: null,
+  circularityActive: false,
+  leftCircSamples: [],
+  rightCircSamples: [],
+  eqPlayer: null,
+  eqPlaying: false,
+  eqActive: true,
+  eqSignal: 'footstep',
+};
+
+function drawStickPlot(canvas, pos, restResult, circSamples) {
+  if (!canvas) return;
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name) => styles.getPropertyValue(name).trim();
+  const accent = token('--dds-accent');
+  const grid = token('--dds-border-color');
+  const axis = token('--dds-border-control');
+  const ink = token('--dds-ink');
+  const muted = token('--dds-ink-muted');
+
+  const size = canvas.clientWidth || canvas.width || 180;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(size * dpr);
+  canvas.height = Math.round(size * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size / 2 - 12;
+
+  // Outer unit circle & 50% guide ring
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = axis;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = grid;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Crosshair axes
+  ctx.beginPath();
+  ctx.moveTo(cx - radius, cy);
+  ctx.lineTo(cx + radius, cy);
+  ctx.moveTo(cx, cy - radius);
+  ctx.lineTo(cx, cy + radius);
+  ctx.stroke();
+
+  // Recommended deadzone ring (after resting drift test)
+  if (restResult && restResult.recommendedDeadzone > 0) {
+    const dzR = Math.min(1, restResult.recommendedDeadzone) * radius;
+    ctx.beginPath();
+    ctx.arc(cx, cy, dzR, 0, Math.PI * 2);
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Circularity trace dots
+  if (circSamples.length > 0) {
+    ctx.fillStyle = muted;
+    ctx.globalAlpha = 0.65;
+    for (let i = 0; i < circSamples.length; i++) {
+      const s = circSamples[i];
+      const sx = cx + Math.max(-1.05, Math.min(1.05, s.x)) * radius;
+      const sy = cy + Math.max(-1.05, Math.min(1.05, s.y)) * radius;
+      ctx.fillRect(sx - 1, sy - 1, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Current stick vector & dot
+  const px = cx + Math.max(-1.05, Math.min(1.05, pos.x)) * radius;
+  const py = cy + Math.max(-1.05, Math.min(1.05, pos.y)) * radius;
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(px, py);
+  ctx.stroke();
+
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.arc(px, py, 4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawStickCanvases() {
+  drawStickPlot(
+    document.getElementById('leftStickCanvas'),
+    diagState.left,
+    diagState.leftRestResult,
+    diagState.leftCircSamples
+  );
+  drawStickPlot(
+    document.getElementById('rightStickCanvas'),
+    diagState.right,
+    diagState.rightRestResult,
+    diagState.rightCircSamples
+  );
+}
+
+function updateDriftComparisonUi() {
+  const compareEl = document.getElementById('driftGameCompare');
+  if (!compareEl) return;
+  const game = currentGame();
+  const cp = game.controllerProfile;
+  if (!diagState.leftRestResult && !diagState.rightRestResult) {
+    compareEl.textContent = `Release both sticks and run the 3-second resting test to compare your measured drift against ${game.shortName}'s inner deadzone (${cp.rightStickDeadzoneMin}).`;
+    return;
+  }
+  const rightDz = diagState.rightRestResult ? diagState.rightRestResult.recommendedDeadzone : 0.02;
+  const leftDz = diagState.leftRestResult ? diagState.leftRestResult.recommendedDeadzone : 0.02;
+  const rightMsg = compareDeadzoneToGame(rightDz, cp.rightStickDeadzoneMin);
+  const leftMsg = compareDeadzoneToGame(leftDz, cp.leftStickDeadzoneMin);
+  compareEl.textContent = `${game.shortName} — Right stick: ${rightMsg} Left stick: ${leftMsg}`;
+}
+
+function syncDiagnosticsToGame() {
+  const game = currentGame();
+  const ap = game.audioProfile;
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set('eqTesterGameName', game.title);
+  set('eqTesterProfileName', ap.profileName);
+
+  const resp = computeCompositeResponse(ap.bands);
+  set('eqPeakBoostReadout', `${resp.maxBoostBand.freq} (${formatGain(resp.maxBoostBand.gain)})`);
+  set('eqDeepestCutReadout', `${resp.maxCutBand.freq} (${formatGain(resp.maxCutBand.gain)})`);
+  set('eqPreampReadout', `${resp.preampDb.toFixed(1)} dB`);
+
+  if (diagState.eqPlayer) {
+    diagState.eqPlayer.setBands(ap.bands);
+  }
+  updateDriftComparisonUi();
+}
+
+function setGamepadConnectedUi(gamepad) {
+  const tag = document.getElementById('gamepadStatusTag');
+  const nameEl = document.getElementById('gamepadNameText');
+  const measureBtn = document.getElementById('measureDriftBtn');
+  const circBtn = document.getElementById('circularityToggleBtn');
+  const resetBtn = document.getElementById('resetDriftBtn');
+  const connected = Boolean(gamepad);
+
+  if (tag) tag.textContent = connected ? 'Connected' : 'No controller';
+  if (nameEl) {
+    nameEl.textContent = connected
+      ? `${gamepad.id} (${gamepad.axes.length} axes)`
+      : 'Plug in a controller (USB or Bluetooth) and press any button to wake the browser Gamepad API.';
+  }
+  if (measureBtn) measureBtn.disabled = !connected;
+  if (circBtn) circBtn.disabled = !connected;
+  if (resetBtn) resetBtn.disabled = !connected;
+}
+
+function pollGamepadFrame() {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+  const pad = pads.find((p) => p.index === diagState.gamepadIndex) || pads[0] || null;
+  if (!pad) {
+    diagState.gamepadIndex = null;
+    diagState.pollRaf = 0;
+    setGamepadConnectedUi(null);
+    return;
+  }
+
+  diagState.gamepadIndex = pad.index;
+  const lx = Number(pad.axes[0]) || 0;
+  const ly = Number(pad.axes[1]) || 0;
+  const rx = Number(pad.axes[2]) || 0;
+  const ry = Number(pad.axes[3]) || 0;
+  diagState.left = { x: lx, y: ly };
+  diagState.right = { x: rx, y: ry };
+
+  const leftCoords = document.getElementById('leftStickCoords');
+  const rightCoords = document.getElementById('rightStickCoords');
+  if (leftCoords) leftCoords.textContent = `${lx.toFixed(3)}, ${ly.toFixed(3)}`;
+  if (rightCoords) rightCoords.textContent = `${rx.toFixed(3)}, ${ry.toFixed(3)}`;
+
+  // 3-second resting drift capture
+  if (diagState.measuringDrift) {
+    diagState.leftRestSamples.push({ x: lx, y: ly });
+    diagState.rightRestSamples.push({ x: rx, y: ry });
+    const remainingMs = diagState.driftEndAt - performance.now();
+    const btn = document.getElementById('measureDriftBtn');
+    if (remainingMs <= 0) {
+      diagState.measuringDrift = false;
+      diagState.leftRestResult = analyzeRestingSamples(diagState.leftRestSamples);
+      diagState.rightRestResult = analyzeRestingSamples(diagState.rightRestSamples);
+      if (btn) btn.textContent = 'Measure resting drift (3s)';
+      const fmt = (r) => `${(r.peakRadial * 100).toFixed(1)}% · DZ ${r.recommendedDeadzone.toFixed(2)} (${r.severity})`;
+      const leftOut = document.getElementById('leftDriftReadout');
+      const rightOut = document.getElementById('rightDriftReadout');
+      if (leftOut) leftOut.textContent = fmt(diagState.leftRestResult);
+      if (rightOut) rightOut.textContent = fmt(diagState.rightRestResult);
+      updateDriftComparisonUi();
+    } else if (btn) {
+      btn.textContent = `Hands off sticks… ${(remainingMs / 1000).toFixed(1)}s`;
+    }
+  }
+
+  // Outer-ring circularity trace
+  if (diagState.circularityActive) {
+    if (Math.hypot(lx, ly) > 0.7 && diagState.leftCircSamples.length < 1800) {
+      diagState.leftCircSamples.push({ x: lx, y: ly });
+    }
+    if (Math.hypot(rx, ry) > 0.7 && diagState.rightCircSamples.length < 1800) {
+      diagState.rightCircSamples.push({ x: rx, y: ry });
+    }
+    const leftC = analyzeCircularitySamples(diagState.leftCircSamples);
+    const rightC = analyzeCircularitySamples(diagState.rightCircSamples);
+    const circOut = document.getElementById('circularityReadout');
+    if (circOut) {
+      const lTxt = leftC.coveragePct > 0 ? `L ${leftC.avgErrorPct.toFixed(1)}% (${leftC.coveragePct}%)` : 'L —';
+      const rTxt = rightC.coveragePct > 0 ? `R ${rightC.avgErrorPct.toFixed(1)}% (${rightC.coveragePct}%)` : 'R —';
+      circOut.textContent = `${lTxt} · ${rTxt}`;
+    }
+  }
+
+  drawStickCanvases();
+  diagState.pollRaf = requestAnimationFrame(pollGamepadFrame);
+}
+
+function startGamepadPolling(pad) {
+  if (!pad) return;
+  diagState.gamepadIndex = pad.index;
+  setGamepadConnectedUi(pad);
+  if (!diagState.pollRaf) {
+    diagState.pollRaf = requestAnimationFrame(pollGamepadFrame);
+  }
+}
+
+function updateEqTesterUi() {
+  const playBtn = document.getElementById('eqPlayToggleBtn');
+  const bypassBtn = document.getElementById('eqBypassToggleBtn');
+  const stateTag = document.getElementById('eqTesterStateTag');
+  const footstepBtn = document.getElementById('eqSignalFootstepBtn');
+  const pinkBtn = document.getElementById('eqSignalPinkBtn');
+
+  if (playBtn) {
+    playBtn.setAttribute('aria-pressed', String(diagState.eqPlaying));
+    playBtn.innerHTML = `${icon('headphones')}${diagState.eqPlaying ? 'Stop test signal' : 'Play test signal'}`;
+  }
+  if (bypassBtn) {
+    bypassBtn.setAttribute('aria-pressed', String(diagState.eqActive));
+    bypassBtn.classList.toggle('active', diagState.eqActive);
+    bypassBtn.textContent = diagState.eqActive ? 'EQ active' : 'Flat bypass';
+  }
+  if (stateTag) {
+    stateTag.textContent = !diagState.eqPlaying ? 'Stopped' : diagState.eqActive ? 'EQ active' : 'Flat bypass';
+  }
+  if (footstepBtn) {
+    const active = diagState.eqSignal === 'footstep';
+    footstepBtn.classList.toggle('active', active);
+    footstepBtn.setAttribute('aria-pressed', String(active));
+  }
+  if (pinkBtn) {
+    const active = diagState.eqSignal === 'pink';
+    pinkBtn.classList.toggle('active', active);
+    pinkBtn.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function initDiagnosticsSection() {
+  drawStickCanvases();
+  syncDiagnosticsToGame();
+  updateEqTesterUi();
+
+  window.addEventListener('gamepadconnected', (e) => startGamepadPolling(e.gamepad));
+  window.addEventListener('gamepaddisconnected', () => {
+    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+    if (pads.length > 0) {
+      startGamepadPolling(pads[0]);
+    } else {
+      cancelAnimationFrame(diagState.pollRaf);
+      diagState.pollRaf = 0;
+      diagState.gamepadIndex = null;
+      setGamepadConnectedUi(null);
+    }
+  });
+
+  // Pick up an already-connected gamepad if the browser exposes it
+  const initialPads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+  if (initialPads.length > 0) startGamepadPolling(initialPads[0]);
+
+  document.getElementById('measureDriftBtn')?.addEventListener('click', () => {
+    if (diagState.measuringDrift) return;
+    diagState.leftRestSamples = [];
+    diagState.rightRestSamples = [];
+    diagState.measuringDrift = true;
+    diagState.driftEndAt = performance.now() + 3000;
+  });
+
+  document.getElementById('circularityToggleBtn')?.addEventListener('click', (e) => {
+    diagState.circularityActive = !diagState.circularityActive;
+    const btn = e.currentTarget;
+    btn.classList.toggle('active', diagState.circularityActive);
+    btn.setAttribute('aria-pressed', String(diagState.circularityActive));
+    btn.textContent = diagState.circularityActive ? 'Stop circularity trace' : 'Circularity trace';
+  });
+
+  document.getElementById('resetDriftBtn')?.addEventListener('click', () => {
+    diagState.measuringDrift = false;
+    diagState.circularityActive = false;
+    diagState.leftRestSamples = [];
+    diagState.rightRestSamples = [];
+    diagState.leftRestResult = null;
+    diagState.rightRestResult = null;
+    diagState.leftCircSamples = [];
+    diagState.rightCircSamples = [];
+    const circBtn = document.getElementById('circularityToggleBtn');
+    if (circBtn) {
+      circBtn.classList.remove('active');
+      circBtn.setAttribute('aria-pressed', 'false');
+      circBtn.textContent = 'Circularity trace';
+    }
+    const leftOut = document.getElementById('leftDriftReadout');
+    const rightOut = document.getElementById('rightDriftReadout');
+    const circOut = document.getElementById('circularityReadout');
+    if (leftOut) leftOut.textContent = '—';
+    if (rightOut) rightOut.textContent = '—';
+    if (circOut) circOut.textContent = '—';
+    updateDriftComparisonUi();
+    drawStickCanvases();
+  });
+
+  document.getElementById('eqPlayToggleBtn')?.addEventListener('click', async () => {
+    try {
+      if (!diagState.eqPlayer) {
+        diagState.eqPlayer = createEqPreviewPlayer();
+      }
+      if (diagState.eqPlaying) {
+        diagState.eqPlayer.stop();
+        diagState.eqPlaying = false;
+      } else {
+        diagState.eqPlayer.setEqActive(diagState.eqActive);
+        await diagState.eqPlayer.start(currentGame().audioProfile.bands, diagState.eqSignal);
+        diagState.eqPlaying = true;
+      }
+      updateEqTesterUi();
+    } catch (err) {
+      showToast('Web Audio playback is unavailable in this browser.', 'error');
+    }
+  });
+
+  document.getElementById('eqBypassToggleBtn')?.addEventListener('click', () => {
+    diagState.eqActive = !diagState.eqActive;
+    if (diagState.eqPlayer) {
+      diagState.eqPlayer.setEqActive(diagState.eqActive);
+    }
+    updateEqTesterUi();
+  });
+
+  const setSignalMode = (mode) => {
+    diagState.eqSignal = mode;
+    if (diagState.eqPlayer && diagState.eqPlaying) {
+      diagState.eqPlayer.setSignalMode(mode);
+    }
+    updateEqTesterUi();
+  };
+  document.getElementById('eqSignalFootstepBtn')?.addEventListener('click', () => setSignalMode('footstep'));
+  document.getElementById('eqSignalPinkBtn')?.addEventListener('click', () => setSignalMode('pink'));
+}
+
 // App Startup
 document.addEventListener('DOMContentLoaded', () => {
   renderGameChips();
   renderHeroEq();
   renderGamesCatalog('');
   renderGameDashboard();
+  initDiagnosticsSection();
   renderSoftwareGuide();
   renderAudioSetupWizard();
   renderMasterAccessories('all');
