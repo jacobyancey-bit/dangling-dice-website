@@ -38,6 +38,9 @@ jobs:
       - name: Link audit (anchors, /go/ slugs, local files)
         run: npm run lint:links
 
+      - name: OpenAPI lint (Spectral)
+        run: npm run lint:openapi
+
       - name: Build all four sites
         run: npm run build
 

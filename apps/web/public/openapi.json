@@ -124,6 +124,7 @@
         "operationId": "inferSchemaFromJson",
         "tags": ["Schema Engine"],
         "summary": "Infer Zod, TypeScript, JSON Schema, and Postgres DDL from JSON",
+        "description": "Reads a JSON object, array or JSON string and returns four matching definitions for it: a TypeScript interface, a Zod schema, a JSON Schema (draft 2020-12) and a PostgreSQL CREATE TABLE statement. Nested objects become their own types. `rootName` names the root type (default `RootRecord`).",
         "requestBody": {
           "required": true,
           "content": {
@@ -153,6 +154,7 @@
         "operationId": "convertSqlToTypeScript",
         "tags": ["Schema Engine"],
         "summary": "Convert SQL CREATE TABLE DDL into TypeScript interfaces and Zod schemas",
+        "description": "Parses the first CREATE TABLE statement in `sqlDdl` and returns its columns with a TypeScript interface and a Zod schema. Column nullability follows NOT NULL. Returns 400 if no CREATE TABLE statement or column can be parsed.",
         "requestBody": {
           "required": true,
           "content": {
@@ -180,6 +182,7 @@
         "operationId": "inspectDatabaseConnectionUri",
         "tags": ["Schema Engine"],
         "summary": "Validate MongoDB, PostgreSQL, or Redis connection strings and RFC-3986 encode credentials",
+        "description": "Splits a database connection string into protocol, engine, host, port, database name and username, and reports whether a password is present without returning it. Returns the URI with the username and password percent-encoded, a ready-made environment variable line, and warnings (for example a port on a `mongodb+srv` URI). Nothing is connected to.",
         "requestBody": {
           "required": true,
           "content": {
@@ -207,6 +210,7 @@
         "operationId": "calculateLoanAmortization",
         "tags": ["Finance Engine"],
         "summary": "Generate penny-accurate monthly loan amortization schedule",
+        "description": "Computes the fixed monthly payment for a loan and the full month-by-month schedule of principal, interest and remaining balance, rounded to the cent. The last payment absorbs any rounding so the balance ends at exactly zero. `termMonths` defaults to 360; `termYears` is also accepted.",
         "requestBody": {
           "required": true,
           "content": {
@@ -233,6 +237,7 @@
         "operationId": "simulateExtraLoanPayments",
         "tags": ["Finance Engine"],
         "summary": "Compare baseline loan against accelerated payoff with extra payments",
+        "description": "Runs the same loan twice, without and with a fixed extra amount each month (`extraMonthlyPayment`), and returns both schedules with the interest saved and months saved.",
         "requestBody": {
           "required": true,
           "content": {
@@ -244,8 +249,7 @@
                   "principal": { "type": "number", "example": 350000 },
                   "annualRatePercent": { "type": "number", "example": 6.5 },
                   "termMonths": { "type": "integer", "example": 360 },
-                  "extraMonthlyPayment": { "type": "number", "default": 300 },
-                  "oneTimeExtraPayment": { "type": "number", "default": 5000 }
+                  "extraMonthlyPayment": { "type": "number", "default": 300 }
                 }
               }
             }
@@ -260,7 +264,8 @@
       "post": {
         "operationId": "calculateCashFlowMetrics",
         "tags": ["Finance Engine"],
-        "summary": "Compute Net Present Value (NPV), Internal Rate of Return (IRR), ROI, and Payback Period",
+        "summary": "Compute Net Present Value (NPV), Internal Rate of Return (IRR), and Payback Period",
+        "description": "Computes net present value, internal rate of return (Newton's method; `null` when it doesn't converge or the flows don't change sign), payback period and total net cash flow for a series of period cash flows. `initialInvestment`, if given, is added as a negative first flow. `discountRatePercent` defaults to 8.",
         "requestBody": {
           "required": true,
           "content": {
@@ -291,6 +296,7 @@
         "operationId": "calculateSoftwareProjectScope",
         "tags": ["Finance Engine"],
         "summary": "Calculate software engineering hours, cost brackets, and 50% deposit (Code_Craft Engine)",
+        "description": "Estimates an hour range and cost range for a software project from a category baseline (website, full-stack, mobile app, e-commerce or custom integration), adjusted for brand assets, written content, domain setup and design preference. Returns each adjustment applied and a deposit amount. `hourlyRateUsd` defaults to 80. These are rule-of-thumb estimates, not a quote.",
         "requestBody": {
           "required": true,
           "content": {
@@ -328,6 +334,7 @@
         "operationId": "calculateParcelMetrics",
         "tags": ["Geo & Network Engine"],
         "summary": "Calculate polygon acreage, square feet, hectares, perimeter, and centroid",
+        "description": "Computes the area (square meters, square feet, acres, hectares), perimeter and bounding box of a polygon given as `[lng, lat]` pairs or `{lat, lng}` objects, on a spherical Earth model. The `centroid` is the average of the vertices. At least 3 distinct vertices are required; a repeated closing vertex is ignored.",
         "requestBody": {
           "required": true,
           "content": {
@@ -364,6 +371,7 @@
         "operationId": "calculateDistanceAndBearing",
         "tags": ["Geo & Network Engine"],
         "summary": "Compute Haversine distance, compass bearing, and midpoint between two coordinates",
+        "description": "Computes the great-circle (haversine) distance between two points on a spherical Earth, in meters, kilometers, miles and feet, with the initial compass bearing and the midpoint. Points can be `{lat, lng}`, `{lat, lon}`, `[lng, lat]`, or `lat1`/`lon1`/`lat2`/`lon2` fields.",
         "requestBody": {
           "required": true,
           "content": {
@@ -403,6 +411,7 @@
         "operationId": "generateWireGuardTunnelConfig",
         "tags": ["Geo & Network Engine"],
         "summary": "Generate deterministic WireGuard client .conf and server peer snippets (Dangling Dice VPN)",
+        "description": "Builds the text of a WireGuard client config and the matching server peer block from a client name, endpoint and peer number (client address `10.66.66.<peerIndex>/32`). It generates no keys: the private and public keys are left as placeholders to fill in with keys you generate yourself (for example with `wg genkey`).",
         "requestBody": {
           "required": true,
           "content": {
@@ -429,6 +438,7 @@
         "operationId": "buildDocScannerSession",
         "tags": ["Geo & Network Engine"],
         "summary": "Generate Android DocScanner deep links and QR webhook upload payloads",
+        "description": "Builds a `docscan://` deep link (also returned as the QR payload) carrying a session ID, an upload callback URL and an optional document title, and names the page format (US Letter, A4 or custom) from the first page's size. `estimatedFileSizeKb` is a flat 145 KB per page.",
         "requestBody": {
           "required": true,
           "content": {
@@ -455,6 +465,7 @@
         "operationId": "redactPiiText",
         "tags": ["Privacy Engine"],
         "summary": "Sanitize PII (Emails, SSNs, Luhn-checked Credit Cards, Phones, IPs, API Keys)",
+        "description": "Finds and replaces six kinds of personal data in text: email addresses, phone numbers (US formats), US Social Security numbers, card numbers that pass the Luhn check, IPv4 addresses, and API keys with known prefixes (`sk_live_`, `ghp_`, `AIza` and others). `mode` is `placeholder` (default), `mask` or `hash`; `categories` limits the types. It doesn't detect names, street addresses or dates. Accuracy per type is published at https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/pii-benchmark/RESULTS.md.",
         "requestBody": {
           "required": true,
           "content": {
@@ -483,6 +494,7 @@
         "operationId": "maskSensitiveJsonPayload",
         "tags": ["Privacy Engine"],
         "summary": "Recursively mask passwords, tokens, SSNs, and secrets in nested JSON objects",
+        "description": "Walks a JSON payload, including nested objects and arrays, and masks the value of every field whose name contains a sensitive word (by default `password`, `secret`, `token`, `api_key`, `authorization`, `ssn`, `cvv`, `pin`, `private_key` and similar). Masked values keep their first and last two characters. Pass `sensitiveKeys` to use your own list. Returns the masked payload and the paths that were masked.",
         "requestBody": {
           "required": true,
           "content": {
@@ -511,6 +523,7 @@
         "operationId": "scrubHipaaAnalyticsTelemetry",
         "tags": ["Privacy Engine"],
         "summary": "Strip HIPAA PHI fields and ad-tech tracking IDs from analytics telemetry (Titrate-Health Engine)",
+        "description": "Removes fields whose names contain one of a fixed list of health-data keys (such as `ssn`, `dob`, `date_of_birth`, `mrn`, `diagnosis`, `medication`, `phone`, `patientemail`) from a JSON payload, and removes ad-tracking parameters (`fbclid`, `gclid`, `msclkid`, `ttclid` and others) from the payload and from `queryUrl`. It matches field names only, not values.",
         "requestBody": {
           "required": true,
           "content": {
@@ -567,6 +580,7 @@
         "operationId": "resolveScaleFretboard",
         "tags": ["Music & Audio Theory"],
         "summary": "Resolve Scale Intervals, Mood & Fretboard Coordinates",
+        "description": "Returns the notes, scale degrees and frequencies (octaves 3 and 4) of a scale, and the fret positions of every scale note on each string up to `maxFret` (default 15). Scales: major, minor, dorian, phrygian, lydian, mixolydian, harmonic_minor, phrygian_dominant, minor_pentatonic, major_pentatonic and blues. Tunings: guitar_standard, guitar_drop_d and bass_standard.",
         "parameters": [
           { "name": "root", "in": "query", "schema": { "type": "string", "default": "C" } },
           { "name": "scale", "in": "query", "schema": { "type": "string", "default": "dorian" } },
@@ -582,6 +596,7 @@
         "operationId": "calculateDelayAcoustics",
         "tags": ["Music & Audio Theory"],
         "summary": "Calculate BPM Tempo Delays & Reverb Pre-Delays",
+        "description": "Converts a tempo (20 to 320 BPM, default 120) into delay times in milliseconds for whole notes through 64th notes, each straight, dotted and triplet, plus four suggested reverb pre-delay times.",
         "parameters": [
           { "name": "bpm", "in": "query", "schema": { "type": "number", "default": 120 } },
           { "name": "sampleRate", "in": "query", "schema": { "type": "number", "default": 44100 } }
@@ -687,6 +702,7 @@
         "operationId": "scrapeOpenGraphMetadata",
         "tags": ["Developer Utilities"],
         "summary": "Extract OpenGraph & Social Preview Cards from URL",
+        "description": "Fetches the page at `url` (HTTP or HTTPS, 5-second timeout) and returns its title, description, preview image, favicon, site name and canonical URL from its OpenGraph, Twitter and HTML tags. URLs whose host is localhost or a private or link-local IP address are refused.",
         "parameters": [
           { "name": "url", "in": "query", "required": true, "schema": { "type": "string" } }
         ],
@@ -716,6 +732,7 @@
         "operationId": "createShortUrl",
         "tags": ["Developer Utilities"],
         "summary": "Shorten Target URL & Track Clicks",
+        "description": "Creates a short link at `https://dangling-dice-studios.com/go/l/<slug>` that redirects to `targetUrl`. Pass `customSlug` to choose the slug. Returns the slug, the short URL and a click count starting at 0.",
         "requestBody": {
           "required": true,
           "content": {
@@ -741,6 +758,7 @@
         "operationId": "extractAudioWaveform",
         "tags": ["Audio Engine"],
         "summary": "Calculate Audio Waveform Peaks & Visualizer Bars",
+        "description": "Reduces an array of audio sample values (`samples`) to `targetBars` bars (16 to 256, default 64), each the larger of the block's peak and RMS, normalized so the tallest bar is 1.0. If `samples` is missing or empty, it uses a built-in example waveform instead.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -849,6 +867,7 @@
           "System & Telemetry"
         ],
         "summary": "Stateless compute gateway telemetry & engine inventory",
+        "description": "Reports that the compute API is up, with its version, the current time, how the request was classified (`DIRECT_API`, `WEB_SANDBOX` or `RAPIDAPI`) and the list of engines it serves. It doesn't check the database.",
         "responses": {
           "200": {
             "description": "Gateway status and available engines"
@@ -863,6 +882,7 @@
           "Discovery & SEO"
         ],
         "summary": "Dynamic SVG OpenGraph social card",
+        "description": "Returns a 1200 x 630 SVG social preview card with the given `title` (up to 65 characters) and `subtitle` (up to 110 characters), for use as an `og:image`.",
         "parameters": [
           {
             "name": "title",
@@ -950,6 +970,7 @@
           "Finance Engine"
         ],
         "summary": "Compound interest growth with recurring contributions",
+        "description": "Projects a balance over a whole number of years with an optional monthly contribution, compounding daily, monthly, quarterly or annually. Returns the final balance, total contributed, interest earned, the effective annual yield and a year-by-year breakdown.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1000,6 +1021,7 @@
           "Geo & Network Engine"
         ],
         "summary": "Ray-casting point-in-polygon containment test",
+        "description": "Tests whether a point lies inside a polygon using ray casting on longitude and latitude, and returns the distance from the point to the polygon's vertex-average centroid. Points on the boundary may count as either inside or outside.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1060,6 +1082,7 @@
           "Privacy Engine"
         ],
         "summary": "Luhn (mod 10) checksum validation for card-like numbers",
+        "description": "Checks whether a 12 to 19 digit number (spaces and dashes allowed) passes the Luhn (mod 10) checksum, names the card network from its prefix (Visa, Mastercard, Amex, Discover, Diners or JCB), and returns it masked to the last four digits. A passing checksum doesn't mean the card exists.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1093,6 +1116,7 @@
           "Music & Audio Theory"
         ],
         "summary": "Compile chord events into a Standard MIDI File",
+        "description": "Builds a Standard MIDI File (format 0, 480 ticks per quarter note) from `chordEvents` at the given `bpm`. Returns the file as base64 in JSON by default, or as an `audio/midi` download with `format: \"binary\"` or `?download=true`.",
         "parameters": [
           {
             "name": "download",
@@ -1162,6 +1186,7 @@
           "Gaming & RNG"
         ],
         "summary": "Read a game leaderboard",
+        "description": "Returns the top scores for a game, highest first, with `limit` (1 to 100, default 20) and `offset` for paging. Scores are submitted by game clients and can't be verified by the server, so every entry is marked unverified.",
         "parameters": [
           {
             "name": "gameId",
@@ -1201,6 +1226,7 @@
           "Developer Utilities"
         ],
         "summary": "Resolve a short URL slug and its click stats",
+        "description": "Looks up a short link by its slug, counts the visit, and returns the target URL, title and click statistics. Returns 404 if the slug doesn't exist.",
         "parameters": [
           {
             "name": "slug",
@@ -1229,6 +1255,7 @@
           "API Key Management"
         ],
         "summary": "Inspect an API key (tier, limits, usage)",
+        "description": "Returns an API key's owner email, tier, monthly quota, requests used this month, remaining quota, total requests, whether it's active and when it was last used. Returns 404 if the key doesn't exist or was revoked. Treat the key itself as a secret: anyone who has it can read this.",
         "parameters": [
           {
             "name": "key",
@@ -1255,6 +1282,7 @@
           "API Key Management"
         ],
         "summary": "Revoke an API key",
+        "description": "Revokes an API key so it stops working. Returns 404 if the key doesn't exist. Anyone who has the key can revoke it.",
         "parameters": [
           {
             "name": "key",

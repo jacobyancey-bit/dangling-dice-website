@@ -57,7 +57,7 @@
                     "description": "Raw JSON object, array, or JSON string to analyze",
                     "oneOf": [
                       { "type": "object" },
-                      { "type": "array" },
+                      { "type": "array", "items": {} },
                       { "type": "string" }
                     ]
                   },
