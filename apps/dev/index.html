@@ -487,7 +487,7 @@
         </div>
       </div>
 
-      <div class="plans">
+      <div class="plans" id="plans">
         <article class="card plan">
           <div class="plan-head">
             <h3 class="plan-name">Free</h3>
@@ -513,7 +513,7 @@
             <li><strong>5,000 requests</strong> / month</li>
             <li>300 requests / minute burst</li>
             <li>Commercial rights &amp; bot integration</li>
-            <li>$0.005 / overage request</li>
+            <li>Over the quota: refused until the 1st, never billed extra</li>
           </ul>
           <button type="button" class="btn btn-primary plan-cta" onclick="window.handleStripeCheckout('pro')">Subscribe with Stripe ($9.99/mo)</button>
         </article>
@@ -527,18 +527,18 @@
           <ul class="checklist">
             <li><strong>25,000 requests</strong> / month</li>
             <li>1,200 requests / minute burst</li>
-            <li>$0.0025 / overage request</li>
+            <li>Over the quota: refused until the 1st, never billed extra</li>
           </ul>
           <button type="button" class="btn plan-cta" onclick="window.handleStripeCheckout('ultra')">Subscribe with Stripe ($29.99/mo)</button>
         </article>
       </div>
 
-      <p class="muted small">Payments are handled by Stripe. Cancel any time from the billing portal.</p>
+      <p class="muted small">Payments are handled by Stripe. Cancel any time from the billing portal. <a href="/limits">How the limits work and what we keep</a>.</p>
 
       <div class="card subcard callout-row">
         <div>
           <h3 class="subcard-title"><span data-icon="globe"></span>Prefer RapidAPI?</h3>
-          <p class="muted small">Prefer consolidated billing? Subscribe on RapidAPI with the same tiers and endpoints.</p>
+          <p class="muted small">Prefer consolidated billing? Subscribe on RapidAPI instead. RapidAPI sets and enforces the plans there, so see each listing for its limits.</p>
         </div>
         <a href="https://rapidapi.com/user/JacobYancey-zSna1bjQ-" target="_blank" rel="noopener noreferrer" class="btn">
           Open on RapidAPI<span data-icon="external-link"></span><span class="sr-only"> (opens in a new tab)</span>
@@ -652,6 +652,7 @@
         <a href="https://beats.dangling-dice-studios.com/">Dangling Beats</a>
         <a href="/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI spec</a>
         <a href="/pii-benchmark">PII redactor accuracy</a>
+        <a href="/limits">API limits</a>
         <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>
         <a href="https://dangling-dice-studios.com/terms">Terms</a>
         <a href="https://github.com/jacobyancey-bit" target="_blank" rel="noopener noreferrer">GitHub</a>

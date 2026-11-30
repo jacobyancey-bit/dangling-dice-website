@@ -14,8 +14,10 @@ export const notFound = (req, res, next) => {
  * Ensures consistent JSON response structure and hides internal stack traces in production.
  */
 export const errorHandler = (err, req, res, next) => {
-  // If status code was not explicitly set or remains 200, default to 500 Internal Server Error
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  // Use the status the error carries (body-parser sets 413 for an oversized body and 400 for malformed
+  // JSON), else one already set on the response, else 500
+  const errStatus = Number(err.status || err.statusCode);
+  const statusCode = errStatus >= 400 && errStatus < 600 ? errStatus : res.statusCode === 200 ? 500 : res.statusCode;
   res.status(statusCode);
 
   // Friendly error handling for specific Mongoose error types

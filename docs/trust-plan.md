@@ -306,7 +306,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Games: per-game static pages with `pushState`
 - [ ] Games: evidence assets on the Warzone page
 - [ ] Games: OmniSound Security & Safety page
-- [ ] Dev: status page, PII benchmark page, versioned docs, limits, retention terms, `security.txt` (2026-11-30: PII benchmark page at /pii-benchmark and `security.txt` on the main and Dev sites done; limits and retention page waits on fixing the paid plans' per-minute limits, which aren't enforced; status page and versioned docs still to do)
+- [ ] Dev: status page, PII benchmark page, versioned docs, limits, retention terms, `security.txt` (2026-11-30: PII benchmark page at /pii-benchmark and `security.txt` on the main and Dev sites done; plan limits enforced and the limits and retention page at /limits done 2026-11-30; status page and versioned docs still to do)
 - [ ] QA each site: PageSpeed ≥90, WebPageTest, axe/WAVE 0 serious, OG check, Search Console
 
 ## Phase 4: Money & community (ongoing)
