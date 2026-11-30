@@ -63,7 +63,7 @@ test('OmniSound links to the GitHub release file and shows its SHA-256', async (
   const link = page.locator('#omniSoundSection a.omni-download-btn');
   await expect(link).toHaveAttribute(
     'href',
-    'https://github.com/jacobyancey-bit/dangling-dice-website/releases/download/v1.0.0-omnisound/OmniSound.exe'
+    'https://github.com/jacobyancey-bit/omnisound/releases/download/v1.0.0/OmniSound.exe'
   );
   await expect(page.locator('#omniSoundSection .omni-sha')).toHaveText(/^[0-9a-f]{64}$/);
 });
