@@ -249,7 +249,7 @@
         "operationId": "scrubHipaaTelemetry",
         "tags": ["Healthcare & Telemetry"],
         "summary": "Strip HIPAA PHI & Ad-Tech Tracking Parameters from Telemetry",
-        "description": "Scrubs Protected Health Information (PHI) and strips third-party ad trackers (fbclid, gclid, utm_*) from event payloads to guarantee HIPAA compliance.",
+        "description": "Removes identifiers from an analytics or telemetry payload before it's sent on. Drops fields whose names identify a person or carry health details (names, contact details, addresses, dates of birth, SSNs, record and account numbers, device and IP identifiers, diagnoses, medications and similar), at any depth including arrays. Redacts emails, phone numbers, SSNs, card numbers, IP addresses and API keys inside the text values it keeps, and removes ad click IDs (fbclid, gclid, msclkid, ttclid and others) from the payload and from queryUrl. Identifiers in free text other than those six types, such as a bare record number, aren't caught. This removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.",
         "requestBody": {
           "required": true,
           "content": {
