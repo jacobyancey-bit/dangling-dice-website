@@ -26,8 +26,10 @@ const PAGES = [
   { site: 'beats', file: 'apps/beats/index.html' },
   { site: 'dev', file: 'apps/dev/index.html', options: { landmark: true } }, // migrated (Phase 3)
   { site: 'dev', file: 'apps/dev/pii-benchmark.html', options: { landmark: true } },
+  { site: 'dev', file: 'apps/dev/schema-benchmark.html', options: { landmark: true } },
   { site: 'dev', file: 'apps/dev/limits.html', options: { landmark: true } },
   { site: 'games', file: 'apps/games/index.html', options: { landmark: true } }, // migrated (Phase 3)
+  { site: 'games', file: 'apps/games/abx.html', options: { landmark: true } },
 ];
 
 const START = '<!-- dds-shell:start -->';

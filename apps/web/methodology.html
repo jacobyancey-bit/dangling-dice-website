@@ -113,24 +113,28 @@
       <h2 id="m-dev">Developer APIs</h2>
       <ul>
         <li><strong>Personal-data redactor:</strong> measured on 100,000 labelled documents and compared with Microsoft Presidio, including where it misses. <a href="https://dev.dangling-dice-studios.com/pii-benchmark">Results from 30 November 2026</a>.</li>
+        <li><strong>JSON schema converter:</strong> tested on 220 real-world JSON files from quicktype's Apache-2.0 corpus against <span class="mono">quicktype-core 26.0.0</span>; all 220 compile in TypeScript, pass Zod 4 and Ajv validation, and execute in Postgres (PGlite). <a href="https://dev.dangling-dice-studios.com/schema-benchmark">Results from 30 November 2026</a>.</li>
         <li><strong>API documentation:</strong> the example responses are real responses from the API, for every endpoint that runs without a database or an outside service (34 of the 42), and a check fails if the API stops returning them.</li>
         <li><strong>Plan limits:</strong> automated tests check each plan's per-minute limit and monthly quota. <a href="https://dev.dangling-dice-studios.com/limits">The limits and what we keep</a>.</li>
       </ul>
       <h3>Not tested yet</h3>
-      <p>A load test, a security scan by someone outside the studio, a public uptime page, and the schema converter on a large set of real-world JSON.</p>
+      <p>A production load test, an external security scan, and a public uptime status page.</p>
     </section>
 
     <section aria-labelledby="m-games">
       <h2 id="m-games">Game settings</h2>
       <p>
-        Nothing on the games site has been tested yet. The EQ curves and settings are starting points, and each game's
-        page says "Untested starting point" until it has been.
+        The game EQ curves and controller profiles are still starting points, and each game's page says
+        "Untested starting point" until blind listening results are published. The browser diagnostics (Gamepad API
+        stick drift math, circularity error calculation and 10-band peaking biquad EQ response) are covered by
+        automated unit and browser tests.
       </p>
       <h3>How we'll test them</h3>
       <p>
         Record footsteps, gunfire and explosions in each game, measure where their sound sits in frequency, set the
-        EQ from that data, then run a blind listening test with at least 20 people. Warzone comes first. Results will be
-        published with the date and the game version tested.
+        EQ from that data, then run a blind listening test with at least 20 people using our
+        <a href="https://games.dangling-dice-studios.com/abx">blind ABX audio test page</a>. Warzone comes first.
+        Results will be published with the date and the game version tested.
       </p>
     </section>
   </main>
