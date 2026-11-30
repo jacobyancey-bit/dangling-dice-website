@@ -161,7 +161,7 @@ export const API_ENDPOINTS = [
     method: 'GET',
     path: '/v1/tools/qrcode?text=https://dangling-dice-studios.com&size=256&color=10b981&bg=0f172a',
     category: 'Tools Engine',
-    desc: 'Generates zero-dependency scalable SVG QR codes with custom colors and Data URL embeds.',
+    desc: 'Generates scannable SVG QR codes (error correction level M) with custom colors, as SVG or a data URL.',
     payload: null,
   },
   {

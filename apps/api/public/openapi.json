@@ -716,11 +716,12 @@
         "operationId": "generateQrCode",
         "tags": ["Developer Utilities"],
         "summary": "Generate Vector SVG or Data URL QR Code",
+        "description": "Encodes `text` (up to about 2,300 bytes) as a QR code with error correction level M, using the smallest QR version that fits, and returns it as SVG markup and a data URL, or as an `image/svg+xml` file with `format=svg`. `size` is 64 to 1024 pixels (default 256). `color` and `bg` are hex colors (default black on white); light-on-dark codes may not scan in every app. Returns 400 for text that is too long or a color that isn't hex.",
         "parameters": [
           { "name": "text", "in": "query", "schema": { "type": "string" } },
           { "name": "size", "in": "query", "schema": { "type": "integer", "default": 256 } },
-          { "name": "color", "in": "query", "schema": { "type": "string", "default": "ffffff" } },
-          { "name": "bg", "in": "query", "schema": { "type": "string", "default": "0f172a" } }
+          { "name": "color", "in": "query", "schema": { "type": "string", "default": "000000" } },
+          { "name": "bg", "in": "query", "schema": { "type": "string", "default": "ffffff" } }
         ],
         "responses": {
           "200": { "description": "Scalable SVG QR matrix and data URL" }
