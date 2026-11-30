@@ -509,8 +509,10 @@ router.get('/tools/qrcode', optionalApiKey, (req, res) => {
   try {
     const text = req.query.text || req.query.data || 'https://dangling-dice-studios.com';
     const size = req.query.size || 256;
-    const color = req.query.color ? (req.query.color.startsWith('#') ? req.query.color : `#${req.query.color}`) : '#ffffff';
-    const bg = req.query.bg ? (req.query.bg.startsWith('#') ? req.query.bg : `#${req.query.bg}`) : '#0f172a';
+    // Defaults are dark on light, which every scanner reads; the engine rejects anything but hex colors
+    const hexParam = (v) => (v ? (String(v).startsWith('#') ? String(v) : `#${v}`) : undefined);
+    const color = hexParam(req.query.color) || '#000000';
+    const bg = hexParam(req.query.bg) || '#ffffff';
 
     const qr = generateSvgQrCode({ text, size, color, bg });
 
