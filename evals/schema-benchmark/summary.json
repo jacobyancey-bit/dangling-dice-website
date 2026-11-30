@@ -1,0 +1,295 @@
+{
+ "corpus": {
+  "repo": "glideapps/quicktype",
+  "commit": "c39af7d303b025280e2668a1b2d29913093593c9",
+  "files": 220
+ },
+ "tools": {
+  "ours": {
+   "files": 220,
+   "generates": {
+    "pass": 220,
+    "of": 220
+   },
+   "tsCompiles": {
+    "pass": 173,
+    "of": 220
+   },
+   "tsFits": {
+    "pass": 139,
+    "of": 220
+   },
+   "zodAccepts": {
+    "pass": 113,
+    "of": 220
+   },
+   "zodKeepsAll": {
+    "pass": 112,
+    "of": 220
+   },
+   "schemaValid": {
+    "pass": 110,
+    "of": 220
+   },
+   "sqlRuns": {
+    "pass": 204,
+    "of": 220
+   },
+   "medianMs": 0.2,
+   "topErrors": {
+    "generates": [],
+    "tsCompiles": [
+     [
+      "Subsequent property declarations must have the same type.  Property '…' must be of type '…', but here has type '…'.",
+      47
+     ]
+    ],
+    "tsFits": [
+     [
+      "Type '…' is not assignable to type '…'.",
+      28
+     ],
+     [
+      "Property '…' is missing in type '…' but required in type '…'.",
+      11
+     ],
+     [
+      "Type '…' is missing the following properties from type 'Root",
+      7
+     ],
+     [
+      "Type '[{ indicator: { id: string; value: string; }; country: { id: string; value: string; }; value: string; decimal: str",
+      5
+     ],
+     [
+      "Type '{ push_id: number; size: number; distinct_size: number; ref: string; head: string; before: string; commits: { sha:",
+      2
+     ],
+     [
+      "Type '…' is missing the following properties from type '…': code, text",
+      2
+     ]
+    ],
+    "zod": [
+     [
+      "{\"…\":\"…\",\"…\":\"…\",\"…\":\"…\",\"…\":\"/^(?:(?:\\\\d\\\\d[N][N]|\\\\d\\\\d[N][N]|\\\\d\\\\dN[N]|[N][N]N|[N][N]N)-N-N|\\\\d{N}-(?:(?:N[N]|N[N])-",
+      36
+     ],
+     [
+      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",N,\"…\"],\"…\":\"…\"}",
+      11
+     ],
+     [
+      "{\"…\":\"…\",\"…\":\"…\",\"…\":[N,\"…\"],\"…\":\"…\"}",
+      11
+     ],
+     [
+      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",\"…\",\"…\",N,\"…\"],\"…\":\"…\"}",
+      8
+     ],
+     [
+      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",N],\"…\":\"…\"}",
+      8
+     ],
+     [
+      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",\"…\",N,\"…\",\"…\"],\"…\":\"…\"}",
+      7
+     ]
+    ],
+    "schema": [
+     [
+      "/total_population/N/date must match format \"…\"",
+      12
+     ],
+     [
+      "/date must match format \"…\"",
+      12
+     ],
+     [
+      "/N must be object",
+      7
+     ],
+     [
+      "/meta/view/columns/N must have required property '…'",
+      7
+     ],
+     [
+      "/N/superseded_by must be null",
+      4
+     ],
+     [
+      "/objects/N/enddate must match format \"…\"",
+      3
+     ]
+    ],
+    "sql": [
+     [
+      "syntax error at or near \"…\"",
+      15
+     ],
+     [
+      "column \"…\" specified more than once",
+      1
+     ]
+    ]
+   }
+  },
+  "quicktype": {
+   "files": 220,
+   "generates": {
+    "pass": 219,
+    "of": 220
+   },
+   "tsCompiles": {
+    "pass": 219,
+    "of": 219
+   },
+   "tsFits": {
+    "pass": 208,
+    "of": 219
+   },
+   "zodAccepts": {
+    "pass": 208,
+    "of": 219
+   },
+   "zodKeepsAll": {
+    "pass": 208,
+    "of": 219
+   },
+   "schemaValid": {
+    "pass": 218,
+    "of": 219
+   },
+   "sqlRuns": {
+    "pass": 0,
+    "of": 0
+   },
+   "medianMs": 4.5,
+   "topErrors": {
+    "generates": [
+     [
+      "Internal error: We can't have both strings and enums in the same union",
+      1
+     ]
+    ],
+    "tsCompiles": [],
+    "tsFits": [
+     [
+      "Object literal may only specify known properties, and '…' does not exist in type '…'.",
+      8
+     ],
+     [
+      "no root type in the output",
+      3
+     ]
+    ],
+    "zod": [
+     [
+      "no root schema export (exports: CountrySchema, FluffyRootSchema, IdSchema, PurpleRootSchema, ValueSchema)",
+      5
+     ],
+     [
+      "no root schema export (exports: )",
+      3
+     ],
+     [
+      "no root schema export (exports: AdminregionSchema, FluffyRootSchema, IdSchema, PurpleRootSchema, ValueSchema)",
+      1
+     ],
+     [
+      "no root schema export (exports: RootValueSchema)",
+      1
+     ],
+     [
+      "no root schema export (exports: BreedSchema, FirstnameSchema, FluffyRootSchema, LastnameSchema, PurpleRootSchema, Pvptit",
+      1
+     ]
+    ],
+    "schema": [
+     [
+      "/b/http:~N~Na~N%%N%N must match format \"…\"",
+      1
+     ]
+    ],
+    "sql": []
+   }
+  }
+ },
+ "bySet": {
+  "samples": {
+   "ours": {
+    "generates": 13,
+    "tsCompiles": 7,
+    "tsFits": 7,
+    "zodAccepts": 7,
+    "zodKeepsAll": 7,
+    "schemaValid": 7,
+    "sqlRuns": 12,
+    "files": 13
+   },
+   "quicktype": {
+    "generates": 13,
+    "tsCompiles": 13,
+    "tsFits": 13,
+    "zodAccepts": 13,
+    "zodKeepsAll": 13,
+    "schemaValid": 13,
+    "sqlRuns": 0,
+    "files": 13
+   }
+  },
+  "misc": {
+   "ours": {
+    "generates": 166,
+    "tsCompiles": 129,
+    "tsFits": 104,
+    "zodAccepts": 81,
+    "zodKeepsAll": 81,
+    "schemaValid": 80,
+    "sqlRuns": 156,
+    "files": 166
+   },
+   "quicktype": {
+    "generates": 165,
+    "tsCompiles": 165,
+    "tsFits": 158,
+    "zodAccepts": 158,
+    "zodKeepsAll": 158,
+    "schemaValid": 165,
+    "sqlRuns": 0,
+    "files": 166
+   }
+  },
+  "priority": {
+   "ours": {
+    "generates": 41,
+    "tsCompiles": 37,
+    "tsFits": 28,
+    "zodAccepts": 25,
+    "zodKeepsAll": 24,
+    "schemaValid": 23,
+    "sqlRuns": 36,
+    "files": 41
+   },
+   "quicktype": {
+    "generates": 41,
+    "tsCompiles": 41,
+    "tsFits": 37,
+    "zodAccepts": 37,
+    "zodKeepsAll": 37,
+    "schemaValid": 40,
+    "sqlRuns": 0,
+    "files": 41
+   }
+  }
+ },
+ "overApiLimit": [
+  "misc/1b409.json",
+  "misc/33d2e.json",
+  "misc/5f7fe.json",
+  "misc/b4865.json",
+  "misc/dc44f.json",
+  "misc/dd1ce.json",
+  "priority/nbl-stats.json"
+ ]
+}

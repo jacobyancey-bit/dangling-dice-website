@@ -1,0 +1,18 @@
+{
+  "name": "schema-benchmark",
+  "private": true,
+  "type": "module",
+  "description": "Checks the Dangling Dice schema converter's output on real JSON and compares it with quicktype. Not part of the site build.",
+  "scripts": {
+    "prepare-data": "node prepare.mjs",
+    "bench": "node run.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "quicktype-core": "26.0.0",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  }
+}

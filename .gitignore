@@ -39,3 +39,9 @@ __pycache__/
 # PII benchmark: the downloaded dataset and raw detector output (publish RESULTS.md and summary.json)
 evals/pii-benchmark/data/
 evals/pii-benchmark/results/
+
+# Schema benchmark: downloaded corpus, scratch compile dirs, raw logs and local deps
+evals/schema-benchmark/data/
+evals/schema-benchmark/work/
+evals/schema-benchmark/results/
+evals/schema-benchmark/node_modules/
