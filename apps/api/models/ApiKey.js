@@ -36,6 +36,11 @@ const apiKeySchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // The UTC month ("2026-11") that requestsThisMonth counts. A count from an earlier month is 0.
+    usagePeriod: {
+      type: String,
+      default: null,
+    },
     totalRequests: {
       type: Number,
       default: 0,
@@ -70,6 +75,22 @@ try {
  */
 export function generateKeyString(prefix = 'dds_live_') {
   return `${prefix}${crypto.randomBytes(24).toString('hex')}`;
+}
+
+/** The current usage period: the UTC calendar month, e.g. "2026-11". */
+export function currentUsagePeriod(now = new Date()) {
+  return now.toISOString().slice(0, 7);
+}
+
+/** Start of the next usage period (when monthly quotas reset), as a Date. */
+export function nextUsagePeriodStart(now = new Date()) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+}
+
+/** Requests a key has made this month. A count left over from an earlier month counts as 0. */
+export function requestsThisPeriod(record, now = new Date()) {
+  if (!record) return 0;
+  return record.usagePeriod === currentUsagePeriod(now) ? record.requestsThisMonth || 0 : 0;
 }
 
 /**
@@ -122,6 +143,7 @@ export async function createApiKeyRecord({ ownerEmail, name = 'Production App', 
     tier: selectedTier,
     monthlyQuota: cfg.monthlyQuota,
     requestsThisMonth: 0,
+    usagePeriod: currentUsagePeriod(),
     totalRequests: 0,
     rateLimitPerMin: cfg.rateLimitPerMin,
     isActive: true,
@@ -171,22 +193,33 @@ export async function findApiKeyRecord(key) {
 export async function incrementApiKeyUsage(key) {
   if (!key) return;
 
+  const now = new Date();
+  const period = currentUsagePeriod(now);
+
   const mem = memoryKeyStore.get(key);
   if (mem) {
+    if (mem.usagePeriod !== period) {
+      mem.usagePeriod = period;
+      mem.requestsThisMonth = 0;
+    }
     mem.requestsThisMonth += 1;
     mem.totalRequests += 1;
-    mem.lastUsedAt = new Date();
+    mem.lastUsedAt = now;
   }
 
   if (mongoose.connection && mongoose.connection.readyState === 1) {
     try {
-      await ApiKeyModel.updateOne(
-        { key },
-        {
-          $inc: { requestsThisMonth: 1, totalRequests: 1 },
-          $set: { lastUsedAt: new Date() },
-        }
+      // Same month: add one. First request of a new month: start the count again at 1.
+      const same = await ApiKeyModel.updateOne(
+        { key, usagePeriod: period },
+        { $inc: { requestsThisMonth: 1, totalRequests: 1 }, $set: { lastUsedAt: now } }
       );
+      if (same.matchedCount === 0) {
+        await ApiKeyModel.updateOne(
+          { key, usagePeriod: { $ne: period } },
+          { $set: { usagePeriod: period, requestsThisMonth: 1, lastUsedAt: now }, $inc: { totalRequests: 1 } }
+        );
+      }
     } catch {
       // silent
     }
