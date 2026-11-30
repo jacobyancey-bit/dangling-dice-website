@@ -609,6 +609,7 @@ function renderGameDashboard() {
       </div>
 
       <p class="note">${icon('info')}<span>New to Equalizer APO or Peace GUI? <a href="#softwareSection">Read the setup guide</a>.</span></p>
+      <p class="note">${icon('headphones')}<span>Using a headset we have a correction for? <a href="/headphones/">Get this profile combined with your headset's correction EQ</a>.</span></p>
 
       ${renderContextualGearHtml(game.recommendedGear, 'audio', 'Recommended audio gear for this profile')}
     </div>
