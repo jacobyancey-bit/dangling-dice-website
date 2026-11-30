@@ -289,7 +289,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] OmniSound: CPU, RAM and latency overhead + 8-direction radar accuracy
 
 ### 2D. Dev
-- [ ] PII benchmark vs. ai4privacy datasets and Microsoft Presidio
+- [x] PII benchmark vs. ai4privacy datasets and Microsoft Presidio (2026-11-30: run on NVIDIA Nemotron-PII instead, because ai4privacy's license is non-commercial only; 100,000 records vs. Presidio 2.2.366; results in evals/pii-benchmark/RESULTS.md)
 - [ ] Schema converter run against real JSON; output compiles; compared with quicktype
 - [ ] Real status page (UptimeRobot / Better Stack)
 - [ ] k6 load + rate-limit test
@@ -325,4 +325,4 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Homepage: accuracy report published
 - [ ] Beats: browser table + demo published (browser table published 2026-11-30; demo video still to do)
 - [ ] Games: Warzone blind test published
-- [ ] Dev: PII benchmark published
+- [ ] Dev: PII benchmark published (results in evals/pii-benchmark/RESULTS.md 2026-11-30; the page on the Dev site is still to do)
