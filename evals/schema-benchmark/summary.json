@@ -12,126 +12,37 @@
     "of": 220
    },
    "tsCompiles": {
-    "pass": 173,
+    "pass": 220,
     "of": 220
    },
    "tsFits": {
-    "pass": 139,
+    "pass": 220,
     "of": 220
    },
    "zodAccepts": {
-    "pass": 113,
+    "pass": 220,
     "of": 220
    },
    "zodKeepsAll": {
-    "pass": 112,
+    "pass": 220,
     "of": 220
    },
    "schemaValid": {
-    "pass": 110,
+    "pass": 220,
     "of": 220
    },
    "sqlRuns": {
-    "pass": 204,
+    "pass": 220,
     "of": 220
    },
    "medianMs": 0.2,
    "topErrors": {
     "generates": [],
-    "tsCompiles": [
-     [
-      "Subsequent property declarations must have the same type.  Property '…' must be of type '…', but here has type '…'.",
-      47
-     ]
-    ],
-    "tsFits": [
-     [
-      "Type '…' is not assignable to type '…'.",
-      28
-     ],
-     [
-      "Property '…' is missing in type '…' but required in type '…'.",
-      11
-     ],
-     [
-      "Type '…' is missing the following properties from type 'Root",
-      7
-     ],
-     [
-      "Type '[{ indicator: { id: string; value: string; }; country: { id: string; value: string; }; value: string; decimal: str",
-      5
-     ],
-     [
-      "Type '{ push_id: number; size: number; distinct_size: number; ref: string; head: string; before: string; commits: { sha:",
-      2
-     ],
-     [
-      "Type '…' is missing the following properties from type '…': code, text",
-      2
-     ]
-    ],
-    "zod": [
-     [
-      "{\"…\":\"…\",\"…\":\"…\",\"…\":\"…\",\"…\":\"/^(?:(?:\\\\d\\\\d[N][N]|\\\\d\\\\d[N][N]|\\\\d\\\\dN[N]|[N][N]N|[N][N]N)-N-N|\\\\d{N}-(?:(?:N[N]|N[N])-",
-      36
-     ],
-     [
-      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",N,\"…\"],\"…\":\"…\"}",
-      11
-     ],
-     [
-      "{\"…\":\"…\",\"…\":\"…\",\"…\":[N,\"…\"],\"…\":\"…\"}",
-      11
-     ],
-     [
-      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",\"…\",\"…\",N,\"…\"],\"…\":\"…\"}",
-      8
-     ],
-     [
-      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",N],\"…\":\"…\"}",
-      8
-     ],
-     [
-      "{\"…\":\"…\",\"…\":\"…\",\"…\":[\"…\",\"…\",N,\"…\",\"…\"],\"…\":\"…\"}",
-      7
-     ]
-    ],
-    "schema": [
-     [
-      "/total_population/N/date must match format \"…\"",
-      12
-     ],
-     [
-      "/date must match format \"…\"",
-      12
-     ],
-     [
-      "/N must be object",
-      7
-     ],
-     [
-      "/meta/view/columns/N must have required property '…'",
-      7
-     ],
-     [
-      "/N/superseded_by must be null",
-      4
-     ],
-     [
-      "/objects/N/enddate must match format \"…\"",
-      3
-     ]
-    ],
-    "sql": [
-     [
-      "syntax error at or near \"…\"",
-      15
-     ],
-     [
-      "column \"…\" specified more than once",
-      1
-     ]
-    ]
+    "tsCompiles": [],
+    "tsFits": [],
+    "zod": [],
+    "schema": [],
+    "sql": []
    }
   },
   "quicktype": {
@@ -164,7 +75,7 @@
     "pass": 0,
     "of": 0
    },
-   "medianMs": 4.5,
+   "medianMs": 4.3,
    "topErrors": {
     "generates": [
      [
@@ -219,12 +130,12 @@
   "samples": {
    "ours": {
     "generates": 13,
-    "tsCompiles": 7,
-    "tsFits": 7,
-    "zodAccepts": 7,
-    "zodKeepsAll": 7,
-    "schemaValid": 7,
-    "sqlRuns": 12,
+    "tsCompiles": 13,
+    "tsFits": 13,
+    "zodAccepts": 13,
+    "zodKeepsAll": 13,
+    "schemaValid": 13,
+    "sqlRuns": 13,
     "files": 13
    },
    "quicktype": {
@@ -241,12 +152,12 @@
   "misc": {
    "ours": {
     "generates": 166,
-    "tsCompiles": 129,
-    "tsFits": 104,
-    "zodAccepts": 81,
-    "zodKeepsAll": 81,
-    "schemaValid": 80,
-    "sqlRuns": 156,
+    "tsCompiles": 166,
+    "tsFits": 166,
+    "zodAccepts": 166,
+    "zodKeepsAll": 166,
+    "schemaValid": 166,
+    "sqlRuns": 166,
     "files": 166
    },
    "quicktype": {
@@ -263,12 +174,12 @@
   "priority": {
    "ours": {
     "generates": 41,
-    "tsCompiles": 37,
-    "tsFits": 28,
-    "zodAccepts": 25,
-    "zodKeepsAll": 24,
-    "schemaValid": 23,
-    "sqlRuns": 36,
+    "tsCompiles": 41,
+    "tsFits": 41,
+    "zodAccepts": 41,
+    "zodKeepsAll": 41,
+    "schemaValid": 41,
+    "sqlRuns": 41,
     "files": 41
    },
    "quicktype": {
