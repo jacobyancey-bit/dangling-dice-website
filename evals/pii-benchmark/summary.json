@@ -1,0 +1,2527 @@
+{
+ "redactor": {
+  "all": {
+   "credit_card": {
+    "gold": 12867,
+    "pred": 2409,
+    "tp_gold": 1528,
+    "tp_pred": 1528,
+    "exact": 1525,
+    "hidden": 1527,
+    "fp_other_pii": 866,
+    "fp_not_pii": 15
+   },
+   "email": {
+    "gold": 53930,
+    "pred": 53766,
+    "tp_gold": 53644,
+    "tp_pred": 53644,
+    "exact": 53577,
+    "hidden": 53580,
+    "fp_other_pii": 115,
+    "fp_not_pii": 7
+   },
+   "ssn": {
+    "gold": 6062,
+    "pred": 7461,
+    "tp_gold": 6039,
+    "tp_pred": 6039,
+    "exact": 6039,
+    "hidden": 6042,
+    "fp_other_pii": 992,
+    "fp_not_pii": 430
+   },
+   "phone": {
+    "gold": 30353,
+    "pred": 22097,
+    "tp_gold": 20567,
+    "tp_pred": 20567,
+    "exact": 19824,
+    "hidden": 19855,
+    "fp_other_pii": 1349,
+    "fp_not_pii": 181
+   },
+   "ipv4": {
+    "gold": 6078,
+    "pred": 9284,
+    "tp_gold": 6076,
+    "tp_pred": 6076,
+    "exact": 6076,
+    "hidden": 6076,
+    "fp_other_pii": 3046,
+    "fp_not_pii": 162
+   },
+   "api_key": {
+    "gold": 4667,
+    "pred": 0,
+    "tp_gold": 0,
+    "tp_pred": 0,
+    "exact": 0,
+    "hidden": 3,
+    "fp_other_pii": 0,
+    "fp_not_pii": 0
+   },
+   "credit_card_luhn": {
+    "gold": 1525,
+    "pred": 0,
+    "tp_gold": 1525,
+    "tp_pred": 0,
+    "exact": 1525,
+    "hidden": 1525,
+    "fp_other_pii": 0,
+    "fp_not_pii": 0
+   }
+  },
+  "by_locale": {
+   "us": {
+    "credit_card": {
+     "gold": 6616,
+     "pred": 1220,
+     "tp_gold": 792,
+     "tp_pred": 792,
+     "exact": 790,
+     "hidden": 792,
+     "fp_other_pii": 419,
+     "fp_not_pii": 9
+    },
+    "email": {
+     "gold": 22012,
+     "pred": 21954,
+     "tp_gold": 21901,
+     "tp_pred": 21901,
+     "exact": 21896,
+     "hidden": 21897,
+     "fp_other_pii": 50,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 3975,
+     "pred": 4430,
+     "tp_gold": 3964,
+     "tp_pred": 3964,
+     "exact": 3964,
+     "hidden": 3966,
+     "fp_other_pii": 462,
+     "fp_not_pii": 4
+    },
+    "phone": {
+     "gold": 14768,
+     "pred": 15529,
+     "tp_gold": 14729,
+     "tp_pred": 14729,
+     "exact": 14678,
+     "hidden": 14705,
+     "fp_other_pii": 675,
+     "fp_not_pii": 125
+    },
+    "ipv4": {
+     "gold": 3224,
+     "pred": 4924,
+     "tp_gold": 3224,
+     "tp_pred": 3224,
+     "exact": 3224,
+     "hidden": 3224,
+     "fp_other_pii": 1626,
+     "fp_not_pii": 74
+    },
+    "api_key": {
+     "gold": 2277,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 3,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "credit_card_luhn": {
+     "gold": 790,
+     "pred": 0,
+     "tp_gold": 790,
+     "tp_pred": 0,
+     "exact": 790,
+     "hidden": 790,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   },
+   "intl": {
+    "email": {
+     "gold": 31918,
+     "pred": 31812,
+     "tp_gold": 31743,
+     "tp_pred": 31743,
+     "exact": 31681,
+     "hidden": 31683,
+     "fp_other_pii": 65,
+     "fp_not_pii": 4
+    },
+    "credit_card": {
+     "gold": 6251,
+     "pred": 1189,
+     "tp_gold": 736,
+     "tp_pred": 736,
+     "exact": 735,
+     "hidden": 735,
+     "fp_other_pii": 447,
+     "fp_not_pii": 6
+    },
+    "ssn": {
+     "gold": 2087,
+     "pred": 3031,
+     "tp_gold": 2075,
+     "tp_pred": 2075,
+     "exact": 2075,
+     "hidden": 2076,
+     "fp_other_pii": 530,
+     "fp_not_pii": 426
+    },
+    "phone": {
+     "gold": 15585,
+     "pred": 6568,
+     "tp_gold": 5838,
+     "tp_pred": 5838,
+     "exact": 5146,
+     "hidden": 5150,
+     "fp_other_pii": 674,
+     "fp_not_pii": 56
+    },
+    "ipv4": {
+     "gold": 2854,
+     "pred": 4360,
+     "tp_gold": 2852,
+     "tp_pred": 2852,
+     "exact": 2852,
+     "hidden": 2852,
+     "fp_other_pii": 1420,
+     "fp_not_pii": 88
+    },
+    "credit_card_luhn": {
+     "gold": 735,
+     "pred": 0,
+     "tp_gold": 735,
+     "tp_pred": 0,
+     "exact": 735,
+     "hidden": 735,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "api_key": {
+     "gold": 2390,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 0,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   }
+  },
+  "by_format": {
+   "unstructured": {
+    "credit_card": {
+     "gold": 5996,
+     "pred": 1121,
+     "tp_gold": 698,
+     "tp_pred": 698,
+     "exact": 698,
+     "hidden": 698,
+     "fp_other_pii": 419,
+     "fp_not_pii": 4
+    },
+    "ssn": {
+     "gold": 2832,
+     "pred": 3476,
+     "tp_gold": 2817,
+     "tp_pred": 2817,
+     "exact": 2817,
+     "hidden": 2818,
+     "fp_other_pii": 458,
+     "fp_not_pii": 201
+    },
+    "email": {
+     "gold": 24537,
+     "pred": 24460,
+     "tp_gold": 24420,
+     "tp_pred": 24420,
+     "exact": 24384,
+     "hidden": 24385,
+     "fp_other_pii": 36,
+     "fp_not_pii": 4
+    },
+    "phone": {
+     "gold": 13731,
+     "pred": 9941,
+     "tp_gold": 9320,
+     "tp_pred": 9320,
+     "exact": 8978,
+     "hidden": 8983,
+     "fp_other_pii": 607,
+     "fp_not_pii": 14
+    },
+    "api_key": {
+     "gold": 2065,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 3,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "ipv4": {
+     "gold": 2876,
+     "pred": 4276,
+     "tp_gold": 2875,
+     "tp_pred": 2875,
+     "exact": 2875,
+     "hidden": 2875,
+     "fp_other_pii": 1376,
+     "fp_not_pii": 25
+    },
+    "credit_card_luhn": {
+     "gold": 698,
+     "pred": 0,
+     "tp_gold": 698,
+     "tp_pred": 0,
+     "exact": 698,
+     "hidden": 698,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   },
+   "structured": {
+    "email": {
+     "gold": 29393,
+     "pred": 29306,
+     "tp_gold": 29224,
+     "tp_pred": 29224,
+     "exact": 29193,
+     "hidden": 29195,
+     "fp_other_pii": 79,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 3230,
+     "pred": 3985,
+     "tp_gold": 3222,
+     "tp_pred": 3222,
+     "exact": 3222,
+     "hidden": 3224,
+     "fp_other_pii": 534,
+     "fp_not_pii": 229
+    },
+    "phone": {
+     "gold": 16622,
+     "pred": 12156,
+     "tp_gold": 11247,
+     "tp_pred": 11247,
+     "exact": 10846,
+     "hidden": 10872,
+     "fp_other_pii": 742,
+     "fp_not_pii": 167
+    },
+    "ipv4": {
+     "gold": 3202,
+     "pred": 5008,
+     "tp_gold": 3201,
+     "tp_pred": 3201,
+     "exact": 3201,
+     "hidden": 3201,
+     "fp_other_pii": 1670,
+     "fp_not_pii": 137
+    },
+    "credit_card": {
+     "gold": 6871,
+     "pred": 1288,
+     "tp_gold": 830,
+     "tp_pred": 830,
+     "exact": 827,
+     "hidden": 829,
+     "fp_other_pii": 447,
+     "fp_not_pii": 11
+    },
+    "credit_card_luhn": {
+     "gold": 827,
+     "pred": 0,
+     "tp_gold": 827,
+     "tp_pred": 0,
+     "exact": 827,
+     "hidden": 827,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "api_key": {
+     "gold": 2602,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 0,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   }
+  },
+  "any_pii": {
+   "gold": 850340,
+   "touched": 94256
+  },
+  "failed_records": 0,
+  "missed_formats": {
+   "credit_card": [
+    [
+     "9 9 9 9",
+     9494
+    ],
+    [
+     "9 9 9",
+     1740
+    ],
+    [
+     "9",
+     50
+    ],
+    [
+     "9 9 9 9 9",
+     13
+    ],
+    [
+     "a",
+     9
+    ],
+    [
+     "9 9",
+     7
+    ],
+    [
+     "9-9-9",
+     6
+    ],
+    [
+     "9-9-9-9",
+     6
+    ]
+   ],
+   "phone": [
+    [
+     "+9 9 9 9",
+     2213
+    ],
+    [
+     "9 9 9",
+     1269
+    ],
+    [
+     "+9 9 9-9",
+     916
+    ],
+    [
+     "+9 9 9",
+     761
+    ],
+    [
+     "9-9-9",
+     608
+    ],
+    [
+     "9 9",
+     594
+    ],
+    [
+     "9 9 9 9",
+     492
+    ],
+    [
+     "+9 9 9 9 9",
+     464
+    ]
+   ],
+   "api_key": [
+    [
+     "a9a9a9a9a9a9a9a9a",
+     438
+    ],
+    [
+     "a9a9a9a9a9a9a9a",
+     358
+    ],
+    [
+     "a_a_9a9a9a9a9a9a9a",
+     353
+    ],
+    [
+     "a9a9a9a9.a9a9a9a9a9a9a9a9a.a9a9a9a9a_a9a",
+     343
+    ],
+    [
+     "a_a_9a9a9a9a9a9a",
+     287
+    ],
+    [
+     "a9a9a9a9a9a9a9a9a9a",
+     228
+    ],
+    [
+     "a_a_9a9a9a9a9a9a9a9a",
+     156
+    ],
+    [
+     "a9a9a9a9a9a9a",
+     149
+    ]
+   ],
+   "email": [
+    [
+     "a a",
+     72
+    ],
+    [
+     "a.a",
+     36
+    ],
+    [
+     "a a a",
+     34
+    ],
+    [
+     "a a a a",
+     19
+    ],
+    [
+     "a",
+     18
+    ],
+    [
+     "a.a.a",
+     10
+    ],
+    [
+     "a9",
+     7
+    ],
+    [
+     "[a a a a]",
+     7
+    ]
+   ],
+   "ssn": [
+    [
+     "9-9-9",
+     16
+    ],
+    [
+     "9",
+     4
+    ],
+    [
+     "9a",
+     2
+    ],
+    [
+     "9-9-9a",
+     1
+    ]
+   ],
+   "ipv4": [
+    [
+     "9.9.9.9",
+     2
+    ]
+   ]
+  },
+  "missed_examples": {
+   "credit_card": [
+    "5490 3479 1287 6543",
+    "3742 912345 67890",
+    "3432 342841 68274",
+    "5275 1478 9562 3846",
+    "4929 3867 4532 1018"
+   ],
+   "phone": [
+    "832-1000-9984",
+    "743-1000-2124",
+    "983-990-84443",
+    "919-9201",
+    "480-362-782"
+   ],
+   "api_key": [
+    "read_dev_7BzVj9WpRmTkX2MfQdH9LgR5",
+    "write_dev_ZoWn8Xb4tP3QcEeF9S2D3",
+    "write_dev_ZoWn8Xb4tP3QcEeF9S2D3",
+    "b7a5f380-12c3-4e5a-b9d6-3f4e8a2b6c1d",
+    "b7a5f380-12c3-4e5a-b9d6-3f4e8a2b6c1d"
+   ],
+   "email": [
+    "via email",
+    "via email",
+    "sent an email",
+    "info@company name.com",
+    "Evaluator Email"
+   ],
+   "ssn": [
+    "451-67-485",
+    "492-62-8912D",
+    "227-63-339",
+    "456-789-123",
+    "123456789"
+   ],
+   "ipv4": [
+    "152.123.167.211",
+    "145.12.34.256"
+   ]
+  },
+  "false_positive_examples": {
+   "phone": [
+    {
+     "value": "457-238-9123",
+     "actually": "account_number"
+    },
+    {
+     "value": "375-982-1046",
+     "actually": "account_number"
+    },
+    {
+     "value": "739-158-2405",
+     "actually": "account_number"
+    },
+    {
+     "value": "739-158-2405",
+     "actually": "account_number"
+    },
+    {
+     "value": "(555) 123-4567",
+     "actually": null
+    }
+   ],
+   "ipv4": [
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.5",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.10",
+     "actually": "url"
+    }
+   ],
+   "credit_card": [
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "237651-98765431",
+     "actually": "account_number"
+    },
+    {
+     "value": "012-3648527091",
+     "actually": "account_number"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    }
+   ],
+   "ssn": [
+    {
+     "value": "457-81-3921",
+     "actually": "tax_id"
+    },
+    {
+     "value": "468-32-1954",
+     "actually": "tax_id"
+    },
+    {
+     "value": "782-31-9467",
+     "actually": "medical_record_number"
+    },
+    {
+     "value": "123-45-6789",
+     "actually": "tax_id"
+    },
+    {
+     "value": "459-23-1876",
+     "actually": "tax_id"
+    }
+   ],
+   "email": [
+    {
+     "value": "info@momentummktg.com",
+     "actually": "company_name"
+    },
+    {
+     "value": "Reeser78@hotmail.com",
+     "actually": "last_name"
+    },
+    {
+     "value": "wendy.stroope@progressive.com",
+     "actually": "first_name"
+    },
+    {
+     "value": "cecilia.alvarez@domain.com",
+     "actually": "user_name"
+    },
+    {
+     "value": "8279@ajdsus5r39x.com",
+     "actually": "pin"
+    }
+   ]
+  },
+  "false_positives_were": {
+   "phone": [
+    [
+     "health_plan_beneficiary_number",
+     647
+    ],
+    [
+     "account_number",
+     620
+    ],
+    [
+     "coordinate",
+     41
+    ],
+    [
+     "national_id",
+     22
+    ],
+    [
+     "credit_debit_card",
+     5
+    ]
+   ],
+   "ipv4": [
+    [
+     "url",
+     3039
+    ],
+    [
+     "api_key",
+     3
+    ],
+    [
+     "national_id",
+     3
+    ],
+    [
+     "ipv6",
+     1
+    ]
+   ],
+   "credit_card": [
+    [
+     "account_number",
+     452
+    ],
+    [
+     "device_identifier",
+     294
+    ],
+    [
+     "national_id",
+     65
+    ],
+    [
+     "phone_number",
+     21
+    ],
+    [
+     "url",
+     9
+    ]
+   ],
+   "ssn": [
+    [
+     "national_id",
+     415
+    ],
+    [
+     "tax_id",
+     408
+    ],
+    [
+     "medical_record_number",
+     132
+    ],
+    [
+     "postcode",
+     15
+    ],
+    [
+     "password",
+     8
+    ]
+   ],
+   "email": [
+    [
+     "user_name",
+     40
+    ],
+    [
+     "first_name",
+     24
+    ],
+    [
+     "company_name",
+     17
+    ],
+    [
+     "last_name",
+     12
+    ],
+    [
+     "url",
+     11
+    ]
+   ]
+  },
+  "metrics": {
+   "email": {
+    "precision": 0.9977309080087787,
+    "recall": 0.9946968292230669,
+    "f1": 0.9962115584608527,
+    "exact_recall": 0.9934544780270721,
+    "hidden": 0.9935101056925645
+   },
+   "phone": {
+    "precision": 0.9307598316513553,
+    "recall": 0.6775936480743254,
+    "f1": 0.7842516682554814,
+    "exact_recall": 0.6531150133429974,
+    "hidden": 0.6541363291931604
+   },
+   "ssn": {
+    "precision": 0.8094089264173703,
+    "recall": 0.9962058726492906,
+    "f1": 0.8931450122014345,
+    "exact_recall": 0.9962058726492906,
+    "hidden": 0.9967007588254702
+   },
+   "credit_card": {
+    "precision": 0.6342880863428808,
+    "recall": 0.11875340017098003,
+    "f1": 0.20005236973029591,
+    "exact_recall": 0.1185202455894925,
+    "hidden": 0.11867568197715085
+   },
+   "credit_card_luhn": {
+    "precision": null,
+    "recall": 1.0,
+    "f1": null,
+    "exact_recall": 1.0,
+    "hidden": 1.0
+   },
+   "ipv4": {
+    "precision": 0.6544592847910383,
+    "recall": 0.9996709443896018,
+    "f1": 0.7910428329644578,
+    "exact_recall": 0.9996709443896018,
+    "hidden": 0.9996709443896018
+   },
+   "api_key": {
+    "precision": null,
+    "recall": 0.0,
+    "f1": null,
+    "exact_recall": 0.0,
+    "hidden": 0.0006428112277694451
+   }
+  }
+ },
+ "presidio": {
+  "all": {
+   "credit_card": {
+    "gold": 12867,
+    "pred": 1969,
+    "tp_gold": 1523,
+    "tp_pred": 1523,
+    "exact": 1520,
+    "hidden": 4634,
+    "fp_other_pii": 439,
+    "fp_not_pii": 7
+   },
+   "ssn": {
+    "gold": 6062,
+    "pred": 19093,
+    "tp_gold": 6033,
+    "tp_pred": 6033,
+    "exact": 6033,
+    "hidden": 6039,
+    "fp_other_pii": 12496,
+    "fp_not_pii": 564
+   },
+   "email": {
+    "gold": 53930,
+    "pred": 53648,
+    "tp_gold": 53526,
+    "tp_pred": 53526,
+    "exact": 53461,
+    "hidden": 53535,
+    "fp_other_pii": 114,
+    "fp_not_pii": 8
+   },
+   "phone": {
+    "gold": 30353,
+    "pred": 59152,
+    "tp_gold": 28618,
+    "tp_pred": 28618,
+    "exact": 28562,
+    "hidden": 28863,
+    "fp_other_pii": 29802,
+    "fp_not_pii": 732
+   },
+   "ipv4": {
+    "gold": 6078,
+    "pred": 9282,
+    "tp_gold": 6077,
+    "tp_pred": 6077,
+    "exact": 6074,
+    "hidden": 6078,
+    "fp_other_pii": 3043,
+    "fp_not_pii": 162
+   },
+   "api_key": {
+    "gold": 4667,
+    "pred": 0,
+    "tp_gold": 0,
+    "tp_pred": 0,
+    "exact": 0,
+    "hidden": 810,
+    "fp_other_pii": 0,
+    "fp_not_pii": 0
+   },
+   "credit_card_luhn": {
+    "gold": 1525,
+    "pred": 0,
+    "tp_gold": 1520,
+    "tp_pred": 0,
+    "exact": 1520,
+    "hidden": 1520,
+    "fp_other_pii": 0,
+    "fp_not_pii": 0
+   }
+  },
+  "by_locale": {
+   "us": {
+    "credit_card": {
+     "gold": 6616,
+     "pred": 1026,
+     "tp_gold": 788,
+     "tp_pred": 788,
+     "exact": 786,
+     "hidden": 2390,
+     "fp_other_pii": 234,
+     "fp_not_pii": 4
+    },
+    "ssn": {
+     "gold": 3975,
+     "pred": 10138,
+     "tp_gold": 3958,
+     "tp_pred": 3958,
+     "exact": 3958,
+     "hidden": 3961,
+     "fp_other_pii": 6096,
+     "fp_not_pii": 84
+    },
+    "email": {
+     "gold": 22012,
+     "pred": 21953,
+     "tp_gold": 21900,
+     "tp_pred": 21900,
+     "exact": 21891,
+     "hidden": 21903,
+     "fp_other_pii": 50,
+     "fp_not_pii": 3
+    },
+    "phone": {
+     "gold": 14768,
+     "pred": 30050,
+     "tp_gold": 14726,
+     "tp_pred": 14726,
+     "exact": 14698,
+     "hidden": 14728,
+     "fp_other_pii": 14937,
+     "fp_not_pii": 387
+    },
+    "ipv4": {
+     "gold": 3224,
+     "pred": 4924,
+     "tp_gold": 3224,
+     "tp_pred": 3224,
+     "exact": 3223,
+     "hidden": 3224,
+     "fp_other_pii": 1626,
+     "fp_not_pii": 74
+    },
+    "api_key": {
+     "gold": 2277,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 392,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "credit_card_luhn": {
+     "gold": 790,
+     "pred": 0,
+     "tp_gold": 786,
+     "tp_pred": 0,
+     "exact": 786,
+     "hidden": 786,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   },
+   "intl": {
+    "email": {
+     "gold": 31918,
+     "pred": 31695,
+     "tp_gold": 31626,
+     "tp_pred": 31626,
+     "exact": 31570,
+     "hidden": 31632,
+     "fp_other_pii": 64,
+     "fp_not_pii": 5
+    },
+    "credit_card": {
+     "gold": 6251,
+     "pred": 943,
+     "tp_gold": 735,
+     "tp_pred": 735,
+     "exact": 734,
+     "hidden": 2244,
+     "fp_other_pii": 205,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 2087,
+     "pred": 8955,
+     "tp_gold": 2075,
+     "tp_pred": 2075,
+     "exact": 2075,
+     "hidden": 2078,
+     "fp_other_pii": 6400,
+     "fp_not_pii": 480
+    },
+    "phone": {
+     "gold": 15585,
+     "pred": 29102,
+     "tp_gold": 13892,
+     "tp_pred": 13892,
+     "exact": 13864,
+     "hidden": 14135,
+     "fp_other_pii": 14865,
+     "fp_not_pii": 345
+    },
+    "ipv4": {
+     "gold": 2854,
+     "pred": 4358,
+     "tp_gold": 2853,
+     "tp_pred": 2853,
+     "exact": 2851,
+     "hidden": 2854,
+     "fp_other_pii": 1417,
+     "fp_not_pii": 88
+    },
+    "credit_card_luhn": {
+     "gold": 735,
+     "pred": 0,
+     "tp_gold": 734,
+     "tp_pred": 0,
+     "exact": 734,
+     "hidden": 734,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "api_key": {
+     "gold": 2390,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 418,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   }
+  },
+  "by_format": {
+   "unstructured": {
+    "credit_card": {
+     "gold": 5996,
+     "pred": 923,
+     "tp_gold": 693,
+     "tp_pred": 693,
+     "exact": 693,
+     "hidden": 2273,
+     "fp_other_pii": 227,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 2832,
+     "pred": 8816,
+     "tp_gold": 2814,
+     "tp_pred": 2814,
+     "exact": 2814,
+     "hidden": 2819,
+     "fp_other_pii": 5779,
+     "fp_not_pii": 223
+    },
+    "phone": {
+     "gold": 13731,
+     "pred": 26599,
+     "tp_gold": 12918,
+     "tp_pred": 12918,
+     "exact": 12909,
+     "hidden": 13053,
+     "fp_other_pii": 13496,
+     "fp_not_pii": 185
+    },
+    "email": {
+     "gold": 24537,
+     "pred": 24410,
+     "tp_gold": 24370,
+     "tp_pred": 24370,
+     "exact": 24346,
+     "hidden": 24373,
+     "fp_other_pii": 36,
+     "fp_not_pii": 4
+    },
+    "api_key": {
+     "gold": 2065,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 367,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "ipv4": {
+     "gold": 2876,
+     "pred": 4273,
+     "tp_gold": 2875,
+     "tp_pred": 2875,
+     "exact": 2872,
+     "hidden": 2876,
+     "fp_other_pii": 1373,
+     "fp_not_pii": 25
+    },
+    "credit_card_luhn": {
+     "gold": 698,
+     "pred": 0,
+     "tp_gold": 693,
+     "tp_pred": 0,
+     "exact": 693,
+     "hidden": 693,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   },
+   "structured": {
+    "email": {
+     "gold": 29393,
+     "pred": 29238,
+     "tp_gold": 29156,
+     "tp_pred": 29156,
+     "exact": 29115,
+     "hidden": 29162,
+     "fp_other_pii": 78,
+     "fp_not_pii": 4
+    },
+    "ssn": {
+     "gold": 3230,
+     "pred": 10277,
+     "tp_gold": 3219,
+     "tp_pred": 3219,
+     "exact": 3219,
+     "hidden": 3220,
+     "fp_other_pii": 6717,
+     "fp_not_pii": 341
+    },
+    "phone": {
+     "gold": 16622,
+     "pred": 32553,
+     "tp_gold": 15700,
+     "tp_pred": 15700,
+     "exact": 15653,
+     "hidden": 15810,
+     "fp_other_pii": 16306,
+     "fp_not_pii": 547
+    },
+    "ipv4": {
+     "gold": 3202,
+     "pred": 5009,
+     "tp_gold": 3202,
+     "tp_pred": 3202,
+     "exact": 3202,
+     "hidden": 3202,
+     "fp_other_pii": 1670,
+     "fp_not_pii": 137
+    },
+    "credit_card": {
+     "gold": 6871,
+     "pred": 1046,
+     "tp_gold": 830,
+     "tp_pred": 830,
+     "exact": 827,
+     "hidden": 2361,
+     "fp_other_pii": 212,
+     "fp_not_pii": 4
+    },
+    "credit_card_luhn": {
+     "gold": 827,
+     "pred": 0,
+     "tp_gold": 827,
+     "tp_pred": 0,
+     "exact": 827,
+     "hidden": 827,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "api_key": {
+     "gold": 2602,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 443,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   }
+  },
+  "any_pii": {
+   "gold": 850340,
+   "touched": 581150
+  },
+  "failed_records": 0,
+  "missed_formats": {
+   "credit_card": [
+    [
+     "9 9 9 9",
+     9498
+    ],
+    [
+     "9 9 9",
+     1741
+    ],
+    [
+     "9",
+     50
+    ],
+    [
+     "9 9 9 9 9",
+     13
+    ],
+    [
+     "a",
+     9
+    ],
+    [
+     "9 9",
+     7
+    ],
+    [
+     "9-9-9",
+     6
+    ],
+    [
+     "9-9-9-9",
+     6
+    ]
+   ],
+   "phone": [
+    [
+     "9 9 9",
+     283
+    ],
+    [
+     "+9 9 9 9",
+     236
+    ],
+    [
+     "+9 9 9-9",
+     208
+    ],
+    [
+     "9-9",
+     180
+    ],
+    [
+     "9 9",
+     170
+    ],
+    [
+     "9 9 9 9",
+     144
+    ],
+    [
+     "9-9-9",
+     121
+    ],
+    [
+     "9 9-9",
+     67
+    ]
+   ],
+   "api_key": [
+    [
+     "a9a9a9a9a9a9a9a9a",
+     438
+    ],
+    [
+     "a9a9a9a9a9a9a9a",
+     358
+    ],
+    [
+     "a_a_9a9a9a9a9a9a9a",
+     353
+    ],
+    [
+     "a9a9a9a9.a9a9a9a9a9a9a9a9a.a9a9a9a9a_a9a",
+     343
+    ],
+    [
+     "a_a_9a9a9a9a9a9a",
+     287
+    ],
+    [
+     "a9a9a9a9a9a9a9a9a9a",
+     228
+    ],
+    [
+     "a_a_9a9a9a9a9a9a9a9a",
+     156
+    ],
+    [
+     "a9a9a9a9a9a9a",
+     149
+    ]
+   ],
+   "email": [
+    [
+     "a a",
+     72
+    ],
+    [
+     "a.a@a.a",
+     64
+    ],
+    [
+     "a.a",
+     36
+    ],
+    [
+     "a a a",
+     34
+    ],
+    [
+     "a@a.a",
+     28
+    ],
+    [
+     "a a a a",
+     19
+    ],
+    [
+     "a",
+     18
+    ],
+    [
+     "a9@a.a",
+     16
+    ]
+   ],
+   "ssn": [
+    [
+     "9-9-9",
+     24
+    ],
+    [
+     "9",
+     2
+    ],
+    [
+     "9a",
+     2
+    ],
+    [
+     "9-9-9a",
+     1
+    ]
+   ],
+   "ipv4": [
+    [
+     "9.9.9.9",
+     1
+    ]
+   ]
+  },
+  "missed_examples": {
+   "credit_card": [
+    "5490 3479 1287 6543",
+    "3742 912345 67890",
+    "3432 342841 68274",
+    "5275 1478 9562 3846",
+    "4929 3867 4532 1018"
+   ],
+   "phone": [
+    "832-1000-9984",
+    "+1-555-555-1234",
+    "436-992-9401",
+    "743-1000-2124",
+    "983-990-84443"
+   ],
+   "api_key": [
+    "read_dev_7BzVj9WpRmTkX2MfQdH9LgR5",
+    "write_dev_ZoWn8Xb4tP3QcEeF9S2D3",
+    "write_dev_ZoWn8Xb4tP3QcEeF9S2D3",
+    "b7a5f380-12c3-4e5a-b9d6-3f4e8a2b6c1d",
+    "b7a5f380-12c3-4e5a-b9d6-3f4e8a2b6c1d"
+   ],
+   "email": [
+    "via email",
+    "via email",
+    "sent an email",
+    "info@company name.com",
+    "Evaluator Email"
+   ],
+   "ssn": [
+    "451-67-485",
+    "492-62-8912D",
+    "555-55-5555",
+    "227-63-339",
+    "456-789-123"
+   ],
+   "ipv4": [
+    "145.12.34.256"
+   ]
+  },
+  "false_positive_examples": {
+   "ssn": [
+    {
+     "value": "271210785",
+     "actually": "bank_routing_number"
+    },
+    {
+     "value": "284359714",
+     "actually": "account_number"
+    },
+    {
+     "value": "662093214",
+     "actually": "bank_routing_number"
+    },
+    {
+     "value": "662093214",
+     "actually": "bank_routing_number"
+    },
+    {
+     "value": "290128734",
+     "actually": "bank_routing_number"
+    }
+   ],
+   "phone": [
+    {
+     "value": "093-284359714",
+     "actually": "account_number"
+    },
+    {
+     "value": "5729846130",
+     "actually": "biometric_identifier"
+    },
+    {
+     "value": "5738291642",
+     "actually": "biometric_identifier"
+    },
+    {
+     "value": "4873259160",
+     "actually": "customer_id"
+    },
+    {
+     "value": "4798325168",
+     "actually": "biometric_identifier"
+    }
+   ],
+   "ipv4": [
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.5",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.10",
+     "actually": "url"
+    }
+   ],
+   "credit_card": [
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "4000 0505 0500 0130",
+     "actually": "account_number"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    }
+   ],
+   "email": [
+    {
+     "value": "info@momentummktg.com",
+     "actually": "company_name"
+    },
+    {
+     "value": "Reeser78@hotmail.com",
+     "actually": "last_name"
+    },
+    {
+     "value": "wendy.stroope@progressive.com",
+     "actually": "first_name"
+    },
+    {
+     "value": "cecilia.alvarez@domain.com",
+     "actually": "user_name"
+    },
+    {
+     "value": "8279@ajdsus5r39x.com",
+     "actually": "pin"
+    }
+   ]
+  },
+  "false_positives_were": {
+   "ssn": [
+    [
+     "bank_routing_number",
+     7837
+    ],
+    [
+     "customer_id",
+     1942
+    ],
+    [
+     "medical_record_number",
+     577
+    ],
+    [
+     "national_id",
+     500
+    ],
+    [
+     "account_number",
+     426
+    ]
+   ],
+   "phone": [
+    [
+     "biometric_identifier",
+     5395
+    ],
+    [
+     "customer_id",
+     3958
+    ],
+    [
+     "account_number",
+     3538
+    ],
+    [
+     "ipv4",
+     2923
+    ],
+    [
+     "credit_debit_card",
+     2821
+    ]
+   ],
+   "ipv4": [
+    [
+     "url",
+     3039
+    ],
+    [
+     "api_key",
+     3
+    ],
+    [
+     "ipv6",
+     1
+    ]
+   ],
+   "credit_card": [
+    [
+     "device_identifier",
+     283
+    ],
+    [
+     "account_number",
+     136
+    ],
+    [
+     "national_id",
+     13
+    ],
+    [
+     "url",
+     3
+    ],
+    [
+     "pin",
+     2
+    ]
+   ],
+   "email": [
+    [
+     "user_name",
+     40
+    ],
+    [
+     "first_name",
+     24
+    ],
+    [
+     "company_name",
+     17
+    ],
+    [
+     "last_name",
+     12
+    ],
+    [
+     "url",
+     9
+    ]
+   ]
+  },
+  "metrics": {
+   "email": {
+    "precision": 0.9977259170891739,
+    "recall": 0.992508807713703,
+    "f1": 0.9951105244566734,
+    "exact_recall": 0.9913035416280364,
+    "hidden": 0.9926756907101799
+   },
+   "phone": {
+    "precision": 0.48380443602921286,
+    "recall": 0.9428392580634534,
+    "f1": 0.6394726551589296,
+    "exact_recall": 0.9409943003986426,
+    "hidden": 0.9509109478470003
+   },
+   "ssn": {
+    "precision": 0.31597967841617347,
+    "recall": 0.9952161002969317,
+    "f1": 0.4796660703637448,
+    "exact_recall": 0.9952161002969317,
+    "hidden": 0.9962058726492906
+   },
+   "credit_card": {
+    "precision": 0.7734890807516506,
+    "recall": 0.11836480920183415,
+    "f1": 0.20531140469129144,
+    "exact_recall": 0.11813165462034662,
+    "hidden": 0.36014611020439885
+   },
+   "credit_card_luhn": {
+    "precision": null,
+    "recall": 0.9967213114754099,
+    "f1": null,
+    "exact_recall": 0.9967213114754099,
+    "hidden": 0.9967213114754099
+   },
+   "ipv4": {
+    "precision": 0.6547080370609782,
+    "recall": 0.999835472194801,
+    "f1": 0.7912760416666667,
+    "exact_recall": 0.9993418887792037,
+    "hidden": 1.0
+   },
+   "api_key": {
+    "precision": null,
+    "recall": 0.0,
+    "f1": null,
+    "exact_recall": 0.0,
+    "hidden": 0.17355903149775015
+   }
+  }
+ },
+ "presidio@0.5": {
+  "all": {
+   "credit_card": {
+    "gold": 12867,
+    "pred": 1969,
+    "tp_gold": 1523,
+    "tp_pred": 1523,
+    "exact": 1520,
+    "hidden": 3409,
+    "fp_other_pii": 439,
+    "fp_not_pii": 7
+   },
+   "email": {
+    "gold": 53930,
+    "pred": 53648,
+    "tp_gold": 53526,
+    "tp_pred": 53526,
+    "exact": 53461,
+    "hidden": 53529,
+    "fp_other_pii": 114,
+    "fp_not_pii": 8
+   },
+   "ssn": {
+    "gold": 6062,
+    "pred": 7456,
+    "tp_gold": 6031,
+    "tp_pred": 6031,
+    "exact": 6031,
+    "hidden": 6034,
+    "fp_other_pii": 1000,
+    "fp_not_pii": 425
+   },
+   "phone": {
+    "gold": 30353,
+    "pred": 30680,
+    "tp_gold": 18714,
+    "tp_pred": 18714,
+    "exact": 18667,
+    "hidden": 19851,
+    "fp_other_pii": 11736,
+    "fp_not_pii": 230
+   },
+   "ipv4": {
+    "gold": 6078,
+    "pred": 9282,
+    "tp_gold": 6077,
+    "tp_pred": 6077,
+    "exact": 6074,
+    "hidden": 6077,
+    "fp_other_pii": 3043,
+    "fp_not_pii": 162
+   },
+   "api_key": {
+    "gold": 4667,
+    "pred": 0,
+    "tp_gold": 0,
+    "tp_pred": 0,
+    "exact": 0,
+    "hidden": 810,
+    "fp_other_pii": 0,
+    "fp_not_pii": 0
+   },
+   "credit_card_luhn": {
+    "gold": 1525,
+    "pred": 0,
+    "tp_gold": 1520,
+    "tp_pred": 0,
+    "exact": 1520,
+    "hidden": 1520,
+    "fp_other_pii": 0,
+    "fp_not_pii": 0
+   }
+  },
+  "by_locale": {
+   "us": {
+    "credit_card": {
+     "gold": 6616,
+     "pred": 1026,
+     "tp_gold": 788,
+     "tp_pred": 788,
+     "exact": 786,
+     "hidden": 1745,
+     "fp_other_pii": 234,
+     "fp_not_pii": 4
+    },
+    "email": {
+     "gold": 22012,
+     "pred": 21953,
+     "tp_gold": 21900,
+     "tp_pred": 21900,
+     "exact": 21891,
+     "hidden": 21899,
+     "fp_other_pii": 50,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 3975,
+     "pred": 4331,
+     "tp_gold": 3958,
+     "tp_pred": 3958,
+     "exact": 3958,
+     "hidden": 3961,
+     "fp_other_pii": 373,
+     "fp_not_pii": 0
+    },
+    "phone": {
+     "gold": 14768,
+     "pred": 15907,
+     "tp_gold": 9539,
+     "tp_pred": 9539,
+     "exact": 9513,
+     "hidden": 9995,
+     "fp_other_pii": 6235,
+     "fp_not_pii": 133
+    },
+    "ipv4": {
+     "gold": 3224,
+     "pred": 4924,
+     "tp_gold": 3224,
+     "tp_pred": 3224,
+     "exact": 3223,
+     "hidden": 3224,
+     "fp_other_pii": 1626,
+     "fp_not_pii": 74
+    },
+    "api_key": {
+     "gold": 2277,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 392,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "credit_card_luhn": {
+     "gold": 790,
+     "pred": 0,
+     "tp_gold": 786,
+     "tp_pred": 0,
+     "exact": 786,
+     "hidden": 786,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   },
+   "intl": {
+    "email": {
+     "gold": 31918,
+     "pred": 31695,
+     "tp_gold": 31626,
+     "tp_pred": 31626,
+     "exact": 31570,
+     "hidden": 31630,
+     "fp_other_pii": 64,
+     "fp_not_pii": 5
+    },
+    "credit_card": {
+     "gold": 6251,
+     "pred": 943,
+     "tp_gold": 735,
+     "tp_pred": 735,
+     "exact": 734,
+     "hidden": 1664,
+     "fp_other_pii": 205,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 2087,
+     "pred": 3125,
+     "tp_gold": 2073,
+     "tp_pred": 2073,
+     "exact": 2073,
+     "hidden": 2073,
+     "fp_other_pii": 627,
+     "fp_not_pii": 425
+    },
+    "phone": {
+     "gold": 15585,
+     "pred": 14773,
+     "tp_gold": 9175,
+     "tp_pred": 9175,
+     "exact": 9154,
+     "hidden": 9856,
+     "fp_other_pii": 5501,
+     "fp_not_pii": 97
+    },
+    "ipv4": {
+     "gold": 2854,
+     "pred": 4358,
+     "tp_gold": 2853,
+     "tp_pred": 2853,
+     "exact": 2851,
+     "hidden": 2853,
+     "fp_other_pii": 1417,
+     "fp_not_pii": 88
+    },
+    "credit_card_luhn": {
+     "gold": 735,
+     "pred": 0,
+     "tp_gold": 734,
+     "tp_pred": 0,
+     "exact": 734,
+     "hidden": 734,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "api_key": {
+     "gold": 2390,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 418,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   }
+  },
+  "by_format": {
+   "unstructured": {
+    "credit_card": {
+     "gold": 5996,
+     "pred": 923,
+     "tp_gold": 693,
+     "tp_pred": 693,
+     "exact": 693,
+     "hidden": 1757,
+     "fp_other_pii": 227,
+     "fp_not_pii": 3
+    },
+    "ssn": {
+     "gold": 2832,
+     "pred": 3469,
+     "tp_gold": 2813,
+     "tp_pred": 2813,
+     "exact": 2813,
+     "hidden": 2815,
+     "fp_other_pii": 458,
+     "fp_not_pii": 198
+    },
+    "email": {
+     "gold": 24537,
+     "pred": 24410,
+     "tp_gold": 24370,
+     "tp_pred": 24370,
+     "exact": 24346,
+     "hidden": 24370,
+     "fp_other_pii": 36,
+     "fp_not_pii": 4
+    },
+    "phone": {
+     "gold": 13731,
+     "pred": 12655,
+     "tp_gold": 7054,
+     "tp_pred": 7054,
+     "exact": 7047,
+     "hidden": 7748,
+     "fp_other_pii": 5556,
+     "fp_not_pii": 45
+    },
+    "api_key": {
+     "gold": 2065,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 367,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "ipv4": {
+     "gold": 2876,
+     "pred": 4273,
+     "tp_gold": 2875,
+     "tp_pred": 2875,
+     "exact": 2872,
+     "hidden": 2875,
+     "fp_other_pii": 1373,
+     "fp_not_pii": 25
+    },
+    "credit_card_luhn": {
+     "gold": 698,
+     "pred": 0,
+     "tp_gold": 693,
+     "tp_pred": 0,
+     "exact": 693,
+     "hidden": 693,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   },
+   "structured": {
+    "email": {
+     "gold": 29393,
+     "pred": 29238,
+     "tp_gold": 29156,
+     "tp_pred": 29156,
+     "exact": 29115,
+     "hidden": 29159,
+     "fp_other_pii": 78,
+     "fp_not_pii": 4
+    },
+    "ssn": {
+     "gold": 3230,
+     "pred": 3987,
+     "tp_gold": 3218,
+     "tp_pred": 3218,
+     "exact": 3218,
+     "hidden": 3219,
+     "fp_other_pii": 542,
+     "fp_not_pii": 227
+    },
+    "phone": {
+     "gold": 16622,
+     "pred": 18025,
+     "tp_gold": 11660,
+     "tp_pred": 11660,
+     "exact": 11620,
+     "hidden": 12103,
+     "fp_other_pii": 6180,
+     "fp_not_pii": 185
+    },
+    "ipv4": {
+     "gold": 3202,
+     "pred": 5009,
+     "tp_gold": 3202,
+     "tp_pred": 3202,
+     "exact": 3202,
+     "hidden": 3202,
+     "fp_other_pii": 1670,
+     "fp_not_pii": 137
+    },
+    "credit_card": {
+     "gold": 6871,
+     "pred": 1046,
+     "tp_gold": 830,
+     "tp_pred": 830,
+     "exact": 827,
+     "hidden": 1652,
+     "fp_other_pii": 212,
+     "fp_not_pii": 4
+    },
+    "credit_card_luhn": {
+     "gold": 827,
+     "pred": 0,
+     "tp_gold": 827,
+     "tp_pred": 0,
+     "exact": 827,
+     "hidden": 827,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    },
+    "api_key": {
+     "gold": 2602,
+     "pred": 0,
+     "tp_gold": 0,
+     "tp_pred": 0,
+     "exact": 0,
+     "hidden": 443,
+     "fp_other_pii": 0,
+     "fp_not_pii": 0
+    }
+   }
+  },
+  "any_pii": {
+   "gold": 850340,
+   "touched": 510742
+  },
+  "failed_records": 0,
+  "missed_formats": {
+   "credit_card": [
+    [
+     "9 9 9 9",
+     9498
+    ],
+    [
+     "9 9 9",
+     1741
+    ],
+    [
+     "9",
+     50
+    ],
+    [
+     "9 9 9 9 9",
+     13
+    ],
+    [
+     "a",
+     9
+    ],
+    [
+     "9 9",
+     7
+    ],
+    [
+     "9-9-9",
+     6
+    ],
+    [
+     "9-9-9-9",
+     6
+    ]
+   ],
+   "phone": [
+    [
+     "9-9-9",
+     5734
+    ],
+    [
+     "+9 9 9 9",
+     1037
+    ],
+    [
+     "9 9 9",
+     881
+    ],
+    [
+     "+9 9 9-9",
+     855
+    ],
+    [
+     "(9) 9-9",
+     832
+    ],
+    [
+     "9 9",
+     300
+    ],
+    [
+     "+9 9 9",
+     294
+    ],
+    [
+     "9 9 9 9",
+     259
+    ]
+   ],
+   "api_key": [
+    [
+     "a9a9a9a9a9a9a9a9a",
+     438
+    ],
+    [
+     "a9a9a9a9a9a9a9a",
+     358
+    ],
+    [
+     "a_a_9a9a9a9a9a9a9a",
+     353
+    ],
+    [
+     "a9a9a9a9.a9a9a9a9a9a9a9a9a.a9a9a9a9a_a9a",
+     343
+    ],
+    [
+     "a_a_9a9a9a9a9a9a",
+     287
+    ],
+    [
+     "a9a9a9a9a9a9a9a9a9a",
+     228
+    ],
+    [
+     "a_a_9a9a9a9a9a9a9a9a",
+     156
+    ],
+    [
+     "a9a9a9a9a9a9a",
+     149
+    ]
+   ],
+   "email": [
+    [
+     "a a",
+     72
+    ],
+    [
+     "a.a@a.a",
+     64
+    ],
+    [
+     "a.a",
+     36
+    ],
+    [
+     "a a a",
+     34
+    ],
+    [
+     "a@a.a",
+     28
+    ],
+    [
+     "a a a a",
+     19
+    ],
+    [
+     "a",
+     18
+    ],
+    [
+     "a9@a.a",
+     16
+    ]
+   ],
+   "ssn": [
+    [
+     "9-9-9",
+     24
+    ],
+    [
+     "9",
+     4
+    ],
+    [
+     "9a",
+     2
+    ],
+    [
+     "9-9-9a",
+     1
+    ]
+   ],
+   "ipv4": [
+    [
+     "9.9.9.9",
+     1
+    ]
+   ]
+  },
+  "missed_examples": {
+   "credit_card": [
+    "5490 3479 1287 6543",
+    "3742 912345 67890",
+    "3432 342841 68274",
+    "5275 1478 9562 3846",
+    "4929 3867 4532 1018"
+   ],
+   "phone": [
+    "805-427-4731",
+    "305-867-4980",
+    "631-501-0818",
+    "916-933-2283",
+    "949-852-4287"
+   ],
+   "api_key": [
+    "read_dev_7BzVj9WpRmTkX2MfQdH9LgR5",
+    "write_dev_ZoWn8Xb4tP3QcEeF9S2D3",
+    "write_dev_ZoWn8Xb4tP3QcEeF9S2D3",
+    "b7a5f380-12c3-4e5a-b9d6-3f4e8a2b6c1d",
+    "b7a5f380-12c3-4e5a-b9d6-3f4e8a2b6c1d"
+   ],
+   "email": [
+    "via email",
+    "via email",
+    "sent an email",
+    "info@company name.com",
+    "Evaluator Email"
+   ],
+   "ssn": [
+    "451-67-485",
+    "492-62-8912D",
+    "555-55-5555",
+    "227-63-339",
+    "456-789-123"
+   ],
+   "ipv4": [
+    "145.12.34.256"
+   ]
+  },
+  "false_positive_examples": {
+   "phone": [
+    {
+     "value": "093-284359714",
+     "actually": "account_number"
+    },
+    {
+     "value": "083-2765198450",
+     "actually": "account_number"
+    },
+    {
+     "value": "342841",
+     "actually": "credit_debit_card"
+    },
+    {
+     "value": "9826371540",
+     "actually": "account_number"
+    },
+    {
+     "value": "4929 3867 4532 1018",
+     "actually": "credit_debit_card"
+    }
+   ],
+   "ipv4": [
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.5",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.100",
+     "actually": "url"
+    },
+    {
+     "value": "192.168.1.10",
+     "actually": "url"
+    }
+   ],
+   "ssn": [
+    {
+     "value": "937-48-2658",
+     "actually": "tax_id"
+    },
+    {
+     "value": "457-81-3921",
+     "actually": "tax_id"
+    },
+    {
+     "value": "468-32-1954",
+     "actually": "tax_id"
+    },
+    {
+     "value": "782-31-9467",
+     "actually": "medical_record_number"
+    },
+    {
+     "value": "459-23-1876",
+     "actually": "tax_id"
+    }
+   ],
+   "credit_card": [
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "4000 0505 0500 0130",
+     "actually": "account_number"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    },
+    {
+     "value": "490154203237518",
+     "actually": "device_identifier"
+    }
+   ],
+   "email": [
+    {
+     "value": "info@momentummktg.com",
+     "actually": "company_name"
+    },
+    {
+     "value": "Reeser78@hotmail.com",
+     "actually": "last_name"
+    },
+    {
+     "value": "wendy.stroope@progressive.com",
+     "actually": "first_name"
+    },
+    {
+     "value": "cecilia.alvarez@domain.com",
+     "actually": "user_name"
+    },
+    {
+     "value": "8279@ajdsus5r39x.com",
+     "actually": "pin"
+    }
+   ]
+  },
+  "false_positives_were": {
+   "phone": [
+    [
+     "account_number",
+     3326
+    ],
+    [
+     "health_plan_beneficiary_number",
+     2593
+    ],
+    [
+     "bank_routing_number",
+     1839
+    ],
+    [
+     "medical_record_number",
+     1696
+    ],
+    [
+     "credit_debit_card",
+     1101
+    ]
+   ],
+   "ipv4": [
+    [
+     "url",
+     3039
+    ],
+    [
+     "api_key",
+     3
+    ],
+    [
+     "ipv6",
+     1
+    ]
+   ],
+   "ssn": [
+    [
+     "national_id",
+     465
+    ],
+    [
+     "tax_id",
+     306
+    ],
+    [
+     "medical_record_number",
+     150
+    ],
+    [
+     "phone_number",
+     25
+    ],
+    [
+     "fax_number",
+     19
+    ]
+   ],
+   "credit_card": [
+    [
+     "device_identifier",
+     283
+    ],
+    [
+     "account_number",
+     136
+    ],
+    [
+     "national_id",
+     13
+    ],
+    [
+     "url",
+     3
+    ],
+    [
+     "pin",
+     2
+    ]
+   ],
+   "email": [
+    [
+     "user_name",
+     40
+    ],
+    [
+     "first_name",
+     24
+    ],
+    [
+     "company_name",
+     17
+    ],
+    [
+     "last_name",
+     12
+    ],
+    [
+     "url",
+     9
+    ]
+   ]
+  },
+  "metrics": {
+   "email": {
+    "precision": 0.9977259170891739,
+    "recall": 0.992508807713703,
+    "f1": 0.9951105244566734,
+    "exact_recall": 0.9913035416280364,
+    "hidden": 0.9925644353791953
+   },
+   "phone": {
+    "precision": 0.6099739243807041,
+    "recall": 0.6165453167726419,
+    "f1": 0.6132420166139629,
+    "exact_recall": 0.6149968701611044,
+    "hidden": 0.6540045465028168
+   },
+   "ssn": {
+    "precision": 0.8088787553648069,
+    "recall": 0.9948861761794787,
+    "f1": 0.8922917591359669,
+    "exact_recall": 0.9948861761794787,
+    "hidden": 0.9953810623556582
+   },
+   "credit_card": {
+    "precision": 0.7734890807516506,
+    "recall": 0.11836480920183415,
+    "f1": 0.20531140469129144,
+    "exact_recall": 0.11813165462034662,
+    "hidden": 0.26494132276365895
+   },
+   "credit_card_luhn": {
+    "precision": null,
+    "recall": 0.9967213114754099,
+    "f1": null,
+    "exact_recall": 0.9967213114754099,
+    "hidden": 0.9967213114754099
+   },
+   "ipv4": {
+    "precision": 0.6547080370609782,
+    "recall": 0.999835472194801,
+    "f1": 0.7912760416666667,
+    "exact_recall": 0.9993418887792037,
+    "hidden": 0.999835472194801
+   },
+   "api_key": {
+    "precision": null,
+    "recall": 0.0,
+    "f1": null,
+    "exact_recall": 0.0,
+    "hidden": 0.17355903149775015
+   }
+  }
+ }
+}
