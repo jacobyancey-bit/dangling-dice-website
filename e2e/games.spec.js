@@ -123,3 +123,22 @@ test('blind ABX listening test completes 10 trials and renders binomial p-value'
   expect(overflow).toBeLessThanOrEqual(1);
   expectNoErrors(pageErrors);
 });
+
+test('shareable ?game= deep link opens that game and selectGame updates URL via pushState', async ({ page, pageErrors }) => {
+  await page.goto(SITES.games + '/?game=cs2');
+  await expect(page.locator('#dashboardGameTitle')).toContainText('Counter-Strike 2');
+  await page.evaluate(() => window.selectGame('valorant', { scroll: false }));
+  await expect(page).toHaveURL(/\?game=valorant$/);
+  await expect(page.locator('#dashboardGameTitle')).toContainText('Valorant');
+  expectNoErrors(pageErrors);
+});
+
+test('OmniSound security & safety page loads with open-source repo and SignPath policy', async ({ page, pageErrors }) => {
+  await page.goto(SITES.games + '/omnisound-security.html');
+  await expect(page.locator('h1')).toHaveText('OmniSound security, architecture & safety');
+  await expect(page.locator('a[href="https://github.com/jacobyancey-bit/omnisound"]')).toBeVisible();
+  await expect(page.locator('a[href="https://signpath.org"]')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  expectNoErrors(pageErrors);
+});
