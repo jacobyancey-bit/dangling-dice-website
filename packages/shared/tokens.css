@@ -14,7 +14,7 @@
 
 :root {
   /* ---------- Typography ---------- */
-  --dds-font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --dds-font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --dds-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --dds-tracking-display: -0.03em;
   --dds-tracking-body: -0.005em;
