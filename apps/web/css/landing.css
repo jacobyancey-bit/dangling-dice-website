@@ -72,6 +72,9 @@
 .dds .callout a,
 .dds .gear-more a { color: var(--dds-ink); }
 .dds .gear-more { margin-top: var(--dds-space-4); }
+.dds .founder-bio { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--dds-space-5); align-items: start; }
+.dds .founder-photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border: var(--dds-border); border-radius: var(--dds-radius-panel); background: var(--dds-surface-subtle); }
+.dds .founder-copy { display: grid; gap: var(--dds-space-2); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 959px) {
@@ -81,4 +84,6 @@
 
 @media (max-width: 720px) {
   .dds .form-row { grid-template-columns: minmax(0, 1fr); }
+  .dds .founder-bio { grid-template-columns: minmax(0, 1fr); }
+  .dds .founder-photo { max-width: 200px; }
 }
