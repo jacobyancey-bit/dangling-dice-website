@@ -45,7 +45,6 @@
     { "name": "Developer Utilities", "description": "OpenGraph link preview scraper, vector SVG QR codes, and URL shortener" },
     { "name": "API Key Management", "description": "Developer portal API key provisioning, rate limiting, and quota inspection" },
     { "name": "Storage & Assets", "description": "Cloudflare R2 zero-egress presigned asset download redirection" },
-    { "name": "Connected Ecosystem", "description": "DaaS stealth web scraper job dispatcher and Marketing Leviathan local AI generator" },
     { "name": "System & Telemetry", "description": "Real-time health diagnostics, database state, and request counters" }
   ],
   "paths": {
@@ -535,56 +534,6 @@
         },
         "responses": {
           "200": { "description": "Sanitized payload and list of stripped PHI & tracker fields" }
-        }
-      }
-    },
-    "/v1/extract/scrape-job": {
-      "post": {
-        "operationId": "dispatchDaasScrapeJob",
-        "tags": ["Connected Ecosystem"],
-        "summary": "Dispatch stealth browser extraction job to DaaS Scraper BullMQ cluster",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["targetUrl"],
-                "properties": {
-                  "targetUrl": { "type": "string", "example": "https://example.com/pricing" },
-                  "proxyMode": { "type": "string", "enum": ["tor_socks5", "residential_fallback"] }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": { "description": "Queued job ID and cluster node status" }
-        }
-      }
-    },
-    "/v1/ai/leviathan-generate": {
-      "post": {
-        "operationId": "dispatchLeviathanAiPrompt",
-        "tags": ["Connected Ecosystem"],
-        "summary": "Dispatch prompt to Marketing Leviathan & local LLM engine",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["prompt"],
-                "properties": {
-                  "prompt": { "type": "string", "example": "Generate a launch campaign for our new JSON-to-Zod API." },
-                  "modelType": { "type": "string", "enum": ["coding", "general", "marketing_leviathan"] }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": { "description": "Dispatched model response metadata" }
         }
       }
     },
@@ -1269,90 +1218,6 @@
           },
           "404": {
             "description": "Slug not found"
-          }
-        }
-      }
-    },
-    "/v1/compute/calculator": {
-      "post": {
-        "operationId": "solveTutorCalculatorExpression",
-        "tags": [
-          "Connected Ecosystem"
-        ],
-        "summary": "Tutor Math Solver step-by-step equation solver",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "expression": {
-                    "type": "string",
-                    "example": "3*x^2 + 5*x - 12 = 0"
-                  },
-                  "operation": {
-                    "type": "string",
-                    "default": "solve_roots"
-                  },
-                  "precision": {
-                    "type": "integer",
-                    "default": 4
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Solution with worked steps"
-          }
-        }
-      }
-    },
-    "/v1/compute/scraper": {
-      "post": {
-        "operationId": "runStructuredScraper",
-        "tags": [
-          "Connected Ecosystem"
-        ],
-        "summary": "SSRF-guarded structured metadata extraction",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "targetUrl"
-                ],
-                "properties": {
-                  "targetUrl": {
-                    "type": "string",
-                    "format": "uri",
-                    "example": "https://example.com"
-                  },
-                  "fields": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "bypassAntiBot": {
-                    "type": "boolean"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Extracted fields"
-          },
-          "400": {
-            "description": "Blocked private/loopback target or invalid URL"
           }
         }
       }
