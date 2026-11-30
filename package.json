@@ -30,6 +30,7 @@
     "build:games": "npm run build --workspace=apps/games",
     "lint:copy": "node scripts/lint-copy.js",
     "lint:links": "node scripts/audit-links.js",
+    "lint:openapi": "spectral lint \"apps/api/public/openapi*.json\" --ruleset .spectral.yaml --fail-severity warn",
     "lint:design": "node scripts/lint-design.js",
     "lint:design:update": "node scripts/lint-design.js --update",
     "build:icons": "node scripts/build-icons.js",
@@ -58,6 +59,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@stoplight/spectral-cli": "6.17.1",
+    "jsqr": "1.4.0",
     "sharp": "^0.35.5"
   }
 }

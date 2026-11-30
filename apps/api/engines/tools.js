@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { URL } from 'url';
+import QRCode from 'qrcode';
 import { fetchPublicText } from '../utils/safeFetch.js';
 
 /**
@@ -178,101 +179,51 @@ export async function scrapeOpenGraph(targetUrl, fetchOptions = {}) {
 }
 
 /**
- * Pure SVG QR Code Generator
- * Encodes text/URL into a valid scalable vector SVG QR matrix
+ * SVG QR code generator. The `qrcode` package does the encoding (byte mode, error correction level
+ * M, the smallest version that fits); this draws its module matrix as one SVG path with the standard
+ * 4-module quiet zone. Throws if the text is too long for a QR code (about 2,300 bytes at level M).
  */
 export function generateSvgQrCode({
   text = 'https://dangling-dice-studios.com',
   size = 256,
-  color = '#ffffff',
-  bg = '#0f172a',
+  color = '#000000',
+  bg = '#ffffff',
 }) {
   const safeSize = Math.max(64, Math.min(1024, Number(size) || 256));
   const safeText = String(text || 'https://dangling-dice-studios.com');
+  const hex = /^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/;
+  if (!hex.test(color) || !hex.test(bg)) {
+    throw new Error('color and bg must be hex colors such as #000000.');
+  }
 
-  // Simple, deterministic 21x21 QR Version 1 matrix generator with standard finder patterns
-  const matrixSize = 21;
-  const matrix = Array.from({ length: matrixSize }, () => Array(matrixSize).fill(0));
+  const qr = QRCode.create(safeText, { errorCorrectionLevel: 'M' });
+  const n = qr.modules.size;
+  const quiet = 4;
+  const total = n + quiet * 2;
 
-  // 1. Draw 7x7 Finder Pattern at (r, c)
-  function drawFinderPattern(r0, c0) {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        if (
-          r === 0 ||
-          r === 6 ||
-          c === 0 ||
-          c === 6 ||
-          (r >= 2 && r <= 4 && c >= 2 && c <= 4)
-        ) {
-          matrix[r0 + r][c0 + c] = 1;
-        } else {
-          matrix[r0 + r][c0 + c] = 0;
-        }
-      }
+  // One 1x1 square per dark module, in module units; the viewBox scales it to `size` pixels
+  let d = '';
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (qr.modules.get(r, c)) d += `M${c + quiet} ${r + quiet}h1v1h-1z`;
     }
   }
 
-  drawFinderPattern(0, 0); // Top-Left
-  drawFinderPattern(0, matrixSize - 7); // Top-Right
-  drawFinderPattern(matrixSize - 7, 0); // Bottom-Left
-
-  // 2. Timing patterns
-  for (let i = 8; i < matrixSize - 8; i++) {
-    matrix[6][i] = i % 2 === 0 ? 1 : 0;
-    matrix[i][6] = i % 2 === 0 ? 1 : 0;
-  }
-
-  // 3. Modulo data bit projection from characters of safeText
-  let bitIndex = 0;
-  const textBytes = Buffer.from(safeText, 'utf-8');
-
-  for (let col = matrixSize - 1; col > 0; col -= 2) {
-    if (col === 6) col--; // skip timing column
-    for (let row = 0; row < matrixSize; row++) {
-      for (let c = 0; c < 2; c++) {
-        const curCol = col - c;
-        // Avoid finder patterns
-        const inFinder =
-          (row < 8 && curCol < 8) ||
-          (row < 8 && curCol >= matrixSize - 8) ||
-          (row >= matrixSize - 8 && curCol < 8);
-
-        if (!inFinder && curCol >= 0) {
-          const byteVal = textBytes[bitIndex % textBytes.length] || 0;
-          const bitVal = (byteVal >> (bitIndex % 8)) & 1;
-          matrix[row][curCol] = bitVal;
-          bitIndex++;
-        }
-      }
-    }
-  }
-
-  // 4. Render SVG rect elements
-  const cellSize = safeSize / matrixSize;
-  let rects = '';
-  for (let r = 0; r < matrixSize; r++) {
-    for (let c = 0; c < matrixSize; c++) {
-      if (matrix[r][c] === 1) {
-        rects += `<rect x="${(c * cellSize).toFixed(2)}" y="${(r * cellSize).toFixed(2)}" width="${cellSize.toFixed(2)}" height="${cellSize.toFixed(2)}" fill="${color}" />\n`;
-      }
-    }
-  }
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${safeSize} ${safeSize}" width="${safeSize}" height="${safeSize}">
-  <rect width="${safeSize}" height="${safeSize}" fill="${bg}" rx="12" />
-  ${rects}
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${safeSize}" height="${safeSize}" shape-rendering="crispEdges">
+  <rect width="${total}" height="${total}" fill="${bg}" />
+  <path d="${d}" fill="${color}" />
 </svg>`;
-
-  const dataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
   return {
     text: safeText,
     size: safeSize,
+    version: qr.version,
+    modules: n,
+    errorCorrectionLevel: 'M',
     color,
     bg,
     svg,
-    dataUrl,
+    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
   };
 }
 
