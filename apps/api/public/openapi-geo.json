@@ -3,7 +3,7 @@
   "info": {
     "title": "GIS Land Acreage, Polygon Math & Map Coordinates API",
     "version": "1.0.0",
-    "description": "High-precision geospatial computation engine (<2ms latency). Calculates exact surveyed land acreage, hectares, square footage, perimeter lengths, and polygon centroid from GPS coordinates. Features high-accuracy Haversine distance, initial bearing, spherical midpoint, ray-casting point-in-polygon geofencing, and WireGuard VPN tunnel configuration generators. Built for real estate tech, agriculture mapping, drone flight planning, and GIS logistics.",
+    "description": "Geometry on a spherical Earth model: polygon area (acres, hectares, square meters and feet), perimeter, bounding box and vertex-average centroid from GPS coordinates; great-circle (haversine) distance, initial bearing and midpoint; ray-casting point-in-polygon; and WireGuard config text (keys not generated). Spherical-model results are approximations, not survey-grade measurements.",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -27,7 +27,7 @@
   "tags": [
     {
       "name": "Parcel & Acreage Math",
-      "description": "Calculate exact land acreage, square footage, perimeter, and centroid from polygon vertices"
+      "description": "Polygon area (acres, square feet), perimeter and vertex-average centroid on a spherical Earth model"
     },
     {
       "name": "Distance & Bearing",
@@ -39,7 +39,7 @@
     },
     {
       "name": "VPN Infrastructure",
-      "description": "Cryptographic WireGuard mesh configuration generation"
+      "description": "WireGuard client and server config text (bring your own keys)"
     }
   ],
   "paths": {
@@ -49,8 +49,8 @@
         "tags": [
           "Parcel & Acreage Math"
         ],
-        "summary": "Calculate surveyed land acreage, hectares, square feet, perimeter & centroid",
-        "description": "Computes exact polygon surface area over the Earth's ellipsoidal curvature using spherical excess math. Returns acreage, hectares, square meters, square feet, perimeter lengths, and geometric centroid.",
+        "summary": "Calculate polygon area (acres, hectares, square feet), perimeter and centroid",
+        "description": "Computes the area (square meters, square feet, acres, hectares), perimeter and bounding box of a polygon given as `[lng, lat]` pairs or `{lat, lng}` objects, on a spherical Earth model. The `centroid` is the average of the vertices. At least 3 distinct vertices are required; a repeated closing vertex is ignored.",
         "requestBody": {
           "required": true,
           "content": {
@@ -218,7 +218,7 @@
           "Distance & Bearing"
         ],
         "summary": "Calculate Haversine distance, initial compass bearing & path midpoint",
-        "description": "Computes great-circle distance between two GPS coordinates with meter, kilometer, mile, and foot precision. Returns initial bearing degrees, compass card direction (N, NE, SW, etc.), and the exact spherical midpoint.",
+        "description": "Computes the great-circle (haversine) distance between two points on a spherical Earth, in meters, kilometers, miles and feet, with the initial compass bearing and the midpoint. Points can be `{lat, lng}`, `{lat, lon}`, `[lng, lat]`, or `lat1`/`lon1`/`lat2`/`lon2` fields.",
         "requestBody": {
           "required": true,
           "content": {
@@ -312,7 +312,7 @@
           "Geofencing"
         ],
         "summary": "Geofencing check: determine if GPS point is inside polygon boundary",
-        "description": "Runs high-speed ray-casting point-in-polygon verification to determine whether a target coordinate is located within a custom geofence.",
+        "description": "Tests whether a point lies inside a polygon using ray casting on longitude and latitude, and returns the distance from the point to the polygon's vertex-average centroid. Points on the boundary may count as either inside or outside.",
         "requestBody": {
           "required": true,
           "content": {
@@ -391,7 +391,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.11,
+                      "latencyMs": 0.1,
                       "data": {
                         "inside": true,
                         "distanceToCentroidMeters": 12.11
@@ -416,8 +416,8 @@
         "tags": [
           "VPN Infrastructure"
         ],
-        "summary": "Generate cryptographic WireGuard client & server configuration files",
-        "description": "Generates cryptographically secure Curve25519 keypairs, preshared keys, subnet IP allocations, and formatted .conf files for WireGuard VPN setups.",
+        "summary": "Build WireGuard client and server config text (bring your own keys)",
+        "description": "Builds the text of a WireGuard client config and the matching server peer block from a client name, endpoint and peer number (client address `10.66.66.<peerIndex>/32`). It generates no keys: the private and public keys are left as placeholders to fill in with keys you generate yourself (for example with `wg genkey`).",
         "requestBody": {
           "required": false,
           "content": {

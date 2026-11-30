@@ -8,6 +8,9 @@ const __dirname = path.dirname(__filename);
 const htmlFiles = [
   'apps/web/index.html',
   'apps/web/about.html',
+  'apps/web/methodology.html',
+  'apps/web/changelog.html',
+  'apps/web/corrections.html',
   'apps/web/admin.html',
   'apps/beats/index.html',
   'apps/games/index.html',

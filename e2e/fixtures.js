@@ -12,8 +12,13 @@ export const SITES = {
 export const PAGES = [
   { site: 'web', path: '/', name: 'Studio homepage' },
   { site: 'web', path: '/about.html', name: 'About' },
+  { site: 'web', path: '/methodology.html', name: 'How we test' },
+  { site: 'web', path: '/changelog.html', name: 'Changelog' },
+  { site: 'web', path: '/corrections.html', name: 'Corrections' },
   { site: 'beats', path: '/', name: 'Beats' },
   { site: 'dev', path: '/', name: 'Dev' },
+  { site: 'dev', path: '/pii-benchmark.html', name: 'Dev: PII benchmark' },
+  { site: 'dev', path: '/limits.html', name: 'Dev: limits' },
   { site: 'games', path: '/', name: 'Games' },
 ];
 

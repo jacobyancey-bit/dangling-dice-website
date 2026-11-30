@@ -6,11 +6,13 @@
 import crypto from 'crypto';
 
 /**
- * Generates provably fair dice rolls using HMAC-SHA256
+ * Dice rolls from HMAC-SHA256 of a server seed and a client seed. Both seeds are returned so each
+ * roll can be recomputed; the server seed isn't committed in advance, so this isn't a provably fair
+ * (commit-reveal) scheme. The field name provablyFairProof is kept so existing clients don't break.
  *
- * Algorithm:
- * 1. serverSeed (kept secret until reveal)
- * 2. serverSeedHash = SHA256(serverSeed) (shared with user before roll)
+ * Algorithm (all in one request):
+ * 1. serverSeed: random, generated for this request and returned in the response
+ * 2. serverSeedHash = SHA256(serverSeed), returned alongside it (not shared before the roll)
  * 3. clientSeed (chosen or randomized by user)
  * 4. nonce (incremented with every roll)
  * 5. HMAC-SHA256(serverSeed, `${clientSeed}:${nonce}:${index}`)
@@ -69,7 +71,7 @@ export function rollProvablyFairDice({
   });
 
   return {
-    game: 'Provably Fair Dice Engine',
+    game: 'Seeded Dice Engine',
     count: safeCount,
     sides: safeSides,
     modifier: safeModifier,

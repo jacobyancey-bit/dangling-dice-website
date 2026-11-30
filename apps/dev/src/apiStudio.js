@@ -119,11 +119,11 @@ export const API_ENDPOINTS = [
   },
   {
     id: 'games_dice',
-    name: 'Provably Fair Cryptographic Dice Engine',
+    name: 'Dice Rolls with Recomputable Seeds',
     method: 'POST',
     path: '/v1/games/dice/roll',
     category: 'Gaming Engine',
-    desc: 'Rolls dice using client-seeded HMAC-SHA256 with verifiable mathematical proof of non-tampering.',
+    desc: 'Rolls dice from HMAC-SHA256 of a server seed and your client seed, and returns both so you can recompute each roll.',
     payload: {
       count: 2,
       sides: 20,
