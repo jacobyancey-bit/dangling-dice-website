@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { URL } from 'url';
+import { fetchPublicText } from '../utils/safeFetch.js';
 
 /**
  * Validates whether a target URL is safe for outbound fetch (SSRF Protection)
@@ -85,26 +86,30 @@ export function isSafeOutboundUrl(targetUrl) {
 /**
  * Scrapes OpenGraph & social preview metadata safely
  */
-export async function scrapeOpenGraph(targetUrl) {
+export async function scrapeOpenGraph(targetUrl, fetchOptions = {}) {
   if (!isSafeOutboundUrl(targetUrl)) {
     throw new Error('Target URL violates SSRF safety policy or is not an HTTP/HTTPS address.');
   }
 
-  const response = await fetch(targetUrl, {
+  // fetchPublicText checks the resolved address of every hop, including redirects (see utils/safeFetch.js)
+  const response = await fetchPublicText(targetUrl, {
     headers: {
       'User-Agent': 'DanglingDiceBot/1.0 (+https://dangling-dice-studios.com/docs)',
       Accept: 'text/html,application/xhtml+xml',
     },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(5000),
+    timeoutMs: 5000,
+    maxBytes: 1024 * 1024,
+    ...fetchOptions,
   });
 
-  if (!response.ok) {
+  if (response.status < 200 || response.status >= 300) {
     throw new Error(`Upstream server responded with HTTP ${response.status}`);
   }
 
-  const html = await response.text();
-  const parsed = new URL(targetUrl);
+  const html = response.body;
+  // Relative image and favicon links resolve against the page actually fetched, after any redirects
+  const finalUrl = response.url;
+  const parsed = new URL(finalUrl);
 
   // Helper regex extractors
   const getMeta = (property) => {
@@ -141,7 +146,7 @@ export async function scrapeOpenGraph(targetUrl) {
   // Extract image
   let image = getMeta('image');
   if (image && !image.startsWith('http')) {
-    image = new URL(image, targetUrl).toString();
+    image = new URL(image, finalUrl).toString();
   }
 
   // Extract favicon
@@ -150,7 +155,7 @@ export async function scrapeOpenGraph(targetUrl) {
   if (iconMatch) {
     favicon = iconMatch[1].trim();
     if (!favicon.startsWith('http')) {
-      favicon = new URL(favicon, targetUrl).toString();
+      favicon = new URL(favicon, finalUrl).toString();
     }
   } else {
     favicon = `${parsed.protocol}//${parsed.host}/favicon.ico`;
