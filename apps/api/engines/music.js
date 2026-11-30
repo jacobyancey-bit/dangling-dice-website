@@ -419,8 +419,10 @@ export function buildMidiBuffer({ chordEvents = [], bpm = 120, title = 'Dangling
 
   const trackEvents = [];
 
-  // Track Name meta event
-  trackEvents.push(0x00, 0xff, 0x03, title.length, ...Array.from(Buffer.from(title, 'utf-8')));
+  // Track Name meta event (FF 03 len text). The length is the UTF-8 byte count as a variable-length
+  // number: not the character count (wrong for "™" or "é") and not one byte (wrong past 127 bytes).
+  const titleBytes = Buffer.from(String(title), 'utf-8');
+  trackEvents.push(0x00, 0xff, 0x03, ...toVarInt(titleBytes.length), ...titleBytes);
 
   // Set Tempo meta event (FF 51 03 tt tt tt)
   trackEvents.push(
