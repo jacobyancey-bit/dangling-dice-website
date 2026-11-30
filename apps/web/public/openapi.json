@@ -814,6 +814,7 @@
         "operationId": "generateApiKey",
         "tags": ["API Key Management"],
         "summary": "Provision New Developer API Key",
+        "description": "Creates a free-tier key (100 requests a month, 60 a minute). Paid tiers are set only after payment through Stripe, so the request has no tier field.",
         "requestBody": {
           "required": true,
           "content": {
@@ -823,8 +824,7 @@
                 "required": ["ownerEmail"],
                 "properties": {
                   "ownerEmail": { "type": "string", "example": "dev@dangling-dice-studios.com" },
-                  "name": { "type": "string", "example": "Production Key" },
-                  "tier": { "type": "string", "enum": ["free", "pro", "enterprise"], "default": "free" }
+                  "name": { "type": "string", "example": "Production Key" }
                 }
               }
             }

@@ -129,6 +129,22 @@ describe('Phase 1 API checks', () => {
     });
   });
 
+  describe('New API keys are always free', () => {
+    it('P1-KEY-01: a tier in the request is ignored, so a paid tier can\'t be self-assigned', async () => {
+      for (const tier of ['enterprise', 'ultra', 'pro', 'free', undefined]) {
+        const res = await post(`${app.base}/v1/auth/keys`, { ownerEmail: 'tier-test@example.com', tier });
+        assert.equal(res.status, 200);
+        const { data } = await res.json();
+        assert.equal(data.tier, 'free', `asked for ${tier}`);
+        assert.equal(data.monthlyQuota, 100);
+        assert.equal(data.rateLimitPerMin, 60);
+
+        const lookup = await (await fetch(`${app.base}/v1/auth/keys/${data.apiKey}`)).json();
+        assert.equal(lookup.data.tier, 'free');
+      }
+    });
+  });
+
   describe('Anonymous /v1 calls are rate limited', () => {
     it('P1-RL-01: server.js puts apiLimiter in front of /v1, /api/v1 and /api', () => {
       const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
