@@ -768,6 +768,15 @@ async function initBillingStudio() {
 
   // Handle post-checkout redirect return: #billingSuccess?session_id=...&key=...
   const hash = window.location.hash || '';
+  // Links to /#plans (e.g. from /limits) open the billing tab, which is hidden by default, both on
+  // page load and when the hash changes on this page
+  const openPlansFromHash = () => {
+    if (window.location.hash !== '#plans') return;
+    window.switchDevSection('billing');
+    document.getElementById('plans')?.scrollIntoView();
+  };
+  openPlansFromHash();
+  window.addEventListener('hashchange', openPlansFromHash);
   if (hash.includes('billingSuccess')) {
     showToast('Stripe payment confirmed. Your API key quota has been upgraded.');
     const params = new URLSearchParams(hash.split('?')[1] || '');
