@@ -1,4 +1,5 @@
 // Beats: one key press plays exactly one thing, and the catalog only shows audio releases.
+import fs from 'node:fs';
 import { test, expect, expectNoErrors, settle, SITES } from './fixtures.js';
 
 test.skip(({ isMobile }) => isMobile, 'keyboard ownership is a desktop feature');
@@ -61,6 +62,30 @@ test('the catalog shows the audio release and none of the studio-wide items', as
   for (const other of ['daas-scraper', 'Titrate-Health', 'OmniFPS', 'WireGuard']) {
     await expect(grid).not.toContainText(other);
   }
+});
+
+// The drum pads' samples are our own synthesis (scripts/generate-drum-samples.js); each must be
+// served and decode in every browser engine.
+test('every bundled drum sample is served and decodes', async ({ page }) => {
+  const files = fs.readdirSync(new URL('../apps/beats/public/samples/drums/', import.meta.url));
+  expect(files.length).toBeGreaterThan(0);
+  const results = await page.evaluate(async (names) => {
+    // Playwright's Windows WebKit build has no Web Audio at all (real Safari does), so there we
+    // only check that a valid WAV is served
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ctx = Ctx && new Ctx(1, 44100, 44100);
+    return Promise.all(names.map(async (n) => {
+      const res = await fetch('/samples/drums/' + n);
+      if (!res.ok) return `${n}: HTTP ${res.status}`;
+      const bytes = await res.arrayBuffer();
+      const head = String.fromCharCode(...new Uint8Array(bytes, 0, 12));
+      if (!head.startsWith('RIFF') || !head.endsWith('WAVE')) return `${n}: not a WAV`;
+      if (!ctx) return 'ok';
+      const buf = await ctx.decodeAudioData(bytes);
+      return buf.duration > 0.1 ? 'ok' : `${n}: ${buf.duration}s`;
+    }));
+  }, files);
+  expect(results).toEqual(files.map(() => 'ok'));
 });
 
 // Phase 2B: changing the tempo used to throw (`progressionBpm` was never declared), which also broke the

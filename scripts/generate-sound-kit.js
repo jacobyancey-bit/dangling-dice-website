@@ -7,11 +7,11 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { SAMPLE_RATE, makeRng, createWavBuffer, biquad } from './lib/synth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SAMPLE_RATE = 44100;
 const BPM = 85;
 const BEAT_SEC = 60 / BPM; // ~0.70588s
 const NUM_BARS = 8;
@@ -21,53 +21,9 @@ const TOTAL_SAMPLES = Math.floor(SAMPLE_RATE * TOTAL_DURATION_SEC);
 
 console.log(`🎵 Generating Dangling Dice Studio Sound Kit (${NUM_BARS} bars @ ${BPM} BPM, ${TOTAL_DURATION_SEC.toFixed(2)}s)...`);
 
-// Seeded PRNG (mulberry32) instead of Math.random, so running this script again reproduces the
-// published kit byte for byte and anyone can check the downloads come from this code.
-let rngState = 0x2b7e1516;
-function rand() {
-  rngState = (rngState + 0x6d2b79f5) | 0;
-  let t = rngState;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
-
-// Helper: Create 16-bit mono WAV buffer
-function createWavBuffer(samples, sampleRate = SAMPLE_RATE) {
-  const byteRate = sampleRate * 2;
-  const blockAlign = 2;
-  const dataSize = samples.length * 2;
-  const buffer = Buffer.alloc(44 + dataSize);
-
-  // RIFF header
-  buffer.write('RIFF', 0);
-  buffer.writeUInt32LE(36 + dataSize, 4);
-  buffer.write('WAVE', 8);
-
-  // fmt subchunk
-  buffer.write('fmt ', 12);
-  buffer.writeUInt32LE(16, 16); // Subchunk1Size (16 for PCM)
-  buffer.writeUInt16LE(1, 20);  // AudioFormat (1 = PCM)
-  buffer.writeUInt16LE(1, 22);  // NumChannels (1 = Mono)
-  buffer.writeUInt32LE(sampleRate, 24); // SampleRate
-  buffer.writeUInt32LE(byteRate, 28);   // ByteRate
-  buffer.writeUInt16LE(blockAlign, 32); // BlockAlign
-  buffer.writeUInt16LE(16, 34); // BitsPerSample
-
-  // data subchunk
-  buffer.write('data', 36);
-  buffer.writeUInt32LE(dataSize, 40);
-
-  let offset = 44;
-  for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    const val = s < 0 ? Math.floor(s * 0x8000) : Math.floor(s * 0x7FFF);
-    buffer.writeInt16LE(val, offset);
-    offset += 2;
-  }
-
-  return buffer;
-}
+// Seeded, so running this script again reproduces the published kit byte for byte and anyone
+// can check the downloads come from this code.
+const rand = makeRng(0x2b7e1516);
 
 // 1. Kick Drum One-Shot (0.6s)
 function generateKick() {
@@ -129,21 +85,7 @@ function generateClap() {
     if (t >= 0.03) env = Math.max(env, 0.55 * Math.exp(-(t - 0.03) * 16));
     raw[i] = (rand() * 2 - 1) * env;
   }
-  // Biquad band-pass (RBJ cookbook, constant 0 dB peak gain)
-  const f0 = 1200;
-  const q = 1.1;
-  const w0 = (2 * Math.PI * f0) / SAMPLE_RATE;
-  const alpha = Math.sin(w0) / (2 * q);
-  const a0 = 1 + alpha;
-  const b0 = alpha / a0, b2 = -alpha / a0, a1 = (-2 * Math.cos(w0)) / a0, a2 = (1 - alpha) / a0;
-  const out = new Float32Array(len);
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < len; i++) {
-    const x = raw[i];
-    const y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
-    x2 = x1; x1 = x; y2 = y1; y1 = y;
-    out[i] = y;
-  }
+  const out = biquad(raw, 'bandpass', 1200, 1.1);
   let peak = 0;
   for (const v of out) peak = Math.max(peak, Math.abs(v));
   if (peak > 0) for (let i = 0; i < len; i++) out[i] = (out[i] / peak) * 0.85;
