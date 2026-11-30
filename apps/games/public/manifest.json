@@ -1,7 +1,7 @@
 {
   "name": "Dangling Dice Gaming Lab™",
   "short_name": "Dice Games",
-  "description": "Competitive game settings, footstep EQ curves, config files, and provably fair 3D dice rolling.",
+  "description": "Game settings, footstep EQ curves and config files for PC games.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

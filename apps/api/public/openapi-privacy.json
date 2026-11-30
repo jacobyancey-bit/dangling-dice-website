@@ -3,7 +3,7 @@
   "info": {
     "title": "Data Privacy, PII Redactor & LLM Guardrail API",
     "version": "1.0.0",
-    "description": "High-performance, stateless PII sanitization and data privacy firewall. Redacts emails, phone numbers, Social Security Numbers, Luhn-validated credit card numbers, IPv4 addresses, API keys, and HIPAA telemetry. Ideal as a privacy middleware guardrail before passing user prompts to OpenAI, Anthropic Claude, or local LLMs.",
+    "description": "Personal-data redaction: finds and replaces email addresses, phone numbers (US formats), US Social Security numbers, Luhn-valid card numbers, IPv4 addresses and prefixed API keys in text; masks secrets in JSON; removes identifiers from analytics events. It doesn't detect names, street addresses or dates. Measured accuracy: https://dev.dangling-dice-studios.com/pii-benchmark",
     "contact": {
       "name": "Dangling Dice Studios™ Engineering",
       "url": "https://dangling-dice-studios.com/",
@@ -39,7 +39,7 @@
     },
     {
       "name": "Healthcare & Telemetry",
-      "description": "HIPAA PHI stripper and ad-tech tracking parameter scrubber"
+      "description": "Removing identifiers and ad click IDs from analytics events"
     }
   ],
   "paths": {
@@ -50,7 +50,7 @@
           "PII Redaction"
         ],
         "summary": "Redact PII (Emails, Phones, SSNs, Credit Cards, API Keys, IPs)",
-        "description": "Detects and redacts sensitive PII and developer secrets from unstructured text. Credit cards are verified using the Luhn algorithm to prevent false positives.",
+        "description": "Finds and replaces six kinds of personal data in text: email addresses, phone numbers (US formats), US Social Security numbers, card numbers that pass the Luhn check, IPv4 addresses, and API keys with known prefixes (`sk_live_`, `ghp_`, `AIza` and others). `mode` is `placeholder` (default), `mask` or `hash`; `categories` limits the types. It doesn't detect names, street addresses or dates. Accuracy per type is published at https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/pii-benchmark/RESULTS.md.",
         "requestBody": {
           "required": true,
           "content": {
@@ -175,7 +175,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.14,
+                      "latencyMs": 0.13,
                       "data": {
                         "sanitizedText": "Contact John Doe at [REDACTED_EMAIL] or [REDACTED_PHONE]. Card: [REDACTED_CREDIT_CARD], SSN: [REDACTED_SSN]. Stripe key: [REDACTED_API_KEY].",
                         "redactionCount": 5,
@@ -234,7 +234,7 @@
           "Data Validation"
         ],
         "summary": "Verify Credit Card Checksum (Luhn Mod-10) & Identify Network",
-        "description": "Verifies whether a numeric sequence passes the Mod-10 Luhn checksum, detects the card network (Visa, Mastercard, Amex, Discover, JCB, Diners), and returns a masked number.",
+        "description": "Checks whether a 12 to 19 digit number (spaces and dashes allowed) passes the Luhn (mod 10) checksum, names the card network from its prefix (Visa, Mastercard, Amex, Discover, Diners or JCB), and returns it masked to the last four digits. A passing checksum doesn't mean the card exists.",
         "requestBody": {
           "required": true,
           "content": {
@@ -323,7 +323,7 @@
           "Structured Data Masking"
         ],
         "summary": "Recursively Mask Passwords, Tokens & Secrets in JSON Payloads",
-        "description": "Deep-traverses any nested JSON payload and masks values matching sensitive keys (password, token, secret, ssn, apiKey, bearerToken).",
+        "description": "Walks a JSON payload, including nested objects and arrays, and masks the value of every field whose name contains a sensitive word (by default `password`, `secret`, `token`, `api_key`, `authorization`, `ssn`, `cvv`, `pin`, `private_key` and similar). Masked values keep their first and last two characters. Pass `sensitiveKeys` to use your own list. Returns the masked payload and the paths that were masked.",
         "requestBody": {
           "required": true,
           "content": {
@@ -395,7 +395,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.05,
+                      "latencyMs": 0.04,
                       "data": {
                         "maskedPayload": {
                           "user": "developer_test",
@@ -432,7 +432,7 @@
           "Healthcare & Telemetry"
         ],
         "summary": "Strip HIPAA PHI & Ad-Tech Tracking Parameters from Telemetry",
-        "description": "Removes identifiers from an analytics or telemetry payload before it's sent on. Drops fields whose names identify a person or carry health details (names, contact details, addresses, dates of birth, SSNs, record and account numbers, device and IP identifiers, diagnoses, medications and similar), at any depth including arrays. Redacts emails, phone numbers, SSNs, card numbers, IP addresses and API keys inside the text values it keeps, and removes ad click IDs (fbclid, gclid, msclkid, ttclid and others) from the payload and from queryUrl. Identifiers in free text other than those six types, such as a bare record number, aren't caught. This removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.",
+        "description": "Removes identifiers from an analytics or telemetry payload before it's sent on. Drops fields whose names identify a person or carry health details (names, contact details, addresses, dates of birth, SSNs, record and account numbers, device and IP identifiers, diagnoses, medications and similar), matching whole words in camelCase, snake_case or kebab-case names, at any depth including arrays. Redacts emails, phone numbers, SSNs, card numbers, IP addresses and API keys inside the text values it keeps (paths listed in `redactedValueFields`). Removes ad click IDs (`fbclid`, `gclid`, `msclkid`, `ttclid` and others) and identifying query parameters from the payload and `queryUrl`. Identifiers in free text other than those six types, such as a bare record number, aren't caught. This removes common identifiers; on its own it doesn't make data de-identified or HIPAA-compliant.",
         "requestBody": {
           "required": true,
           "content": {
@@ -472,7 +472,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.26,
+                      "latencyMs": 0.19,
                       "data": {
                         "sanitizedPayload": {
                           "event": "dosage_logged",
