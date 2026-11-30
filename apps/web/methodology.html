@@ -116,9 +116,10 @@
         <li><strong>JSON schema converter:</strong> tested on 220 real-world JSON files from quicktype's Apache-2.0 corpus against <span class="mono">quicktype-core 26.0.0</span>; all 220 compile in TypeScript, pass Zod 4 and Ajv validation, and execute in Postgres (PGlite). <a href="https://dev.dangling-dice-studios.com/schema-benchmark">Results from 30 November 2026</a>.</li>
         <li><strong>API documentation:</strong> the example responses are real responses from the API, for every endpoint that runs without a database or an outside service (34 of the 42), and a check fails if the API stops returning them.</li>
         <li><strong>Plan limits:</strong> automated tests check each plan's per-minute limit and monthly quota. <a href="https://dev.dangling-dice-studios.com/limits">The limits and what we keep</a>.</li>
+        <li><strong>Uptime monitoring:</strong> live external checks against <span class="mono">/live</span> published on our <a href="https://stats.uptimerobot.com/tdl3EugDJc" target="_blank" rel="noopener noreferrer">public UptimeRobot status page<span class="sr-only"> (opens in a new tab)</span></a>.</li>
       </ul>
       <h3>Not tested yet</h3>
-      <p>A production load test, an external security scan, and a public uptime status page.</p>
+      <p>A production load test and an external security scan.</p>
     </section>
 
     <section aria-labelledby="m-games">
