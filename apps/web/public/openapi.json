@@ -261,7 +261,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 1.01,
+                      "latencyMs": 1.35,
                       "data": {
                         "rootName": "RootRecord",
                         "typescript": "export interface RootRecord {\n  userId: number;\n  email: string;\n  active: boolean;\n}",
@@ -289,7 +289,7 @@
                           ],
                           "additionalProperties": false
                         },
-                        "sqlDdl": "CREATE TABLE root_record (\n  id SERIAL PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  email VARCHAR(255) NOT NULL,\n  active BOOLEAN NOT NULL\n);"
+                        "sqlDdl": "CREATE TABLE \"root_record\" (\n  \"id\" SERIAL PRIMARY KEY,\n  \"user_id\" BIGINT NOT NULL,\n  \"email\" TEXT NOT NULL,\n  \"active\" BOOLEAN NOT NULL\n);"
                       },
                       "meta": {
                         "tier": "PRODUCTION",
@@ -343,7 +343,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.9,
+                      "latencyMs": 0.89,
                       "data": {
                         "tableName": "users",
                         "interfaceName": "Users",
@@ -425,7 +425,7 @@
                     "value": {
                       "success": true,
                       "engine": "schema",
-                      "latencyMs": 0.21,
+                      "latencyMs": 0.23,
                       "data": {
                         "isValid": true,
                         "protocol": "mongodb+srv",
@@ -503,7 +503,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.33,
+                      "latencyMs": 0.3,
                       "data": {
                         "monthlyPayment": 2212.24,
                         "totalPrincipal": 350000,
@@ -599,7 +599,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.35,
+                      "latencyMs": 0.29,
                       "data": {
                         "baseline": {
                           "monthlyPayment": 2212.24,
@@ -708,7 +708,7 @@
                     "value": {
                       "success": true,
                       "engine": "finance",
-                      "latencyMs": 0.2,
+                      "latencyMs": 0.21,
                       "data": {
                         "npv": 23697.83,
                         "irrPercent": 17.28,
@@ -925,7 +925,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.47,
+                      "latencyMs": 0.43,
                       "data": {
                         "vertexCount": 4,
                         "areaSquareMeters": 10678.84,
@@ -1028,7 +1028,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.09,
+                      "latencyMs": 0.08,
                       "data": {
                         "distanceMeters": 293095.48,
                         "distanceKilometers": 293.0955,
@@ -1102,7 +1102,7 @@
                     "value": {
                       "success": true,
                       "engine": "geo",
-                      "latencyMs": 0.1,
+                      "latencyMs": 0.11,
                       "data": {
                         "clientName": "workstation-alpha",
                         "assignedClientIpCidr": "10.66.66.2/32",
@@ -1405,7 +1405,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.42,
+                      "latencyMs": 0.41,
                       "data": {
                         "sanitizedPayload": {
                           "event": "dosage_logged",
@@ -1478,7 +1478,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.24,
+                      "latencyMs": 0.26,
                       "data": {
                         "preset": "lofi_chill",
                         "genre": "Lo-Fi Chillhop",
@@ -1629,7 +1629,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.26,
+                      "latencyMs": 0.27,
                       "data": {
                         "root": "C",
                         "scaleName": "Dorian Mode",
@@ -1806,7 +1806,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.2,
+                      "latencyMs": 0.19,
                       "data": {
                         "bpm": 120,
                         "quarterNoteMs": 500,
@@ -1950,36 +1950,36 @@
                     "value": {
                       "success": true,
                       "engine": "games",
-                      "latencyMs": 0.48,
+                      "latencyMs": 0.47,
                       "data": {
                         "game": "Seeded Dice Engine",
                         "count": 2,
                         "sides": 6,
                         "modifier": 0,
                         "rolls": [
-                          1,
-                          1
+                          5,
+                          2
                         ],
                         "rollsDetail": [
                           {
                             "dieIndex": 1,
-                            "roll": 1,
-                            "rawInt": 350356830,
-                            "hmacSignature": "14e2055e85f035fc"
+                            "roll": 5,
+                            "rawInt": 421554298,
+                            "hmacSignature": "1920687a934426e9"
                           },
                           {
                             "dieIndex": 2,
-                            "roll": 1,
-                            "rawInt": 4185667200,
-                            "hmacSignature": "f97c3680868ae796"
+                            "roll": 2,
+                            "rawInt": 2452890115,
+                            "hmacSignature": "9234220388207354"
                           }
                         ],
-                        "sum": 2,
-                        "totalWithModifier": 2,
-                        "average": 1,
+                        "sum": 7,
+                        "totalWithModifier": 7,
+                        "average": 3.5,
                         "provablyFairProof": {
-                          "serverSeedHash": "44cd0d9d005b2004696c2aee5bb5a20cb561fc1216d791598cb65a8cd1456e4f",
-                          "serverSeed": "aceff1f3c455ae451ed1fa932e2975bc86f3207c5bd04bb650738194d181ec81",
+                          "serverSeedHash": "9c6207eef58216343881b29b4c7b5b0da9225cc45560fb165824eac047896748",
+                          "serverSeed": "b6ecc99f9d0e4faea6cee8504ef578dcbd4312249f327c19441636ce625a5f11",
                           "clientSeed": "custom_player_seed",
                           "nonce": 1,
                           "algorithm": "HMAC-SHA256",
@@ -2068,28 +2068,28 @@
                     "value": {
                       "success": true,
                       "engine": "games",
-                      "latencyMs": 0.31,
+                      "latencyMs": 0.33,
                       "data": {
                         "submission": {
-                          "id": "sc_1796052895201_d3wdy",
+                          "id": "sc_1796056699781_2n8hg",
                           "gameId": "my_game",
                           "playerName": "PlayerOne",
                           "score": 2500,
                           "level": 5,
                           "metadata": {},
                           "verified": false,
-                          "createdAt": "2026-11-30T15:34:55.201Z"
+                          "createdAt": "2026-11-30T16:38:19.781Z"
                         },
                         "topStandings": [
                           {
                             "rank": 1,
-                            "id": "sc_1796052895201_d3wdy",
+                            "id": "sc_1796056699781_2n8hg",
                             "playerName": "PlayerOne",
                             "score": 2500,
                             "level": 5,
                             "verified": false,
                             "metadata": {},
-                            "createdAt": "2026-11-30T15:34:55.201Z"
+                            "createdAt": "2026-11-30T16:38:19.781Z"
                           }
                         ]
                       },
@@ -2190,7 +2190,7 @@
                     "value": {
                       "success": true,
                       "engine": "tools",
-                      "latencyMs": 6.3,
+                      "latencyMs": 6.29,
                       "data": {
                         "text": "https://dangling-dice-studios.com",
                         "size": 256,
@@ -2258,16 +2258,16 @@
                     "value": {
                       "success": true,
                       "engine": "tools",
-                      "latencyMs": 0.14,
+                      "latencyMs": 0.15,
                       "data": {
-                        "slug": "97x9dr",
+                        "slug": "cdsbf3",
                         "targetUrl": "https://dangling-dice-studios.com/beats",
                         "title": "Dangling Beats Studio",
                         "clicks": 0,
                         "lastClickedAt": null,
                         "createdByEmail": null,
-                        "createdAt": "2026-11-30T15:34:55.220Z",
-                        "shortUrl": "https://dangling-dice-studios.com/go/l/97x9dr"
+                        "createdAt": "2026-11-30T16:38:19.798Z",
+                        "shortUrl": "https://dangling-dice-studios.com/go/l/cdsbf3"
                       },
                       "meta": {
                         "tier": "PRODUCTION",
@@ -2458,7 +2458,7 @@
                     "value": {
                       "status": "alive",
                       "uptime": 1,
-                      "timestamp": "2026-11-30T15:34:55.228Z"
+                      "timestamp": "2026-11-30T16:38:19.806Z"
                     }
                   }
                 }
@@ -2509,7 +2509,7 @@
                       "status": "healthy",
                       "service": "Dangling Dice Studios™ Stateless Compute & Connected Ecosystem Gateway",
                       "version": "1.0.0",
-                      "timestamp": "2026-11-30T15:34:55.230Z",
+                      "timestamp": "2026-11-30T16:38:19.808Z",
                       "channel": "DIRECT_API",
                       "engines": [
                         "finance (amortization, compound-interest, cashflow, extra-payments, project-scope)",
@@ -2831,7 +2831,7 @@
                     "value": {
                       "success": true,
                       "engine": "privacy",
-                      "latencyMs": 0.03,
+                      "latencyMs": 0.02,
                       "data": {
                         "isValid": true,
                         "network": "visa",
@@ -2917,7 +2917,7 @@
                     "value": {
                       "success": true,
                       "engine": "music",
-                      "latencyMs": 0.18,
+                      "latencyMs": 0.16,
                       "data": {
                         "bpm": 120,
                         "title": "Dangling Beats Sequence",
@@ -3043,14 +3043,14 @@
                       "engine": "tools",
                       "latencyMs": 0.07,
                       "data": {
-                        "slug": "jz2rzk",
+                        "slug": "5w9u5c",
                         "targetUrl": "https://dangling-dice-studios.com/beats",
                         "title": "Dangling Beats",
                         "clicks": 1,
-                        "lastClickedAt": "2026-11-30T15:34:55.248Z",
+                        "lastClickedAt": "2026-11-30T16:38:19.828Z",
                         "createdByEmail": null,
-                        "createdAt": "2026-11-30T15:34:55.247Z",
-                        "shortUrl": "https://dangling-dice-studios.com/go/l/jz2rzk"
+                        "createdAt": "2026-11-30T16:38:19.825Z",
+                        "shortUrl": "https://dangling-dice-studios.com/go/l/5w9u5c"
                       },
                       "meta": {
                         "tier": "PRODUCTION",
@@ -3157,7 +3157,7 @@
                     "value": {
                       "success": true,
                       "engine": "auth",
-                      "latencyMs": 0.04,
+                      "latencyMs": 0.05,
                       "data": {
                         "message": "API key successfully revoked.",
                         "key": "dds_live_000000000000000000000000000000000000000000000000",
