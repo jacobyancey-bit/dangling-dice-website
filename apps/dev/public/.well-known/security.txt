@@ -1,0 +1,7 @@
+# Security contact for Dangling Dice Studios (RFC 9116).
+# Covers dangling-dice-studios.com and its subdomains, including api.dangling-dice-studios.com.
+# Please report problems privately by email and give us time to fix them before publishing.
+Contact: mailto:support.danglingdicestudios@gmail.com
+Expires: 2027-11-29T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://dev.dangling-dice-studios.com/.well-known/security.txt

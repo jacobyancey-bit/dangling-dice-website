@@ -22,6 +22,7 @@ const PAGES = [
   { site: 'web', file: 'apps/web/showcase.html', options: { landmark: true } },
   { site: 'beats', file: 'apps/beats/index.html' },
   { site: 'dev', file: 'apps/dev/index.html', options: { landmark: true } }, // migrated (Phase 3)
+  { site: 'dev', file: 'apps/dev/pii-benchmark.html', options: { landmark: true } },
   { site: 'games', file: 'apps/games/index.html', options: { landmark: true } }, // migrated (Phase 3)
 ];
 

@@ -382,3 +382,15 @@
 
 .dds .engine-actions { display: flex; flex-wrap: wrap; gap: var(--dds-space-2); margin-top: auto; padding-top: var(--dds-space-3); border-top: var(--dds-border); }
 .dds .sandbox { margin-top: var(--dds-space-4); }
+
+/* ---------- Long-form pages (/pii-benchmark) ---------- */
+.dds .doc { display: grid; gap: var(--dds-space-5); max-width: 80ch; }
+.dds .doc section { display: grid; gap: var(--dds-space-3); }
+.dds .doc h2 { font-size: var(--dds-text-lg); }
+.dds .doc h3 { margin-top: var(--dds-space-2); font-size: var(--dds-text-base); }
+.dds .doc ul { display: grid; gap: var(--dds-space-2); padding-left: var(--dds-space-5); }
+.dds .doc p, .dds .doc li { max-width: 72ch; }
+/* Wide tables scroll sideways on narrow phones instead of widening the page */
+.dds .table-scroll { overflow-x: auto; }
+.dds .bench-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dds .bench-table th[scope="row"] { color: var(--dds-ink); font-weight: 600; }

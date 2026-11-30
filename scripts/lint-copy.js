@@ -45,6 +45,7 @@ export const FILES = [
   'apps/beats/index.html',
   'apps/games/index.html',
   'apps/dev/index.html',
+  'apps/dev/pii-benchmark.html',
   'apps/games/src/gameData.js',
   'apps/beats/src/studioCatalog.js',
 ];
