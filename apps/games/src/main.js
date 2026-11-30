@@ -14,6 +14,7 @@ import { GAMES_CATALOG, ACCESSORIES_CATALOG, SOFTWARE_GUIDE, AUDIO_SETUPS, EVIDE
 import { formatGain, bandLabel, apoConfigText, sonarValues, dolbyApproxValues } from './eq.js';
 import { analyzeRestingSamples, analyzeCircularitySamples, compareDeadzoneToGame } from './stickDrift.js';
 import { computeCompositeResponse, createEqPreviewPlayer } from './eqAudio.js';
+import { feedbackBlockHtml, initFeedbackBlock } from './feedback.js';
 
 // Swap <span data-icon> placeholders for stroke icons before any handlers run
 hydrateIcons();
@@ -493,6 +494,17 @@ const DASHBOARD_TABS = [
   { id: 'sens', label: 'Sens & crosshairs', icon: 'crosshair', panel: 'tabContentSens' },
 ];
 
+// Short name for each tab, used in the feedback widget ("Did the audio EQ settings work for you?")
+const FEEDBACK_LABELS = { audio: 'audio EQ', controller: 'controller', console: 'console', config: 'config file', sens: 'sensitivity' };
+const dashboardTabLabel = (id) => FEEDBACK_LABELS[id] || 'profile';
+
+function renderFeedbackSlot() {
+  const slot = document.getElementById('feedbackSlot');
+  if (!slot) return;
+  slot.innerHTML = feedbackBlockHtml(currentGame(), activeDashboardTab, dashboardTabLabel(activeDashboardTab));
+  initFeedbackBlock(slot);
+}
+
 // PS5 Tempest 3D headphone EQ: one general 5-band starting curve, the same for every title
 const PS5_BANDS = [
   { freq: '100 Hz', gain: -3 },
@@ -726,7 +738,10 @@ function renderGameDashboard() {
         <button type="button" class="btn" onclick="window.copySensValues('${game.id}')">${icon('copy')}Copy sens values</button>
       </div>
     </div>
+
+    <div id="feedbackSlot">${feedbackBlockHtml(game, activeDashboardTab, dashboardTabLabel(activeDashboardTab))}</div>
   `;
+  initFeedbackBlock(dashboard);
 
   // Draw the EQ curve onto the canvas if on Audio tab
   if (activeDashboardTab === 'audio') {
@@ -922,6 +937,7 @@ window.switchDashboardTab = function (tabName) {
     }
     if (panel) panel.hidden = !active;
   });
+  renderFeedbackSlot();
   if (tabName === 'audio') {
     requestAnimationFrame(() => drawEqCurve(document.getElementById('eqCanvas'), currentGame().audioProfile.bands));
   }

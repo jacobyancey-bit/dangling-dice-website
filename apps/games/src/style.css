@@ -63,6 +63,15 @@
 .dds .tab-panel > p { max-width: 80ch; }
 .dds .dash-block { margin-top: var(--dds-space-3); }
 
+/* "Did this work for you?" feedback widget */
+.dds .feedback-block { margin-top: var(--dds-space-5); padding-top: var(--dds-space-4); border-top: var(--dds-border); display: grid; gap: var(--dds-space-2); }
+.dds .feedback-block .btn[aria-pressed='true'] { border-color: var(--dds-accent); outline: 1px solid var(--dds-accent); outline-offset: -2px; }
+.dds .feedback-form { display: grid; gap: var(--dds-space-3); max-width: 640px; }
+.dds .feedback-form[hidden] { display: none; }
+.dds .feedback-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dds-space-3); }
+.dds .feedback-turnstile { min-height: 65px; }
+@media (max-width: 560px) { .dds .feedback-fields { grid-template-columns: minmax(0, 1fr); } }
+
 .dds .eq-box { display: grid; gap: var(--dds-space-3); }
 .dds .band-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--dds-space-2); margin: 0; padding: 0; list-style: none; }
 .dds .band-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
