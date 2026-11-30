@@ -273,7 +273,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 ### 2C. Games (Warzone first, then CS2, Valorant)
 - [ ] Record footsteps, gunfire and explosions with OBS/Audacity; log the patch
 - [ ] Spectrum analysis in REW / Sonic Visualiser; set the bands from the data
-- [ ] Per-headphone correction (AutoEQ / squig.link) for 2–3 headphones you own
+- [ ] Per-headphone correction (AutoEQ / squig.link) for 2–3 headphones you own (2026-11-30: 1 of 2–3 done — Razer BlackShark V2 HyperSpeed, checked by ear; add more to apps/games/src/headphoneData.js)
 - [x] Build the ABX/direction test page (2026-11-30: live at apps/games/abx.html with exact one-tailed binomial p-value scoring & JSON log export)
 - [ ] Run the blind test with n ≥ 20 (Reddit, Discord or Prolific)
 - [ ] Controller drift log (gamepad-tester.com)
@@ -314,8 +314,8 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Homepage: short videos + email cross-sell
 - [ ] Beats: paid sample/MIDI packs (after the licence audit)
 - [ ] Beats: Pro tier
-- [ ] Games: per-headphone EQ pages
-- [ ] Games: "worked / didn't work" widget (API + Turnstile) (2026-11-30: built on branch feat/games-feedback-widget — POST /api/games/feedback with Turnstile + 10/hour per-IP limit, public tallies at /api/games/feedback/summary, notes private, no IP stored; tick once deployed)
+- [x] Games: per-headphone EQ pages (2026-11-30: live at /headphones/ — Razer BlackShark V2 HyperSpeed, AutoEQ correction of the RTINGS B&K 5128 measurement, checked by ear on our own unit; Equalizer APO file, 10-band version and game-combined downloads)
+- [x] Games: "worked / didn't work" widget (API + Turnstile) (2026-11-30: live — POST /api/games/feedback with Turnstile + 10/hour per-IP limit, public tallies at /api/games/feedback/summary, notes private, no IP stored)
 - [ ] Games: Discord + outside reviewers
 - [ ] Dev: decide between a paid PII tier and keeping it as a portfolio, based on the benchmark
 

@@ -30,6 +30,15 @@ const EVIDENCE = {
   'measurement-based': { pill: 'Measurement-based · not yet checked by ear', note: "These settings come straight from a published measurement of this headset. We haven't checked them by ear on our own unit yet." },
   listened: { pill: 'Measurement-based · checked by ear', note: null },
 };
+const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// The status label, with the date it was checked by ear when there is one
+const pillText = (hp) =>
+  EVIDENCE[hp.evidence.status].pill + (hp.evidence.listenedOn ? ` on ${DATE.format(new Date(hp.evidence.listenedOn))}` : '');
+// What we heard, shown under the label when the headset has been checked by ear
+const listenedNote = (hp) =>
+  hp.evidence.status === 'listened'
+    ? `We checked this correction by ear on our own ${hp.shortName}${hp.evidence.notes ? `: ${hp.evidence.notes}` : '.'}`
+    : null;
 const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}<span class="sr-only"> (opens in a new tab)</span></a>`;
 
 function shell() {
@@ -129,8 +138,8 @@ function headphonePage(hp) {
   const main = `    <p class="muted small"><a href="/">Dangling Dice Games</a> / <a href="/headphones/">Headphone EQ</a> / ${esc(hp.shortName)}</p>
     <h1>${esc(hp.name)} EQ settings</h1>
     <p class="lead">A correction EQ that moves the ${esc(hp.name)} (${esc(hp.kind.toLowerCase())}) closer to a neutral reference sound, so a game's footstep EQ works the way it was set. Use it on its own, or combined with a game profile below.</p>
-    <p><span class="tag" title="Our own test status for these settings">${esc(ev.pill)}</span></p>
-    ${ev.note ? `<p class="note"><span data-icon="info"></span><span>${esc(ev.note)}</span></p>` : ''}
+    <p><span class="tag" title="Our own test status for these settings">${esc(pillText(hp))}</span></p>
+    ${ev.note || listenedNote(hp) ? `<p class="note"><span data-icon="info"></span><span>${esc(ev.note || listenedNote(hp))}</span></p>` : ''}
 
     <section class="card hp-section" aria-labelledby="hpCorrection" data-headphone="${esc(hp.id)}">
       <h2 class="section-title" id="hpCorrection">Correction EQ (10 filters)</h2>
@@ -224,7 +233,7 @@ function indexPage() {
   const description = 'Measurement-based correction EQ for gaming headsets, as Equalizer APO files and 10-band settings, combined with each game’s footstep EQ.';
   const cards = HEADPHONES.map((hp) => `<li class="card hp-index-card">
           <h2 class="feature-title"><a href="/headphones/${esc(hp.id)}">${esc(hp.name)}</a></h2>
-          <p class="muted small">${esc(hp.kind)} · ${esc(EVIDENCE[hp.evidence.status].pill)}</p>
+          <p class="muted small">${esc(hp.kind)} · ${esc(pillText(hp))}</p>
         </li>`).join('\n        ');
   const main = `    <p class="muted small"><a href="/">Dangling Dice Games</a> / Headphone EQ</p>
     <h1>Headphone correction EQ</h1>

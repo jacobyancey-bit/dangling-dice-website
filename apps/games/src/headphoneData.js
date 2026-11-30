@@ -52,9 +52,10 @@ export const HEADPHONES = [
         { hz: 8000, gain: -3.1 }, { hz: 16000, gain: 10.5 },
       ],
     },
-    evidence: { status: 'measurement-based', listenedOn: null, notes: null },
+    evidence: { status: 'listened', listenedOn: '2026-11-30', notes: null },
     setupNotes: [
-      'Equalizer APO works on the headset when it is connected with its 2.4 GHz USB dongle or a USB cable: in the Equalizer APO Configurator, tick the BlackShark V2 HyperSpeed playback device and restart.',
+      'Equalizer APO works on the headset when it is connected with its 2.4 GHz USB dongle or a USB cable. In the Equalizer APO Configurator, the device is called "Razer BlackShark V2 HS USB Speakers": tick it, then restart.',
+      'On our unit the EQ had no effect until we changed Equalizer APO’s install mode for this device to SFX/MFX. In the Configurator, tick "Troubleshooting options" next to Razer BlackShark V2 HS USB Speakers, choose SFX/MFX as the install mode, then restart. Try this first if the correction doesn’t change the sound.',
       'Turn off any EQ, THX Spatial Audio or other enhancement in Razer Synapse while you use this correction, or the two will stack.',
       'The 16 kHz band in the 10-band version is a large boost that mostly affects very high treble. If it sounds harsh or hissy, lower it first.',
     ],
