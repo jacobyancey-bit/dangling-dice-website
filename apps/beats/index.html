@@ -1036,6 +1036,11 @@
           <p class="muted small">Kick, snare, hi-hat and more as separate WAV files in one ZIP.</p>
           <a class="btn btn-sm" href="/api/storage/download/dangling-dice-studio-sound-kit.zip" download="dangling-dice-drum-one-shots.zip"><span data-icon="download"></span>Download one-shots (.ZIP)</a>
         </div>
+        <div class="card free-sounds-card">
+          <h3 class="tool-title">The loop as MIDI (.MID)</h3>
+          <p class="muted small">The same 8 bars as the free loop: keys, bass and drums on separate tracks (drums on channel 10), 85 BPM. Drop it into your DAW and pick your own sounds.</p>
+          <a class="btn btn-sm" href="/examples/dangling-beats-lofi-loop-85bpm.mid" download><span data-icon="download"></span>Download MIDI (.MID)</a>
+        </div>
         <div class="card free-sounds-card" id="quickPads">
           <h3 class="tool-title">Quick pads</h3>
           <p class="small muted">Tap a pad or press <kbd>1</kbd>–<kbd>4</kbd> (or <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd>).</p>
@@ -1050,6 +1055,44 @@
             <a href="#mpcDeck" class="btn btn-ghost btn-sm">Open the 16-pad controller</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Browser support: from caniuse data; how it's tested is in evals/beats/README.md -->
+    <section id="worksIn" class="container panel-section" aria-labelledby="worksInTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="worksInTitle">Works in</h2>
+        <p class="muted">Beats runs in the browser, with nothing to install. What works depends on the browser:</p>
+      </div>
+      <div class="table-scroll">
+        <table class="table works-in-table">
+          <thead>
+            <tr>
+              <th scope="col">Browser</th>
+              <th scope="col">Play and export MIDI</th>
+              <th scope="col">Record and sample</th>
+              <th scope="col">MIDI keyboard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Chrome, Edge, Opera (computer)</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Firefox (computer)</th><td>Yes</td><td>Yes</td><td>Yes (108+)</td></tr>
+            <tr><th scope="row">Safari on a Mac</th><td>Yes</td><td>Yes (14.1+)</td><td>No</td></tr>
+            <tr><th scope="row">iPhone, iPad (any browser)</th><td>Yes</td><td>Yes (iOS 14.5+)</td><td>No</td></tr>
+            <tr><th scope="row">Chrome, Samsung Internet (Android)</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Firefox (Android)</th><td>Yes</td><td>No</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="works-in-notes small muted">
+        <p>"Record and sample" means recording takes and sampling from the microphone; versions are the first that support it. Without a MIDI keyboard you can still play from the on-screen pads, your computer keyboard or touch. The microphone asks for your permission first.</p>
+        <p>On an iPhone or iPad, if you hear nothing, check that Silent mode is off. iOS can mute web audio in Silent mode.</p>
+        <p>
+          Browser support comes from <a href="https://caniuse.com/" target="_blank" rel="noopener noreferrer">caniuse.com<span class="sr-only"> (opens in a new tab)</span></a> data, checked 29 November 2026.
+          On every change, automated tests run Beats in Chrome's and Firefox's engines on a computer, in Chrome's engine on a phone-sized screen, and in Safari's engine (WebKit).
+          We haven't yet tested on real iPhones, iPads or Android phones, and we'll update this table when we have.
+          <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/beats/README.md" target="_blank" rel="noopener noreferrer">How we check timing, MIDI files and browser support<span class="sr-only"> (opens in a new tab)</span></a>.
+        </p>
       </div>
     </section>
 

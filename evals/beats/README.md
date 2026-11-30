@@ -54,6 +54,21 @@ Source: caniuse's data for the [Web MIDI API](https://caniuse.com/midi), read fr
 
 Without Web MIDI, Beats still plays from the on-screen pads, the computer keyboard and touch. Only external MIDI keyboards are unavailable. The message shown when a visitor tries to connect one now names the browsers that work. (It used to say "Please use Chrome, Edge, or Opera", leaving out Firefox.)
 
+## On the Beats page
+
+The "Works in" section on the Beats page publishes a browser table built from caniuse data for the features Beats uses, checked 2026-11-30:
+- [Web Audio](https://caniuse.com/audio-api) for playing, programming and exporting MIDI.
+- [MediaRecorder](https://caniuse.com/mediarecorder) and [getUserMedia](https://caniuse.com/stream) for recording takes and sampling from the mic.
+- [Web MIDI](https://caniuse.com/midi) for hardware keyboards.
+
+caniuse lists no MediaRecorder support in Firefox for Android, so recording and sampling show as unavailable there. Beats shows a message instead of failing.
+
+The example MIDI file (`apps/beats/public/examples/dangling-beats-lofi-loop-85bpm.mid`) is the free 8-bar loop as MIDI:
+- Three tracks: keys, bass, and drums on channel 10.
+- 22.59 s long, the same length as the WAV loop.
+
+`scripts/generate-example-midi.js` makes it with the app's own MIDI writer, and test MIDI-06 checks that the committed file matches the script's output.
+
 ## Still to do
 
 These need real devices or people:
