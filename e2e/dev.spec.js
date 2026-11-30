@@ -62,9 +62,21 @@ test('the PII benchmark page loads with its results table and fits a phone scree
 
 test('the Dev home page links to the benchmark, and security.txt is served', async ({ page, request }) => {
   await expect(page.locator('a[href="/pii-benchmark"]').first()).toBeVisible();
+  await expect(page.locator('a[href="/schema-benchmark"]').first()).toBeVisible();
   const res = await request.get(SITES.dev + '/.well-known/security.txt');
   expect(res.status()).toBe(200);
   expect(await res.text()).toContain('Contact: mailto:');
+});
+
+test('the schema benchmark page loads with its results tables and fits a phone screen', async ({ page, pageErrors }) => {
+  await page.goto(SITES.dev + '/schema-benchmark.html');
+  await expect(page.locator('h1')).toHaveText('How reliable is the JSON schema converter?');
+  await expect(page.locator('.bench-table')).toHaveCount(2);
+  await expect(page.locator('.bench-table').first().locator('tbody tr')).toHaveCount(8);
+  await expect(page.locator('.dds-shell')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  expectNoErrors(pageErrors);
 });
 
 test('the limits page loads with its plan table and fits a phone screen', async ({ page, pageErrors }) => {

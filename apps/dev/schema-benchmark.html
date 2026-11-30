@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-site="dev">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Schema converter benchmark: tested on 220 real JSON files | Dangling Dice Dev</title>
+  <meta name="description" content="How reliably the Dangling Dice schema converter turns 220 real-world JSON documents into TypeScript, Zod, JSON Schema and Postgres SQL, compared with quicktype-core 26.0.0." />
+  <link rel="canonical" href="https://dev.dangling-dice-studios.com/schema-benchmark" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://dev.dangling-dice-studios.com/schema-benchmark" />
+  <meta property="og:title" content="Schema converter benchmark, tested on 220 real JSON files" />
+  <meta property="og:description" content="TypeScript, Zod, JSON Schema and Postgres SQL pass rates compared with quicktype-core 26.0.0." />
+  <meta property="og:image" content="https://dangling-dice-studios.com/images/banner.jpg" />
+  <meta name="theme-color" content="#0A0B0B" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <link rel="stylesheet" href="./src/style.css" />
+  <script type="module" src="./src/page.js"></script>
+</head>
+<body class="dds">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- dds-shell:start -->
+  <header class="dds-shell" data-dds-shell="dev">
+    <div class="dds-shell-inner">
+      <a class="dds-shell-brand" href="https://dangling-dice-studios.com/">
+        <svg class="icon icon-dice-4 dds-shell-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><path d="M16 8h.01" /><path d="M8 8h.01" /><path d="M8 16h.01" /><path d="M16 16h.01" /></svg>
+        <span class="dds-shell-name">Dangling Dice Studios</span><span class="dds-shell-sep" aria-hidden="true">/</span><span class="dds-shell-site">dev</span>
+      </a>
+      <nav class="dds-shell-nav" aria-label="Studio subdomains">
+        <a class="dds-shell-link" href="https://dangling-dice-studios.com/">Studio</a><a class="dds-shell-link" href="https://beats.dangling-dice-studios.com/">Beats</a><a class="dds-shell-link" href="https://games.dangling-dice-studios.com/">Games</a><a class="dds-shell-link" href="/" aria-current="page">Dev</a><a class="dds-shell-link" href="https://dangling-dice-studios.com/#apps">Get the apps</a>
+        <div class="dds-shell-more">
+          <button type="button" class="dds-shell-link dds-shell-more-btn" aria-expanded="false" aria-controls="ddsShellMoreMenu">More<svg class="icon icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button>
+          <div class="dds-shell-menu" id="ddsShellMoreMenu" hidden><a class="dds-shell-menu-item" href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>Discord</span><span class="dds-sr-only"> (opens in a new tab)</span></a><a class="dds-shell-menu-item" href="https://www.youtube.com/@danglingdicestudios" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>YouTube</span><span class="dds-sr-only"> (opens in a new tab)</span></a></div>
+        </div>
+      </nav>
+      <div class="dds-shell-actions">
+        <span id="ddsShellStaffSlot" class="dds-shell-staff-slot"></span>
+        <a class="dds-shell-cta" href="/#sandboxes">Open sandboxes</a>
+        <button type="button" class="dds-shell-icon-btn dds-shell-menu-btn" aria-expanded="false" aria-controls="ddsShellMobileMenu" aria-label="Open menu"><svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
+      </div>
+    </div>
+    <div class="dds-shell-mobile" id="ddsShellMobileMenu" hidden>
+      <nav aria-label="Studio subdomains (mobile)"><a class="dds-shell-menu-item" href="https://dangling-dice-studios.com/"><span>Studio</span></a><a class="dds-shell-menu-item" href="https://beats.dangling-dice-studios.com/"><span>Beats</span></a><a class="dds-shell-menu-item" href="https://games.dangling-dice-studios.com/"><span>Games</span></a><a class="dds-shell-menu-item" href="/" aria-current="page"><span>Dev</span></a><a class="dds-shell-menu-item" href="https://dangling-dice-studios.com/#apps"><span>Get the apps</span></a></nav>
+      <div class="dds-shell-mobile-divider"></div>
+      <a class="dds-shell-menu-item" href="https://discord.gg/uFYMQahNZz" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>Discord</span><span class="dds-sr-only"> (opens in a new tab)</span></a><a class="dds-shell-menu-item" href="https://www.youtube.com/@danglingdicestudios" target="_blank" rel="noopener noreferrer"><svg class="icon icon-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg><span>YouTube</span><span class="dds-sr-only"> (opens in a new tab)</span></a>
+    </div>
+  </header>
+  <!-- dds-shell:end -->
+  <main id="main" class="container panel-section doc">
+    <p class="muted small"><a href="/">Dangling Dice Dev</a> / Schema converter benchmark</p>
+    <h1>How reliable is the JSON schema converter?</h1>
+    <p class="lead">
+      We ran the inference engine behind <span class="mono">POST /v1/schema/infer</span> over all 220 real-world JSON
+      documents in quicktype's own Apache-2.0 test corpus, compiled and validated every generated artifact, and compared
+      the results against <span class="mono">quicktype-core 26.0.0</span>. Results from 30 November 2026.
+    </p>
+
+    <section aria-labelledby="s-short">
+      <h2 id="s-short">The short answer</h2>
+      <ul>
+        <li><strong>All four outputs pass on all 220 files:</strong> TypeScript compiles under <span class="mono">tsc --strict</span> and type-checks the original JSON, Zod 4 <span class="mono">safeParse</span> accepts and preserves every key, Ajv validates the JSON Schema, and PGlite executes every Postgres <span class="mono">CREATE TABLE</span> statement.</li>
+        <li><strong>Before vs. after the IR rewrite:</strong> the original single-element walker passed only 110 / 220 JSON Schema checks and 113 / 220 Zod checks because heterogeneous arrays and optional keys were dropped. Rebuilding inference around a unified intermediate representation brought every check to 220 / 220.</li>
+        <li><strong>Compared with quicktype:</strong> <span class="mono">quicktype-core 26.0.0</span> generated output on 219 / 220 files, fitted 208 / 219 in TypeScript and Zod, and validated 218 / 219 in Ajv (quicktype does not emit SQL DDL).</li>
+        <li><strong>Speed:</strong> 0.2 ms median per file against 4.3 ms for <span class="mono">quicktype-core</span> on the same machine.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="s-results">
+      <h2 id="s-results">Headline results (220 files)</h2>
+      <div class="table-scroll">
+        <table class="table bench-table">
+          <caption class="sr-only">Pass rates across 220 JSON files for Dangling Dice before and after the IR rewrite versus quicktype-core 26.0.0</caption>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Before IR rewrite</th>
+              <th scope="col">Current engine</th>
+              <th scope="col">quicktype-core 26.0.0</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Generates without error</th><td>220 / 220 (100.0%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>219 / 220 (99.5%)</td></tr>
+            <tr><th scope="row">TypeScript compiles (<span class="mono">tsc --strict</span>)</th><td>173 / 220 (78.6%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>219 / 219 (100.0%)</td></tr>
+            <tr><th scope="row">Original JSON fits TypeScript root type</th><td>139 / 220 (63.2%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>208 / 219 (95.0%)</td></tr>
+            <tr><th scope="row">Zod <span class="mono">safeParse</span> accepts original JSON</th><td>113 / 220 (51.4%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>208 / 219 (95.0%)</td></tr>
+            <tr><th scope="row">Zod preserves every key unchanged</th><td>112 / 220 (50.9%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>208 / 219 (95.0%)</td></tr>
+            <tr><th scope="row">JSON Schema validates original JSON (Ajv)</th><td>110 / 220 (50.0%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>218 / 219 (99.5%)</td></tr>
+            <tr><th scope="row">Postgres <span class="mono">CREATE TABLE</span> runs (PGlite)</th><td>204 / 220 (92.7%)</td><td><strong>220 / 220 (100.0%)</strong></td><td>—</td></tr>
+            <tr><th scope="row">Median latency per file</th><td>0.2 ms</td><td><strong>0.2 ms</strong></td><td>4.3 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="s-sets">
+      <h2 id="s-sets">Breakdown by corpus set</h2>
+      <div class="table-scroll">
+        <table class="table bench-table">
+          <caption class="sr-only">Pass counts per corpus subset for the current engine and quicktype-core</caption>
+          <thead>
+            <tr>
+              <th scope="col">Corpus set</th>
+              <th scope="col">Tool</th>
+              <th scope="col">TS compiles</th>
+              <th scope="col">TS fits</th>
+              <th scope="col">Zod accepts</th>
+              <th scope="col">JSON Schema</th>
+              <th scope="col">SQL runs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><span class="mono">samples</span> (13)</th><td>Dangling Dice</td><td>13 / 13</td><td>13 / 13</td><td>13 / 13</td><td>13 / 13</td><td>13 / 13</td></tr>
+            <tr><th scope="row"><span class="mono">samples</span> (13)</th><td>quicktype</td><td>13 / 13</td><td>13 / 13</td><td>13 / 13</td><td>13 / 13</td><td>—</td></tr>
+            <tr><th scope="row"><span class="mono">misc</span> (166)</th><td>Dangling Dice</td><td>166 / 166</td><td>166 / 166</td><td>166 / 166</td><td>166 / 166</td><td>166 / 166</td></tr>
+            <tr><th scope="row"><span class="mono">misc</span> (166)</th><td>quicktype</td><td>165 / 165</td><td>158 / 165</td><td>158 / 165</td><td>165 / 165</td><td>—</td></tr>
+            <tr><th scope="row"><span class="mono">priority</span> (41)</th><td>Dangling Dice</td><td>41 / 41</td><td>41 / 41</td><td>41 / 41</td><td>41 / 41</td><td>41 / 41</td></tr>
+            <tr><th scope="row"><span class="mono">priority</span> (41)</th><td>quicktype</td><td>41 / 41</td><td>37 / 41</td><td>37 / 41</td><td>40 / 41</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="s-caveats">
+      <h2 id="s-caveats">Limits and caveats</h2>
+      <h3>HTTP request body cap</h3>
+      <p>
+        Seven of the 220 corpus files exceed the 250 KB request body limit on <span class="mono">POST /v1/schema/infer</span>.
+        The benchmark calls <span class="mono">inferFromJson</span> directly in Node so all 220 files are measured;
+        over HTTP, payloads above 250 KB return <span class="mono">413 Payload Too Large</span>.
+      </p>
+      <h3>Dictionary collapsing and wide tables</h3>
+      <p>
+        Objects with more than 100 keys collapse to <span class="mono">Record&lt;string, T&gt;</span> in TypeScript,
+        <span class="mono">z.record()</span> in Zod, <span class="mono">additionalProperties</span> in JSON Schema, and a
+        <span class="mono">JSONB</span> payload column in Postgres so generated types stay readable instead of emitting
+        thousands of keyed properties.
+      </p>
+    </section>
+
+    <section aria-labelledby="s-method">
+      <h2 id="s-method">How we tested</h2>
+      <ul>
+        <li><strong>Corpus:</strong> 220 JSON documents from <a href="https://github.com/glideapps/quicktype/tree/c39af7d303b025280e2668a1b2d29913093593c9/test/inputs/json" target="_blank" rel="noopener noreferrer">glideapps/quicktype<span class="sr-only"> (opens in a new tab)</span></a> pinned at commit <span class="mono">c39af7d</span> (Apache-2.0): 13 samples, 166 real-world misc files and 41 regression edge cases.</li>
+        <li><strong>Checkers:</strong> TypeScript 5.9.3 (<span class="mono">tsc --strict</span>), Zod 4.6.7, Ajv 8.20.0 with <span class="mono">ajv-formats</span> 3.0.1, and embedded Postgres via <span class="mono">@electric-sql/pglite</span> 0.6.1.</li>
+        <li><strong>Baseline:</strong> <span class="mono">quicktype-core 26.0.0</span> with date, integer-string and boolean-string inference turned off and <span class="mono">prefer-unions</span> enabled so types match the raw JSON as written.</li>
+      </ul>
+      <p>
+        The harness and full report are on GitHub:
+        <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/schema-benchmark/RESULTS.md" target="_blank" rel="noopener noreferrer">full results<span class="sr-only"> (opens in a new tab)</span></a>
+        and
+        <a href="https://github.com/jacobyancey-bit/dangling-dice-website/tree/main/evals/schema-benchmark" target="_blank" rel="noopener noreferrer">how to run it yourself<span class="sr-only"> (opens in a new tab)</span></a>.
+        If you find a mistake, email <a href="mailto:support.danglingdicestudios@gmail.com">support.danglingdicestudios@gmail.com</a>.
+      </p>
+    </section>
+
+    <p><a class="btn btn-primary" href="/#rapidapi">Try the schema converter</a></p>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Dangling Dice Dev</a>
+        <a href="/pii-benchmark">PII redactor accuracy</a>
+        <a href="/limits">API limits</a>
+        <a href="https://dangling-dice-studios.com/about">About</a>
+        <a href="/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI spec</a>
+        <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>
+        <a href="https://dangling-dice-studios.com/terms">Terms</a>
+      </nav>
+      <p class="muted small">&copy; 2026 Dangling Dice Studios™. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

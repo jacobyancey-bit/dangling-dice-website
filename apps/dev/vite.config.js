@@ -42,6 +42,7 @@ export default defineConfig({
       input: {
         main: './index.html',
         piiBenchmark: './pii-benchmark.html',
+        schemaBenchmark: './schema-benchmark.html',
         limits: './limits.html',
       },
     },

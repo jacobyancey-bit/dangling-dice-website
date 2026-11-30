@@ -13,6 +13,11 @@ import {
   computePeakingBiquadGainDb,
   computeCompositeResponse,
 } from '../../games/src/eqAudio.js';
+import {
+  binomialTailPValue,
+  createAbxTrials,
+  summarizeAbxSession,
+} from '../../games/src/abxStats.js';
 
 describe('Games diagnostics: Stick Drift & Deadzone Engine (apps/games/src/stickDrift.js)', () => {
   it('DRIFT-01: computes resting offset, peak radial drift, jitter, and deadzone recommendation', () => {
@@ -117,5 +122,34 @@ describe('Games diagnostics: 10-Band Peaking EQ DSP Verification (apps/games/src
         `${game.id}: expected boost (${boostPt.filterGainDb} dB) > cut (${cutPt.filterGainDb} dB)`
       );
     }
+  });
+});
+
+describe('Games diagnostics: Blind ABX Statistical Scoring (apps/games/src/abxStats.js)', () => {
+  it('ABX-01: computes exact one-tailed binomial p-values against p = 0.5', () => {
+    // 10/10 -> 1 / 1024 = 0.0009765625
+    assert.ok(Math.abs(binomialTailPValue(10, 10) - 1 / 1024) < 1e-6);
+    // 9/10 -> (1 + 10) / 1024 = 0.0107421875 (< 0.05)
+    assert.ok(Math.abs(binomialTailPValue(9, 10) - 11 / 1024) < 1e-6);
+    // 8/10 -> (1 + 10 + 45) / 1024 = 0.0546875 (>= 0.05)
+    assert.ok(Math.abs(binomialTailPValue(8, 10) - 56 / 1024) < 1e-6);
+    // 5/10 -> 0.623046875
+    assert.ok(Math.abs(binomialTailPValue(5, 10) - 638 / 1024) < 1e-6);
+  });
+
+  it('ABX-02: generates deterministic trials when given a PRNG and summarizes significance accurately', () => {
+    let i = 0;
+    const trials = createAbxTrials(10, () => i++ % 2);
+    assert.equal(trials.length, 10);
+    // Simulate 9/10 correct answers
+    trials.forEach((t, idx) => {
+      t.guess = idx === 0 ? (t.actual === 'A' ? 'B' : 'A') : t.actual;
+    });
+    const summary = summarizeAbxSession(trials);
+    assert.equal(summary.total, 10);
+    assert.equal(summary.correct, 9);
+    assert.equal(summary.accuracyPct, 90);
+    assert.equal(summary.significant, true);
+    assert.ok(summary.pValue < 0.05);
   });
 });
