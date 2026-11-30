@@ -21,7 +21,7 @@ class MidiEngine {
   async init() {
     if (!this.isSupported) {
       console.warn('[Web MIDI] Web MIDI API not supported in this browser.');
-      return { supported: false, error: 'Web MIDI API not supported. Please use Chrome, Edge, or Opera.' };
+      return { supported: false, error: "This browser can't connect MIDI keyboards. Use Chrome, Edge, Firefox or Opera on a computer, or Chrome on Android. Safari and iPhone/iPad browsers don't support Web MIDI." };
     }
 
     try {

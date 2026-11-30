@@ -21,6 +21,17 @@ const TOTAL_SAMPLES = Math.floor(SAMPLE_RATE * TOTAL_DURATION_SEC);
 
 console.log(`🎵 Generating Dangling Dice Studio Sound Kit (${NUM_BARS} bars @ ${BPM} BPM, ${TOTAL_DURATION_SEC.toFixed(2)}s)...`);
 
+// Seeded PRNG (mulberry32) instead of Math.random, so running this script again reproduces the
+// published kit byte for byte and anyone can check the downloads come from this code.
+let rngState = 0x2b7e1516;
+function rand() {
+  rngState = (rngState + 0x6d2b79f5) | 0;
+  let t = rngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 // Helper: Create 16-bit mono WAV buffer
 function createWavBuffer(samples, sampleRate = SAMPLE_RATE) {
   const byteRate = sampleRate * 2;
@@ -67,7 +78,7 @@ function generateKick() {
     const t = i / SAMPLE_RATE;
     const freq = 150 * Math.exp(-t * 26) + 42;
     const env = Math.exp(-t * 9);
-    const click = t < 0.005 ? (Math.random() * 2 - 1) * 0.3 * (1 - t / 0.005) : 0;
+    const click = t < 0.005 ? (rand() * 2 - 1) * 0.3 * (1 - t / 0.005) : 0;
     arr[i] = Math.sin(2 * Math.PI * freq * t) * env * 0.85 + click;
   }
   return arr;
@@ -84,7 +95,7 @@ function generateSnare() {
     const toneEnv = Math.exp(-t * 18);
     const tone = Math.sin(2 * Math.PI * toneFreq * t) * toneEnv * 0.45;
     const noiseEnv = Math.exp(-t * 12);
-    const noise = (Math.random() * 2 - 1) * noiseEnv * 0.5;
+    const noise = (rand() * 2 - 1) * noiseEnv * 0.5;
     arr[i] = tone + noise;
   }
   return arr;
@@ -97,12 +108,46 @@ function generateHiHat() {
   const arr = new Float32Array(len);
   for (let i = 0; i < len; i++) {
     const t = i / SAMPLE_RATE;
-    const noise = (Math.random() * 2 - 1);
+    const noise = (rand() * 2 - 1);
     const metallic = Math.sin(2 * Math.PI * 7200 * t) * 0.4 + Math.sin(2 * Math.PI * 9600 * t) * 0.3;
     const env = Math.exp(-t * 45);
     arr[i] = (noise * 0.6 + metallic * 0.4) * env * 0.5;
   }
   return arr;
+}
+
+// Clap One-Shot (0.45s): three quick noise bursts and a short tail, band-passed around 1.2 kHz
+function generateClap() {
+  const dur = 0.45;
+  const len = Math.floor(SAMPLE_RATE * dur);
+  const raw = new Float32Array(len);
+  const bursts = [0, 0.011, 0.022];
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    let env = 0;
+    for (const b of bursts) if (t >= b) env = Math.max(env, Math.exp(-(t - b) * 260));
+    if (t >= 0.03) env = Math.max(env, 0.55 * Math.exp(-(t - 0.03) * 16));
+    raw[i] = (rand() * 2 - 1) * env;
+  }
+  // Biquad band-pass (RBJ cookbook, constant 0 dB peak gain)
+  const f0 = 1200;
+  const q = 1.1;
+  const w0 = (2 * Math.PI * f0) / SAMPLE_RATE;
+  const alpha = Math.sin(w0) / (2 * q);
+  const a0 = 1 + alpha;
+  const b0 = alpha / a0, b2 = -alpha / a0, a1 = (-2 * Math.cos(w0)) / a0, a2 = (1 - alpha) / a0;
+  const out = new Float32Array(len);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < len; i++) {
+    const x = raw[i];
+    const y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+    out[i] = y;
+  }
+  let peak = 0;
+  for (const v of out) peak = Math.max(peak, Math.abs(v));
+  if (peak > 0) for (let i = 0; i < len; i++) out[i] = (out[i] / peak) * 0.85;
+  return out;
 }
 
 // 4. 808 Sub Bass One-Shot (1.5s, root D1 ~ 36.7Hz)
@@ -216,7 +261,7 @@ function generateMasterBeatLoop() {
 
   // 3. Subtle Lo-Fi Vinyl Warmth (soft pink noise bed)
   for (let i = 0; i < master.length; i++) {
-    const noise = (Math.random() * 2 - 1) * 0.008;
+    const noise = (rand() * 2 - 1) * 0.008;
     master[i] += noise;
     // Master soft-clipping limiter
     master[i] = Math.tanh(master[i] * 1.15) * 0.92;
@@ -246,12 +291,10 @@ fs.writeFileSync(path.join(soundKitFolder, '02_Dangling_Crisp_Snare.wav'), snare
 fs.writeFileSync(path.join(soundKitFolder, '03_Dangling_Tight_HiHat.wav'), hihatBuf);
 fs.writeFileSync(path.join(soundKitFolder, '04_Dangling_Deep_808_Sub.wav'), sub808Buf);
 
-// Copy existing clap.wav from beats if present
-const clapSrc = path.resolve(__dirname, '../apps/beats/public/samples/drums/clap.wav');
-if (fs.existsSync(clapSrc)) {
-  fs.copyFileSync(clapSrc, path.join(soundKitFolder, '05_Dangling_Stereo_Clap.wav'));
-  console.log('  ✅ Copied stereo clap one-shot');
-}
+// The clap used to be a copy of apps/beats/public/samples/drums/clap.wav, which comes from the
+// JavaScript30 drum kit (no licence). Everything in this kit must be ours, so it's synthesized too.
+fs.writeFileSync(path.join(soundKitFolder, '05_Dangling_Clap.wav'), createWavBuffer(generateClap()));
+fs.rmSync(path.join(soundKitFolder, '05_Dangling_Stereo_Clap.wav'), { force: true });
 
 // 2. Generate Full Master Beat Loop
 console.log('🎹 Generating 8-bar Lo-Fi Chillhop Beat Loop...');
@@ -285,7 +328,7 @@ Included in this pack:
 - 02_Dangling_Crisp_Snare.wav
 - 03_Dangling_Tight_HiHat.wav
 - 04_Dangling_Deep_808_Sub.wav
-- 05_Dangling_Stereo_Clap.wav
+- 05_Dangling_Clap.wav
 - 06_Dangling_LoFi_Beat_Loop_85BPM.wav (Full 8-Bar Beat Loop @ 85 BPM)
 
 Produced with love by Dangling Dice Studios™

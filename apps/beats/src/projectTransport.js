@@ -7,7 +7,8 @@
  */
 
 import { instrumentEngine } from './instrumentEngine.js';
-import { encodeStandardMidiFile, downloadMidiFile } from './theoryEngine.js';
+import { downloadMidiFile } from './theoryEngine.js';
+import { encodeMidiFile, DRUM_CHANNEL } from './midiFile.js';
 
 class ProjectTransport {
   constructor() {
@@ -425,7 +426,6 @@ class ProjectTransport {
   exportProjectMidi(filename = `Dangling_Beats_Project_${this.bpm}BPM.mid`) {
     // Convert 16th steps to 120 MIDI ticks (where TICKS_PER_BEAT = 480)
     const TICKS_PER_16TH = 120;
-    const midiEvents = [];
 
     // Map drum sound types to Standard GM Drum Map
     const DRUM_NOTE_MAP = {
@@ -443,33 +443,33 @@ class ProjectTransport {
       perc: 76,
     };
 
-    for (let s = 0; s < this.totalSteps; s++) {
-      const pitches = [];
+    // Two tracks so a DAW can separate them: piano on channel 1 with each note's real length, and drums
+    // on channel 10 (the General MIDI percussion channel) so they play as drums, not low piano notes.
+    const piano = (this.tracks.piano || [])
+      .filter((n) => n.note && n.step >= 0 && n.step < this.totalSteps)
+      .map((n) => ({
+        tick: n.step * TICKS_PER_16TH,
+        duration: Math.max(1, n.durationSteps || 2) * TICKS_PER_16TH,
+        pitch: n.note,
+        velocity: n.velocity || 0.85,
+      }));
+    const drums = (this.tracks.drums || [])
+      .filter((d) => d.step >= 0 && d.step < this.totalSteps)
+      .map((d) => ({
+        tick: d.step * TICKS_PER_16TH,
+        duration: TICKS_PER_16TH,
+        pitch: DRUM_NOTE_MAP[d.type] || d.note || 36,
+        velocity: d.velocity || 0.85,
+      }));
+    const lengthTicks = this.totalSteps * TICKS_PER_16TH;
 
-      // Add piano notes on this step
-      if (Array.isArray(this.tracks.piano)) {
-        this.tracks.piano.forEach((n) => {
-          if (n.step === s && n.note) pitches.push(n.note);
-        });
-      }
-
-      // Add drum notes on this step
-      if (Array.isArray(this.tracks.drums)) {
-        this.tracks.drums.forEach((d) => {
-          if (d.step === s) {
-            const gmNote = DRUM_NOTE_MAP[d.type] || d.note || 36;
-            pitches.push(gmNote);
-          }
-        });
-      }
-
-      midiEvents.push({
-        durationTicks: TICKS_PER_16TH,
-        pitches: pitches,
-      });
-    }
-
-    const midiBytes = encodeStandardMidiFile(midiEvents, this.bpm, 'Dangling Beats Studio Loop');
+    const midiBytes = encodeMidiFile({
+      bpm: this.bpm,
+      tracks: [
+        { name: 'Dangling Beats Piano', channel: 0, notes: piano, lengthTicks },
+        { name: 'Dangling Beats Drums', channel: DRUM_CHANNEL, notes: drums, lengthTicks },
+      ],
+    });
     downloadMidiFile(midiBytes, filename);
   }
 
