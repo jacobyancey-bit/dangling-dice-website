@@ -219,11 +219,10 @@ export const API_ENDPOINTS = [
     method: 'POST',
     path: '/v1/auth/keys',
     category: 'Developer Platform',
-    desc: 'Issues a cryptographically secure dds_live_ API key with monthly rate limits and quota tracking.',
+    desc: 'Issues a cryptographically secure dds_live_ API key on the free tier (100 requests a month), with quota tracking. Paid tiers are set after payment.',
     payload: {
       ownerEmail: 'developer@example.com',
       name: 'Mobile App Client',
-      tier: 'pro',
     },
   },
   {
