@@ -63,6 +63,29 @@ describe('Phase 1 API checks', () => {
     });
   });
 
+  // These returned made-up results (a fixed quadratic, fake scraped rows, an unqueued job, an echoed
+  // prompt), so they were removed from the API and the spec.
+  describe('Placeholder endpoints stay removed', () => {
+    const removed = ['/v1/compute/calculator', '/v1/calculator', '/v1/compute/scraper', '/v1/scraper',
+      '/v1/extract/scrape-job', '/v1/ai/leviathan-generate'];
+
+    it('P1-STUB-01: POSTs to the removed endpoints return 404', async () => {
+      for (const p of removed) {
+        const res = await post(`${app.base}${p}`, { expression: '1+1', targetUrl: 'https://example.com', prompt: 'hi' });
+        assert.equal(res.status, 404, p);
+      }
+    });
+
+    it('P1-STUB-02: neither copy of the OpenAPI spec lists them', () => {
+      for (const rel of ['../public/openapi.json', '../../web/public/openapi.json']) {
+        const spec = JSON.parse(fs.readFileSync(path.join(__dirname, rel), 'utf8'));
+        for (const p of ['/v1/compute/calculator', '/v1/compute/scraper', '/v1/extract/scrape-job', '/v1/ai/leviathan-generate']) {
+          assert.ok(!spec.paths[p], `${rel} still lists ${p}`);
+        }
+      }
+    });
+  });
+
   describe('Leaderboard rejects scores it cannot trust', () => {
     const url = () => `${app.base}/v1/games/leaderboard/submit`;
     const good = { gameId: 'phase1_test', playerName: 'Tester', score: 1200, level: 3 };
