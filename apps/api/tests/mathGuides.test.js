@@ -9,12 +9,15 @@ import { MATH_GUIDES, TEST_DATE } from '../../web/content/mathGuides.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// The per-topic table of the run the guides quote ("Run 3 … 2026-11-29") in evals/tutor-accuracy/RESULTS.md
-function run3Table() {
+// The per-topic table of the run the guides quote: the evals/tutor-accuracy/RESULTS.md section headed
+// "(the figure to publish)", which must carry TEST_DATE
+function publishedRunTable() {
   const md = read('evals/tutor-accuracy/RESULTS.md');
-  const start = md.indexOf('## Run 3');
+  const heading = md.match(/^## Run .*\(the figure to publish\)$/m);
+  assert.ok(heading, 'RESULTS.md marks one run "(the figure to publish)"');
+  const start = heading.index;
   const section = md.slice(start, md.indexOf('\n## ', start + 1));
-  assert.ok(section.includes(TEST_DATE), `RESULTS.md run 3 is dated ${TEST_DATE}`);
+  assert.ok(section.split('\n')[0].includes(TEST_DATE), `the published run is dated ${TEST_DATE}`);
   const rows = {};
   for (const m of section.matchAll(/^\| ([^|]+?) \| \**(\d+)\/(\d+)\** \|$/gm)) rows[m[1].trim()] = [Number(m[2]), Number(m[3])];
   return rows;
@@ -29,7 +32,7 @@ describe('Step-by-step math guides (/math/)', () => {
   });
 
   it('MATH-02: each guide quotes the Tutor’s score for its topic exactly as RESULTS.md reports it', () => {
-    const table = run3Table();
+    const table = publishedRunTable();
     for (const g of MATH_GUIDES) {
       assert.deepEqual(table[g.tested.topic], [g.tested.correct, g.tested.total], `${g.slug}: ${g.tested.topic}`);
       if (g.tested.correct < g.tested.total) assert.ok(g.testedNote, `${g.slug} explains its miss`);

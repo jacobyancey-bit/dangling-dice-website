@@ -159,7 +159,9 @@ def to_expr(s: str, evaluate=True):
     s = s.replace("%", " ")
     s = s.replace("{", "(").replace("}", ")").replace("^", "**")
     s = re.sub(r"\|([^|]+)\|", r" Abs(\1)", s)
-    # Drop any remaining prose ("The sale price is 30") but keep math names
+    # Drop any remaining prose ("The sale price is 30") but keep math names. An article before a
+    # word goes too, or "a regular hexagon measures 120" would leave "a 120", read as a*120
+    s = re.sub(r"\b(?:a|an|A|An)\b(?=\s+[A-Za-z]{2,})", " ", s)
     s = re.sub(r"\b(?!(?:sqrt|cbrt|pi|sin|cos|tan|log|exp|oo|Abs)\b)[A-Za-z]{2,}\b", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     if not s:
@@ -233,9 +235,9 @@ def grade_number(ans, exp, tol):
             v = to_expr(piece)
         except Exception:
             continue
-        parsed_any = True
         if v.free_symbols:
-            continue
+            continue  # leftover letters, not a number: doesn't count as a clear answer
+        parsed_any = True
         if close(v, exp, tol):
             return "correct", str(v)
     if not parsed_any:

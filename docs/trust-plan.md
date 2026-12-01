@@ -252,7 +252,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 
 ### 2A. Homepage / Tutor Math Solver
 - [x] Build a 200-problem test set (Khan Academy and OpenStax) (evals/tutor-accuracy: 200 original problems on OpenStax topics, answers computed with SymPy)
-- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md, run 3 on 2026-11-29 = the figure to publish: 199/200 typed on the live version, photos 10/14; the one typed miss is a swapped (x, y) pair)
+- [x] Score accuracy and log the failure types (evals/tutor-accuracy/RESULTS.md, run 4 on 2026-12-01 = the figure to publish: 199/200 typed on the live version, photos 10/14; the one typed miss is a factoring sign slip. Run 3 on 2026-11-29 had the same totals, with a swapped (x, y) pair as its miss)
 - [ ] Firebase Test Lab run on real Android devices
 - [ ] Review the Play pre-launch report
 - [ ] 5–8 student usability sessions (Prolific, Maze or Lookback)
@@ -300,7 +300,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] Methodology page
 - [ ] Changelog page
 - [ ] Corrections log
-- [ ] Homepage: accuracy report, real ratings, sample solution (accuracy section added 2026-11-29: 199/200 typed, 10/14 photos, links to RESULTS.md; ratings and sample solution still to do)
+- [ ] Homepage: accuracy report, real ratings, sample solution (accuracy section added 2026-11-29, re-tested 2026-12-01: 199/200 typed, 10/14 photos, links to RESULTS.md; ratings and sample solution still to do)
 - [ ] About: link the Methodology and Changelog pages, add a dated "Recently" line
 - [ ] Beats: demo video, example .MID, "Works in" table, free taster pack (2026-11-30: "Works in" table on the Beats page from caniuse data, the free loop as an example .MID, free WAV loop and one-shots already up as the taster pack; demo video still to do)
 - [x] Games: per-game static pages with `pushState` (2026-11-30: `?game=<id>` deep linking with `history.pushState` & `popstate`)
@@ -310,7 +310,7 @@ Tick a box by changing `[ ]` to `[x]`. Each item is one small, checkable task.
 - [ ] QA each site: PageSpeed ≥90, WebPageTest, axe/WAVE 0 serious, OG check, Search Console (2026-11-30: Lighthouse mobile on all 4 homepages + 5 key pages — every score ≥91, homepages perf 98/91/99/100; axe WCAG 2.2 AA on all 16 public pages in light and dark — only Beats failed (unlabelled controls, accent-on-dark text contrast, shell outside a landmark), fixed; OG: added twitter:card to 15 pages and OG tags to /privacy and /terms. Beats best-practices 82 is from Cloudflare's injected challenge script, not our code. WebPageTest and Search Console still to do)
 
 ## Phase 4: Money & community (ongoing)
-- [x] Homepage: SEO problem-type pages (2026-11-30: live — /math/ with 6 guides (linear, quadratic, systems, factoring, derivatives, fractions), each with checked worked examples and that topic's Tutor score from evals/tutor-accuracy/RESULTS.md run 3)
+- [x] Homepage: SEO problem-type pages (2026-11-30: live — /math/ with 6 guides (linear, quadratic, systems, factoring, derivatives, fractions), each with checked worked examples and that topic's Tutor score from the published run in evals/tutor-accuracy/RESULTS.md, now run 4)
 - [ ] Homepage: short videos + email cross-sell
 - [ ] Beats: paid sample/MIDI packs (after the licence audit)
 - [ ] Beats: Pro tier
