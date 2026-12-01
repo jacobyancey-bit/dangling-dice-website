@@ -461,6 +461,9 @@ app.use((req, res, next) => {
       if (normalizedPath.endsWith('/sw.js') || normalizedPath.endsWith('service-worker.js')) {
         // Service workers must NEVER be cached long-term to ensure immediate app updates
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (normalizedPath.includes('/.well-known/')) {
+        // Digital Asset Links / AASA / security.txt should refresh quickly when signing keys change
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
       } else if (normalizedPath.endsWith('/manifest.json') || normalizedPath.endsWith('.webmanifest')) {
         res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
       } else if (normalizedPath.includes('/assets/')) {
