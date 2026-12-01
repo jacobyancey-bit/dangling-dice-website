@@ -168,7 +168,7 @@
 .dds .hero-split .hero-copy { max-width: var(--dds-measure); }
 .dds .hero-split .hero-tool { border-left: var(--dds-accent-bar) solid var(--dds-accent); }
 
-.dds .container { width: min(1200px, 100% - 2 * var(--dds-space-5)); margin-inline: auto; }
+.dds .container { width: min(var(--dds-container), 100% - 2 * var(--dds-container-gutter)); margin-inline: auto; }
 
 /* ---------- Icons ---------- */
 .dds .icon {
