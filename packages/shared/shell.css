@@ -212,11 +212,21 @@
   .dds-shell-actions { margin-left: auto; }
 }
 @media (max-width: 520px) {
-  .dds-shell-inner { gap: var(--dds-space-3); padding-inline: var(--dds-space-3); }
-  /* Small phones show only mark + /site; the name stays in the link's accessible name (WCAG 2.5.3) */
-  .dds-shell-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dds-shell-inner { gap: var(--dds-space-2); padding-inline: var(--dds-space-3); }
+  /* Subdomains show mark + /site on small phones; the studio name stays in the accessible name (WCAG 2.5.3).
+     On the root site (data-dds-shell="web") there is no /site suffix, so keep the studio name visible. */
+  .dds-shell:not([data-dds-shell='web']) .dds-shell-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dds-shell[data-dds-shell='web'] .dds-shell-brand { font-size: var(--dds-text-sm); gap: var(--dds-space-2); min-width: 0; }
+  .dds-shell[data-dds-shell='web'] .dds-shell-mark { width: 20px; height: 20px; }
   .dds-shell-sep { display: none; }
   .dds-shell-cta { padding: 0 var(--dds-space-3); }
+}
+@media (max-width: 390px) {
+  .dds-shell[data-dds-shell='web'] .dds-shell-inner { gap: var(--dds-space-2); padding-inline: var(--dds-space-2); }
+  .dds-shell[data-dds-shell='web'] .dds-shell-brand { font-size: var(--dds-text-xs); gap: var(--dds-space-1); }
+  .dds-shell[data-dds-shell='web'] .dds-shell-mark { width: 18px; height: 18px; }
+  .dds-shell[data-dds-shell='web'] .dds-shell-actions { gap: var(--dds-space-1); }
+  .dds-shell[data-dds-shell='web'] .dds-shell-cta { padding: 0 var(--dds-space-2); font-size: var(--dds-text-xs); }
 }
 
 /* ============================================================================
