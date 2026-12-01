@@ -12,9 +12,9 @@
 @import '@dangling-dice/shared/shell.css';
 
 /* ---------- Container & section rhythm (homepage only) ---------- */
-.dds .container {
-  width: min(1320px, 100% - 2 * var(--dds-space-4));
-  margin-inline: auto;
+.dds {
+  --dds-container: var(--dds-container-wide);
+  --dds-container-gutter: var(--dds-space-4);
 }
 .dds .panel-section {
   padding-block: var(--dds-space-6);
@@ -284,10 +284,8 @@ a.more-card:hover {
 
 /* ---------- Tablet (768px–1199px) ---------- */
 @media (min-width: 768px) {
-  .dds .container,
-  .dds .dds-shell-inner {
-    width: min(1320px, 100% - 2 * var(--dds-space-5));
-    padding-inline: 0;
+  .dds {
+    --dds-container-gutter: var(--dds-space-5);
   }
 
   .dds .home-hero {
@@ -323,10 +321,8 @@ a.more-card:hover {
 
 /* ---------- Desktop (>= 1200px) ---------- */
 @media (min-width: 1200px) {
-  .dds .container,
-  .dds .dds-shell-inner {
-    width: min(1320px, 100% - 2 * var(--dds-space-6));
-    padding-inline: 0;
+  .dds {
+    --dds-container-gutter: var(--dds-space-6);
   }
 
   .dds .panel-section {
