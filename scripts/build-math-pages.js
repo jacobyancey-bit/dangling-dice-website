@@ -87,7 +87,7 @@ ${main}
 
 function guidePage(g) {
   const canonical = `${SITE}/math/${g.slug}`;
-  const title = `${g.title}, step by step | Tutor Math Solver`;
+  const title = `${g.title}, step by step | Tutor Calculator`;
   const t = g.tested;
   const score = t.correct === t.total ? `all ${t.total}` : `${t.correct} of ${t.total}`;
   const examples = g.examples.map((ex, i) => `      <section class="math-example" aria-labelledby="ex${i + 1}">
@@ -123,10 +123,10 @@ ${examples}
     </section>
 
     <section class="callout math-cta" aria-labelledby="tutor">
-      <h2 id="tutor">Check your own problem with Tutor Math Solver</h2>
-      <p>Tutor Math Solver is our Android app. Type or photograph a problem and it shows every step, like the examples above. In our test on ${DATE}, it got <strong>${score}</strong> typed problems in the “${esc(t.topic)}” group right.${g.testedNote ? ` ${esc(g.testedNote)}` : ''}</p>
+      <h2 id="tutor">Check your own problem with Tutor Calculator</h2>
+      <p>Tutor Calculator is our Android app. Type or photograph a problem and it shows every step, like the examples above. In our test on ${DATE}, it got <strong>${score}</strong> typed problems in the “${esc(t.topic)}” group right.${g.testedNote ? ` ${esc(g.testedNote)}` : ''}</p>
       <p>${ext(RESULTS_URL, 'See every problem and result')}</p>
-      <p>${playLink(`guide_${g.slug.replace(/-/g, '_')}`, 'Get Tutor Math Solver on Google Play')}. Free, with optional Pro.</p>
+      <p>${playLink(`guide_${g.slug.replace(/-/g, '_')}`, 'Get Tutor Calculator on Google Play')}. Free, with optional Pro.</p>
     </section>
 
     <section aria-labelledby="more">
@@ -148,7 +148,7 @@ ${examples}
 
 function indexPage() {
   const canonical = `${SITE}/math/`;
-  const title = 'Step-by-step math guides | Tutor Math Solver';
+  const title = 'Step-by-step math guides | Tutor Calculator';
   const description = 'How to solve linear and quadratic equations, systems of equations, factoring, derivatives and fractions, with worked examples and common mistakes.';
   const items = MATH_GUIDES.map((g) => `<li><a href="/math/${g.slug}">${esc(g.title)}</a>: ${esc(g.lead.split('. ')[0])}.</li>`).join('\n        ');
   const main = `    <p class="muted small"><a href="/">Home</a> / Math guides</p>
@@ -162,8 +162,8 @@ function indexPage() {
     </section>
     <section class="callout" aria-labelledby="tutor">
       <h2 id="tutor">Stuck on a different problem?</h2>
-      <p>Tutor Math Solver shows every step for typed or photographed problems. In our ${DATE} test it got 199 of 200 typed problems right. ${ext(RESULTS_URL, 'See every problem and result')}.</p>
-      <p>${playLink('guide_index', 'Get Tutor Math Solver on Google Play')}. Free, with optional Pro.</p>
+      <p>Tutor Calculator shows every step for typed or photographed problems. In our ${DATE} test it got 199 of 200 typed problems right. ${ext(RESULTS_URL, 'See every problem and result')}.</p>
+      <p>${playLink('guide_index', 'Get Tutor Calculator on Google Play')}. Free, with optional Pro.</p>
     </section>`;
   const jsonLd = { '@context': 'https://schema.org', ...breadcrumbs([['Home', `${SITE}/`], ['Math guides', canonical]]) };
   return page({ title, description, canonical, jsonLd, main });
