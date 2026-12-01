@@ -39,6 +39,9 @@
   --dds-border-width: 1px;
   --dds-accent-bar: 3px;     /* left accent border on hero / featured blocks */
   --dds-shell-height: 56px;
+  --dds-container: 1200px;
+  --dds-container-wide: 1320px;
+  --dds-container-gutter: var(--dds-space-5);
 
   --dds-space-1: 4px;
   --dds-space-2: 8px;
