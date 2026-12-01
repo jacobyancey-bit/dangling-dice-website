@@ -1,13 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.danglingdicestudios.aicalculator",
       "sha256_cert_fingerprints": [
-        "FA:77:C9:EC:66:5A:69:51:22:58:8C:A7:0E:EB:C4:ED:7F:E4:D3:43:26:F3:12:06:14:7C:0E:B8:19:E8:8F:44"
+        "FA:77:C9:EC:66:5A:69:51:22:58:8C:A7:0E:EB:C4:ED:7F:E4:D3:43:26:F3:12:06:14:7C:0E:B8:19:E8:8F:44",
+        "C9:7D:9A:AA:CE:A1:48:44:B0:2C:AC:F9:0D:39:6C:7B:8C:25:53:DB:26:3A:E7:59:25:73:4E:0C:86:B3:6C:0C"
       ]
     }
   }
 ]
-
