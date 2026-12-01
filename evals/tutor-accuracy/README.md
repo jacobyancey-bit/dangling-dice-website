@@ -1,4 +1,4 @@
-# Tutor Math Solver accuracy test
+# Tutor Calculator accuracy test
 
 This directory holds 200 math problems with a computed answer key, a runner that puts them to the Tutor the way the app does, and a scorer that grades the answers and logs the failure types. The results are in [RESULTS.md](RESULTS.md). It's part of the trust plan (Phase 2A), and the score will back the accuracy figure on the homepage.
 
