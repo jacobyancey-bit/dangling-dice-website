@@ -37,6 +37,10 @@ class ScoreTest(unittest.TestCase):
                                  "$C = 12\\pi \\approx 37.70$"), "correct")
         self.assertEqual(verdict("Solve e^(2x) = 7. Give the exact answer.", "$x = \\frac{\\ln 7}{2}$"), "correct")
         self.assertEqual(verdict("Two angles are supplementary. One is 47°. What is the other?", "$133^\\circ$"), "correct")
+        # Run 4: the article "a" survived the prose filter and made "a*120"
+        hexagon = "Each interior angle of a regular hexagon measures how many degrees?"
+        self.assertEqual(verdict(hexagon, "Each interior angle of a regular hexagon measures $120^\\circ$."), "correct")
+        self.assertEqual(verdict(hexagon, "Each interior angle of a regular hexagon measures $108^\\circ$."), "wrong")
 
     def test_sets(self):
         p = "Solve 2x^2 - 5x - 3 = 0"

@@ -3,12 +3,12 @@
  * Each guide becomes a static page at /math/<slug> via `node scripts/build-math-pages.js`.
  *
  * Every worked example carries a `check` that recomputes its answer; apps/api/tests/mathGuides.test.js runs
- * them, so a typo in an example fails the tests. `tested` quotes evals/tutor-accuracy/RESULTS.md (run 3,
- * 2026-11-29, typed problems). Update both together after a new run.
+ * them, so a typo in an example fails the tests. `tested` quotes evals/tutor-accuracy/RESULTS.md (the run
+ * marked "the figure to publish", currently run 4, 2026-12-01, typed problems). Update both together after a new run.
  */
 
 export const RESULTS_URL = 'https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/tutor-accuracy/RESULTS.md';
-export const TEST_DATE = '2026-11-29';
+export const TEST_DATE = '2026-12-01';
 
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 // Central-difference derivative, for checking derivative examples numerically
@@ -137,8 +137,8 @@ export const MATH_GUIDES = [
       'Multiplying only one side of an equation when scaling it for elimination.',
       'Stopping after finding one variable.',
     ],
-    tested: { topic: 'Systems of equations', correct: 13, total: 14 },
-    testedNote: 'The one miss was the first example on this page: it answered (3, 7), with x and y swapped. Always check the order of an ordered pair.',
+    tested: { topic: 'Systems of equations', correct: 14, total: 14 },
+    testedNote: 'In an earlier run it missed the first example on this page by answering (3, 7), with x and y swapped, so check the order of an ordered pair.',
   },
   {
     slug: 'factoring-polynomials',
@@ -184,8 +184,8 @@ export const MATH_GUIDES = [
       'Stopping too early: 2(x² − 4) still has a difference of squares inside.',
       'Trying to factor a sum of squares like x² + 4. It doesn’t factor over the real numbers.',
     ],
-    tested: { topic: 'Polynomials', correct: 12, total: 12 },
-    testedNote: 'Factoring is still the Tutor’s weakest area. On the second example on this page it makes the sign slip above on roughly 1 try in 5, and it made that slip on a handwritten photo in the same run. Multiply its factors back out to check.',
+    tested: { topic: 'Polynomials', correct: 11, total: 12 },
+    testedNote: 'The one miss was the second example on this page: it answered (2x + 1)(3x − 2), the sign slip above. It makes that slip on roughly 1 try in 5, so factoring is still the Tutor’s weakest area. Multiply its factors back out to check.',
   },
   {
     slug: 'derivatives',

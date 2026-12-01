@@ -1,6 +1,52 @@
 # Results
 
-## Run 3: the current live version, 2026-11-29 (the figure to publish)
+## Run 4: the current live version, 2026-12-01 (the figure to publish)
+
+**Typed problems: 199 of 200 fully correct (99.5%).** Photos: **10 of 14 correct.**
+
+The run used a local copy of the exact version students use, with an empty cache. That version adds one fix since run 3: photo answers now get the `### Final Answer` heading. Standard persona.
+
+| Topic | Correct |
+|---|---|
+| Arithmetic & order of operations | 12/12 |
+| Fractions, decimals & percents | 18/18 |
+| Linear equations | 20/20 |
+| Linear inequalities | 8/8 |
+| Systems of equations | 14/14 |
+| Exponents & radicals | 14/14 |
+| Polynomials | **11/12** |
+| Quadratic equations | 16/16 |
+| Rational equations | 6/6 |
+| Exponents & logarithms | 10/10 |
+| Functions & lines | 12/12 |
+| Geometry | 20/20 |
+| Word problems | 20/20 |
+| Calculus | 18/18 |
+
+The 6 answers from the app's offline worksheet library were correct. Model answers took a median of 12.5 s (slowest 28.1 s).
+
+**The one miss (T091):** `Factor 6x^2 + x - 2` was answered `(2x + 1)(3x - 2)`, the known factoring sign slip. The right answer is `(2x - 1)(3x + 2)`. The run 3 miss, T060's swapped pair, was right this time. The same score with a different miss shows the run-to-run variation on the hardest problems.
+
+The Tutor's automatic factoring check should have caught this slip but didn't check the answer. It read the sentence above the factors ("The factored form … is:") instead of the factors themselves.
+
+**Photos (14 handwritten problems): 10 correct, 4 not.**
+- P04: a system solved wrong, `(16/7, -10/7)`.
+- P05: factoring answered with roots, `x = 1/3, -1`, instead of the factors.
+- P12: a limit answered "There is no solution to the equation."
+- P14: misread `2½ + 3⅔` again, answering `7/6`.
+
+Every photo answer now has the `### Final Answer` heading. In run 3, 10 of 14 were missing it.
+
+**Manual review: 4 overrides.**
+- Marked correct where the scorer couldn't read the format:
+  - T084: "The exponent of 10 is −4".
+  - T114: "No real solutions" for "how many".
+  - T166: `t = 2.5` followed by a sentence.
+- T091 confirmed wrong.
+
+A fifth answer, T156's "Each interior angle of a regular hexagon measures 120°", first scored wrong: the scorer read "a 120" as a variable times 120. The scorer now drops that article and sends answers left with unknown letters to review instead of marking them wrong, with a test from this answer. Re-scoring runs 1 to 3 gives the same results.
+
+## Run 3: the live version before the photo heading fix, 2026-11-29
 
 **Typed problems: 199 of 200 fully correct (99.5%).** Photos: **10 of 14 correct.**
 
