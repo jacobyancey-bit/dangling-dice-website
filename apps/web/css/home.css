@@ -2,55 +2,225 @@
  * Dangling Dice Studios — homepage (app install page)
  * Tokens and primitives come from @dangling-dice/shared. Rules from the design system apply:
  * no hex colors, gradients, shadows, blur or emoji; radius <= 8px.
+ *
+ * Mobile-first breakpoints:
+ *   Phone:   < 768px (single column)
+ *   Tablet:  768px–1199px (two-column hero where it fits)
+ *   Desktop: >= 1200px (1320px container, widened hero, split accuracy & signup, 3-col studio grid)
  */
 @import '@dangling-dice/shared/design.css';
 @import '@dangling-dice/shared/shell.css';
 
-.dds .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dds-space-2); }
-.dds .check-list { display: grid; gap: var(--dds-space-2); margin: var(--dds-space-5) 0 0; padding: 0; list-style: none; color: var(--dds-ink-muted); font-size: var(--dds-text-sm); }
-.dds .check-list li { display: flex; align-items: center; gap: var(--dds-space-2); }
-.dds .check-list .icon { width: 16px; height: 16px; flex: none; color: var(--dds-status-ok); }
+/* ---------- Container & section rhythm (homepage only) ---------- */
+.dds {
+  --dds-container: var(--dds-container-wide);
+  --dds-container-gutter: var(--dds-space-4);
+}
+.dds .panel-section {
+  padding-block: var(--dds-space-6);
+}
+/* Remove faint "· · ·" section dividers on the homepage without modifying base.css */
+.dds .panel-section + .panel-section::before {
+  content: none;
+}
 
-/* ---------- Hero ---------- */
+.dds .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dds-space-2);
+  overflow-wrap: anywhere;
+}
+.dds .check-list {
+  display: grid;
+  gap: var(--dds-space-2);
+  margin: var(--dds-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dds-ink-muted);
+  font-size: var(--dds-text-sm);
+}
+.dds .check-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--dds-space-2);
+}
+.dds .check-list .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--dds-status-ok);
+}
+
+/* ---------- Hero (phone default: single column, Play badge above the fold at 375px) ---------- */
 .dds .home-hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--dds-space-6);
   align-items: center;
-  padding-block: var(--dds-space-7) var(--dds-space-5);
+  padding-block: var(--dds-space-5) var(--dds-space-6);
 }
-@media (min-width: 900px) {
-  .dds .home-hero { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.dds .home-hero > * {
+  min-width: 0;
 }
-.dds .home-hero > * { min-width: 0; }
-.dds .home-hero-copy { max-width: var(--dds-measure); }
-.dds .home-hero h1 { margin-top: var(--dds-space-3); }
-.dds .app-icon-sm { width: 28px; height: 28px; border-radius: var(--dds-radius-tag); }
-.dds .app-icon { width: 64px; height: 64px; flex: none; border: var(--dds-border); border-radius: var(--dds-radius-panel); }
+.dds .home-hero-copy {
+  max-width: var(--dds-measure);
+}
+.dds .home-hero h1 {
+  margin-top: var(--dds-space-2);
+  font-size: clamp(1.875rem, 1.35rem + 2vw, 3.25rem);
+}
+.dds .home-hero .lead {
+  margin-top: var(--dds-space-3);
+}
+.dds .app-icon-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--dds-radius-tag);
+}
+.dds .app-icon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: var(--dds-border);
+  border-radius: var(--dds-radius-panel);
+}
 
-.dds .play-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dds-space-3) var(--dds-space-5); margin-top: var(--dds-space-5); }
+.dds .play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dds-space-3) var(--dds-space-5);
+  margin-top: var(--dds-space-4);
+}
 /* The official badge artwork includes its own clear space; size it by height */
-.dds .play-badge { display: inline-block; flex: none; line-height: 0; }
-.dds .play-badge img { width: auto; height: 64px; }
-.dds .pro-note { max-width: 32ch; margin: 0; }
+.dds .play-badge {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+.dds .play-badge img {
+  width: auto;
+  height: 56px;
+}
+.dds .pro-note {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--dds-ink);
+  font-size: var(--dds-text-base);
+  line-height: var(--dds-leading-normal);
+}
 
-/* Two phone frames side by side, sized as fractions so they never overflow a narrow screen */
-.dds .home-hero-media { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; gap: var(--dds-space-3); max-width: 520px; margin-inline: auto; width: 100%; }
+/* Two phone frames side by side:
+   Column fractions match each asset's real aspect ratio (540/960 = 0.5625 and 360/547 = 0.6581)
+   so both frames share the exact same top and bottom edges with zero cropping or empty margins. */
+.dds .home-hero-media {
+  display: grid;
+  grid-template-columns: minmax(0, 0.5625fr) minmax(0, 0.6581fr);
+  align-items: start;
+  gap: var(--dds-space-3);
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
 .dds .phone-frame {
   margin: 0;
   overflow: hidden;
   border: var(--dds-border-width) solid var(--dds-border-control);
   border-radius: var(--dds-radius-panel);
-  background: var(--dds-surface);
+  background: var(--dds-canvas);
   line-height: 0;
 }
+.dds .phone-frame-video {
+  aspect-ratio: 540 / 960;
+}
+.dds .phone-frame-sm {
+  aspect-ratio: 360 / 547;
+}
 .dds .phone-frame video,
-.dds .phone-frame img { display: block; width: 100%; height: auto; }
-.dds .phone-frame:not(.phone-frame-sm) { width: 100%; aspect-ratio: 9 / 16; }
-.dds .phone-frame:not(.phone-frame-sm) video { height: 100%; object-fit: cover; background: var(--dds-canvas); }
-.dds .phone-frame-sm { width: 100%; }
-.dds .eyebrow { overflow-wrap: anywhere; }
+.dds .phone-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 
-/* ---------- App band (Rx) ---------- */
+/* ---------- Tutor accuracy ---------- */
+.dds .accuracy-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-5);
+  padding: var(--dds-space-5);
+}
+.dds .accuracy-details {
+  display: grid;
+  gap: var(--dds-space-4);
+  align-content: start;
+}
+.dds .accuracy-copy {
+  display: grid;
+  gap: var(--dds-space-2);
+  max-width: var(--dds-measure);
+}
+.dds .accuracy-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--dds-space-4) var(--dds-space-5);
+  margin: 0;
+  align-content: center;
+}
+.dds .accuracy-stats > div {
+  display: grid;
+  gap: var(--dds-space-1);
+}
+.dds .accuracy-stats dd {
+  margin: 0;
+  font-size: var(--dds-text-xl);
+  font-weight: 600;
+  color: var(--dds-ink);
+}
+.dds .accuracy-note a {
+  color: var(--dds-ink);
+}
+.dds .accuracy-note time {
+  font-family: inherit; /* base.css sets <time> in mono; here it sits mid-sentence */
+}
+
+/* ---------- Email signup ---------- */
+.dds .signup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-4);
+  padding: var(--dds-space-5);
+}
+.dds .signup-copy {
+  display: grid;
+  gap: var(--dds-space-2);
+  align-content: start;
+}
+.dds .signup-controls {
+  display: grid;
+  gap: var(--dds-space-3);
+  align-content: center;
+}
+.dds .signup-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dds-space-2);
+  max-width: 520px;
+  width: 100%;
+}
+.dds .signup-form .input {
+  flex: 1 1 220px;
+  min-height: 44px;
+}
+.dds .signup-form .btn {
+  min-height: 44px;
+}
+.dds .signup-fine {
+  margin: 0;
+}
+
+/* ---------- Our apps (Rx Savings Watch) ---------- */
 .dds .app-band {
   display: flex;
   flex-wrap: wrap;
@@ -59,31 +229,34 @@
   padding: var(--dds-space-5);
   border-left: var(--dds-accent-bar) solid var(--dds-accent);
 }
-.dds .app-band-copy { flex: 1 1 320px; display: grid; gap: var(--dds-space-1); }
-.dds .app-band-copy .eyebrow { margin: 0; }
-.dds .app-band-line { color: var(--dds-ink); font-size: var(--dds-text-md); font-weight: 500; }
+.dds .app-band-copy {
+  flex: 1 1 320px;
+  display: grid;
+  gap: var(--dds-space-1);
+}
+.dds .app-band-copy .eyebrow {
+  margin: 0;
+}
+.dds .app-band-title {
+  font-size: var(--dds-text-lg);
+}
+.dds .app-band-line {
+  color: var(--dds-ink);
+  font-size: var(--dds-text-md);
+  font-weight: 500;
+}
 .dds .app-band a:not(.play-badge),
 .dds .signup a,
-.dds .site-footer p a { color: var(--dds-ink); }
-
-/* ---------- Tutor accuracy ---------- */
-.dds .accuracy-band { display: grid; gap: var(--dds-space-4); padding: var(--dds-space-5); }
-.dds .accuracy-copy { display: grid; gap: var(--dds-space-2); max-width: var(--dds-measure); }
-.dds .accuracy-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--dds-space-3) var(--dds-space-5); margin: 0; }
-.dds .accuracy-stats > div { display: grid; gap: var(--dds-space-1); }
-.dds .accuracy-stats dd { margin: 0; font-size: var(--dds-text-xl); font-weight: 600; color: var(--dds-ink); }
-.dds .accuracy-note a { color: var(--dds-ink); }
-.dds .accuracy-note time { font-family: inherit; } /* base.css sets <time> in mono; here it sits mid-sentence */
-
-/* ---------- Email signup ---------- */
-.dds .signup { display: grid; gap: var(--dds-space-4); padding: var(--dds-space-5); }
-.dds .signup-form { display: flex; flex-wrap: wrap; gap: var(--dds-space-2); max-width: 520px; }
-.dds .signup-form .input { flex: 1 1 240px; min-height: 44px; }
-.dds .signup-form .btn { min-height: 44px; }
-.dds .signup-fine { margin: 0; }
+.dds .site-footer p a {
+  color: var(--dds-ink);
+}
 
 /* ---------- More from the studio ---------- */
-.dds .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--dds-space-4); }
+.dds .more-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-4);
+}
 .dds .more-card {
   display: grid;
   align-content: start;
@@ -94,14 +267,118 @@
   text-decoration: none;
   transition: border-color var(--dds-duration-fast) var(--dds-ease);
 }
-a.more-card:hover { border-color: var(--dds-border-control); border-top-color: var(--division-accent); }
+a.more-card:hover {
+  border-color: var(--dds-border-control);
+  border-top-color: var(--division-accent);
+}
 .dds .more-card[data-division='beats'] { --division-accent: var(--dds-site-beats); }
 .dds .more-card[data-division='games'] { --division-accent: var(--dds-site-games); }
 .dds .more-card[data-division='dev'] { --division-accent: var(--dds-site-dev); }
-.dds .more-title { color: var(--dds-ink); font-weight: 600; }
-.dds .more-card.is-soon .more-title { color: var(--dds-ink-muted); }
+.dds .more-title {
+  color: var(--dds-ink);
+  font-weight: 600;
+}
+.dds .more-card.is-soon .more-title {
+  color: var(--dds-ink-muted);
+}
 
-@media (max-width: 720px) {
-  .dds .home-hero { padding-block: var(--dds-space-5); }
-  .dds .play-badge img { height: 56px; }
+/* ---------- Tablet (768px–1199px) ---------- */
+@media (min-width: 768px) {
+  .dds {
+    --dds-container-gutter: var(--dds-space-5);
+  }
+
+  .dds .home-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: var(--dds-space-6);
+    padding-block: var(--dds-space-7) var(--dds-space-6);
+  }
+  .dds .home-hero h1 {
+    margin-top: var(--dds-space-3);
+  }
+  .dds .home-hero .lead {
+    margin-top: var(--dds-space-4);
+  }
+  .dds .check-list {
+    margin-top: var(--dds-space-5);
+  }
+  .dds .play-row {
+    margin-top: var(--dds-space-5);
+  }
+  .dds .play-badge img {
+    height: 64px;
+  }
+  .dds .home-hero-media {
+    max-width: 520px;
+    margin-inline: 0;
+    justify-self: end;
+  }
+
+  .dds .more-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Desktop (>= 1200px) ---------- */
+@media (min-width: 1200px) {
+  .dds {
+    --dds-container-gutter: var(--dds-space-6);
+  }
+
+  .dds .panel-section {
+    padding-block: var(--dds-space-7);
+  }
+
+  .dds .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--dds-space-7);
+    min-height: 640px;
+    padding-block: var(--dds-space-8) var(--dds-space-7);
+  }
+  .dds .home-hero-media {
+    max-width: 640px;
+    gap: var(--dds-space-4);
+  }
+  .dds .play-row {
+    flex-wrap: nowrap;
+  }
+  .dds .pro-note {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dds .accuracy-band {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--dds-space-7);
+    align-items: center;
+    padding: var(--dds-space-6);
+  }
+  .dds .accuracy-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-left: var(--dds-space-6);
+    border-left: var(--dds-border);
+  }
+
+  .dds .signup {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    gap: var(--dds-space-7);
+    align-items: center;
+    padding: var(--dds-space-6);
+  }
+  .dds .signup-controls {
+    justify-self: end;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .dds .app-band {
+    padding: var(--dds-space-6);
+  }
+  .dds .app-band .play-badge {
+    margin-left: auto;
+  }
+
+  .dds .more-card {
+    padding: var(--dds-space-5);
+  }
 }
