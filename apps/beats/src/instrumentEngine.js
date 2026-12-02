@@ -1268,7 +1268,10 @@ class InstrumentEngine {
     if (!this.masterGain && this.ctx) {
       this.setupMasterBus();
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (this.ctx && this.ctx.state !== 'running') {
+      if (typeof navigator !== 'undefined' && navigator.audioSession) {
+        try { navigator.audioSession.type = 'playback'; } catch {}
+      }
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
