@@ -239,9 +239,11 @@
           <p class="muted small">For sandbox testing, prototyping and personal learning projects.</p>
           <ul class="checklist">
             <li><strong>100 requests</strong> / month</li>
-            <li>60 requests / minute rate limit</li>
+            <li>60 requests / minute burst</li>
             <li>Every /v1 endpoint</li>
-            <li>No credit card required</li>
+            <li>Commercial use: No</li>
+            <li>Over quota: refused until the 1st (UTC), never billed extra</li>
+            <li>Credit card required: No</li>
           </ul>
           <button type="button" class="btn plan-cta" disabled>Included by default</button>
         </article>
@@ -255,8 +257,10 @@
           <ul class="checklist">
             <li><strong>5,000 requests</strong> / month</li>
             <li>300 requests / minute burst</li>
-            <li>Commercial rights &amp; bot integration</li>
-            <li>Over the quota: refused until the 1st, never billed extra</li>
+            <li>Every /v1 endpoint</li>
+            <li>Commercial use: Yes</li>
+            <li>Over quota: refused until the 1st (UTC), never billed extra</li>
+            <li>Credit card required: Yes (Stripe)</li>
           </ul>
           <button type="button" class="btn btn-primary plan-cta" onclick="window.handleStripeCheckout('pro')">Subscribe with Stripe ($9.99/mo)</button>
         </article>
@@ -270,7 +274,10 @@
           <ul class="checklist">
             <li><strong>25,000 requests</strong> / month</li>
             <li>1,200 requests / minute burst</li>
-            <li>Over the quota: refused until the 1st, never billed extra</li>
+            <li>Every /v1 endpoint</li>
+            <li>Commercial use: Yes</li>
+            <li>Over quota: refused until the 1st (UTC), never billed extra</li>
+            <li>Credit card required: Yes (Stripe)</li>
           </ul>
           <button type="button" class="btn plan-cta" onclick="window.handleStripeCheckout('ultra')">Subscribe with Stripe ($29.99/mo)</button>
         </article>
