@@ -1,6 +1,6 @@
 # Sound sources and licences
 
-Audit of every sound the studio's sites play or hand out. Trust plan, Phase 2B. Checked 2026-11-29.
+Audit of every sound the studio's sites play or hand out. Trust plan, Phase 2B. Checked 2026-11-29; preset names corrected 2026-12-02.
 
 Each bundled file in `apps/beats/public/samples/` was matched to its source by SHA-256, not by file name.
 
@@ -31,7 +31,7 @@ A repository with no licence means "all rights reserved" by default. Public code
 | `guitar/{B2,B3,B4,E2,E3,E4,E5,G2,G3,G4}.mp3` | FluidR3 GM, `acoustic_guitar_steel-mp3` |
 | `drums/{kick,snare,hihat,openhat,tom1,tom2,tom3,ride,bell,clap,woodblock}.wav` | Ours: `scripts/generate-drum-samples.js`. Each sound has a fixed seed, and `apps/api/tests/drumSamples.test.js` checks the committed files are byte for byte what the script makes |
 
-At runtime, `apps/beats/src/sampleEngine.js` also fetches other FluidR3 instruments from `gleitz.github.io`. It fetches nothing else. (An earlier version of this audit said it also fetched the Tone.js and JavaScript30 drums at runtime. Those URLs were defined in the code but never used, and they're now deleted.)
+At runtime, `apps/beats/src/sampleEngine.js` also fetches other FluidR3 instruments from `gleitz.github.io`. It asks our own site only for the bundled files listed in `apps/beats/src/sampleManifest.js`, and fetches nothing else. Preset names now say what plays: the one called Mandolin is FluidR3's banjo, and the one called Fender Rhodes is our own FM synthesis. (An earlier version of this audit said it also fetched the Tone.js and JavaScript30 drums at runtime. Those URLs were defined in the code but never used, and they're now deleted.)
 
 ## The free sound kit (`apps/web/public/downloads/`)
 

@@ -8,7 +8,7 @@
 
 import { instrumentEngine } from './instrumentEngine.js';
 import { downloadMidiFile } from './theoryEngine.js';
-import { encodeMidiFile, DRUM_CHANNEL } from './midiFile.js';
+import { buildProjectMidi } from './projectMidi.js';
 
 class ProjectTransport {
   constructor() {
@@ -141,6 +141,7 @@ class ProjectTransport {
       isRecording: this.isRecording,
       isCountIn: this.isCountIn,
     });
+    this.schedulerLoop(); // the first notes don't wait for the timer
   }
 
   stop() {
@@ -424,51 +425,11 @@ class ProjectTransport {
   }
 
   exportProjectMidi(filename = `Dangling_Beats_Project_${this.bpm}BPM.mid`) {
-    // Convert 16th steps to 120 MIDI ticks (where TICKS_PER_BEAT = 480)
-    const TICKS_PER_16TH = 120;
-
-    // Map drum sound types to Standard GM Drum Map
-    const DRUM_NOTE_MAP = {
-      kick: 36,
-      kick_punchy: 36,
-      kick_acoustic: 36,
-      '808': 36,
-      snare: 38,
-      snare_acoustic: 38,
-      hat: 42,
-      hihat: 42,
-      hat_closed: 42,
-      clap: 39,
-      woodblock: 76,
-      perc: 76,
-    };
-
-    // Two tracks so a DAW can separate them: piano on channel 1 with each note's real length, and drums
-    // on channel 10 (the General MIDI percussion channel) so they play as drums, not low piano notes.
-    const piano = (this.tracks.piano || [])
-      .filter((n) => n.note && n.step >= 0 && n.step < this.totalSteps)
-      .map((n) => ({
-        tick: n.step * TICKS_PER_16TH,
-        duration: Math.max(1, n.durationSteps || 2) * TICKS_PER_16TH,
-        pitch: n.note,
-        velocity: n.velocity || 0.85,
-      }));
-    const drums = (this.tracks.drums || [])
-      .filter((d) => d.step >= 0 && d.step < this.totalSteps)
-      .map((d) => ({
-        tick: d.step * TICKS_PER_16TH,
-        duration: TICKS_PER_16TH,
-        pitch: DRUM_NOTE_MAP[d.type] || d.note || 36,
-        velocity: d.velocity || 0.85,
-      }));
-    const lengthTicks = this.totalSteps * TICKS_PER_16TH;
-
-    const midiBytes = encodeMidiFile({
+    const midiBytes = buildProjectMidi({
       bpm: this.bpm,
-      tracks: [
-        { name: 'Dangling Beats Piano', channel: 0, notes: piano, lengthTicks },
-        { name: 'Dangling Beats Drums', channel: DRUM_CHANNEL, notes: drums, lengthTicks },
-      ],
+      totalSteps: this.totalSteps,
+      piano: this.tracks.piano,
+      drums: this.tracks.drums,
     });
     downloadMidiFile(midiBytes, filename);
   }

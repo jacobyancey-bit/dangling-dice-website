@@ -3,36 +3,24 @@
  * The loop and one-shot downloads are plain links in index.html, so they work without JavaScript.
  */
 
+import { instrumentEngine } from './instrumentEngine.js';
+
 // Toast shim: beats shows its own toasts through window.showToast when present
 const notify = (msg, type) => (typeof window.showToast === "function" ? window.showToast(msg, type) : undefined);
 
-let miniSynthCtx = null;
-
-function getMiniSynthContext() {
-  if (!miniSynthCtx) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      miniSynthCtx = new AudioCtx();
-    }
-  }
-  if (miniSynthCtx && miniSynthCtx.state === "suspended") {
-    miniSynthCtx.resume();
-  }
-  return miniSynthCtx;
-}
-
 // 3. WebAudio 4-Pad Sampler Synthesis
-function triggerSamplerPad(padName) {
+function triggerSamplerPad(padName, when = undefined) {
   // Light the pad first so a press always shows, even where Web Audio is missing
   const padBtn = document.querySelector(`.pad-${padName}`);
   if (padBtn) {
     padBtn.classList.add("pad-active");
     setTimeout(() => padBtn.classList.remove("pad-active"), 120);
   }
-  const ctx = getMiniSynthContext();
+  const ctx = instrumentEngine.getAudioContext();
   if (!ctx) return;
 
-  const now = ctx.currentTime;
+  const out = instrumentEngine.getOutput();
+  const now = Math.max(when ?? ctx.currentTime, ctx.currentTime);
 
   if (padName === "kick") {
     // 808 Sub Kick
@@ -44,7 +32,7 @@ function triggerSamplerPad(padName) {
     gain.gain.setValueAtTime(1.0, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     osc.start(now);
     osc.stop(now + 0.36);
   } else if (padName === "snare") {
@@ -64,7 +52,7 @@ function triggerSamplerPad(padName) {
     noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
     noise.connect(filter);
     filter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    noiseGain.connect(out);
     noise.start(now);
 
     const tone = ctx.createOscillator();
@@ -75,7 +63,7 @@ function triggerSamplerPad(padName) {
     toneGain.gain.setValueAtTime(0.6, now);
     toneGain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
     tone.connect(toneGain);
-    toneGain.connect(ctx.destination);
+    toneGain.connect(out);
     tone.start(now);
     tone.stop(now + 0.1);
   } else if (padName === "hihat") {
@@ -96,7 +84,7 @@ function triggerSamplerPad(padName) {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     noise.start(now);
   } else if (padName === "chord") {
     // Chill Dm9 Chord (D3, F3, A3, C4, E4)
@@ -113,21 +101,21 @@ function triggerSamplerPad(padName) {
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
       osc.start(now);
       osc.stop(now + 1.0);
     });
   }
 }
 
-let grooveTimer = null;
+let groovePlaying = false;
 function playSamplerGrooveDemo() {
-  if (grooveTimer) return;
-  const ctx = getMiniSynthContext();
+  if (groovePlaying) return;
+  const ctx = instrumentEngine.getAudioContext();
   if (!ctx) return;
 
   notify("Playing a 4-bar lo-fi groove", "info");
-  const stepMs = 240; // ~125 BPM 8th notes
+  const stepSec = 0.24; // ~125 BPM 8th notes
   const pattern = [
     ["kick", "chord"],
     ["hihat"],
@@ -139,23 +127,15 @@ function playSamplerGrooveDemo() {
     ["hihat"],
   ];
 
-  let currentStep = 0;
-  const totalReps = 2;
-  let rep = 0;
-
-  grooveTimer = setInterval(() => {
-    const hits = pattern[currentStep];
-    hits.forEach((pad) => triggerSamplerPad(pad));
-    currentStep++;
-    if (currentStep >= pattern.length) {
-      currentStep = 0;
-      rep++;
-      if (rep >= totalReps) {
-        clearInterval(grooveTimer);
-        grooveTimer = null;
-      }
-    }
-  }, stepMs);
+  const totalSteps = pattern.length * 2;
+  const start = ctx.currentTime + stepSec;
+  groovePlaying = true;
+  for (let i = 0; i < totalSteps; i++) {
+    instrumentEngine.scheduler.at(start + i * stepSec, (t) => {
+      pattern[i % pattern.length].forEach((pad) => triggerSamplerPad(pad, t));
+      if (i === totalSteps - 1) groovePlaying = false;
+    });
+  }
 }
 
 // Only react to 1-4 / Q-W-E-R while the quick pads are visible on screen

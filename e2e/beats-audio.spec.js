@@ -1,0 +1,194 @@
+// Beats audio: samples load or fall back, notes are scheduled on the audio clock, takes are captured.
+import fs from 'node:fs';
+import { test, expect, expectNoErrors, settle, SITES } from './fixtures.js';
+import { bundledSampleUrls } from '../apps/beats/src/sampleManifest.js';
+
+// Requests made by a service worker can't be stubbed per test
+test.use({ serviceWorkers: 'block' });
+
+const PIANO_C4 = fs.readFileSync(new URL('../apps/beats/public/samples/piano/C4.mp3', import.meta.url));
+
+// Playwright's Windows WebKit build has no Web Audio at all (real Safari does)
+const hasWebAudio = (page) => page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext));
+/** Whether a plain audio context's clock runs: Firefox's doesn't on a machine with no sound device, such as a CI runner. */
+const audioClockRuns = (page) => page.evaluate(async () => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return false;
+  const ctx = new Ctx();
+  ctx.resume().catch(() => {});
+  for (let i = 0; i < 60 && ctx.currentTime === 0; i++) await new Promise((r) => setTimeout(r, 50));
+  const runs = ctx.currentTime > 0;
+  ctx.close();
+  return runs;
+});
+
+async function open(page) {
+  await page.goto(SITES.beats + '/');
+  await settle(page);
+  await page.locator('#heroTitle').click(); // unlock audio as a visitor would
+}
+
+test('every sample in the manifest is served as audio and decodes', async ({ page }) => {
+  await page.goto(SITES.beats + '/');
+  const urls = bundledSampleUrls();
+  const results = await page.evaluate(async (list) => {
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ctx = Ctx && new Ctx(1, 44100, 44100);
+    return Promise.all(list.map(async (url) => {
+      const res = await fetch(url);
+      const type = res.headers.get('content-type') || '';
+      if (!res.ok || !type.startsWith('audio/')) return `${url}: ${res.status} ${type}`;
+      if (!ctx) return 'ok';
+      try {
+        const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+        return buf.duration > 0.05 ? 'ok' : `${url}: ${buf.duration}s`;
+      } catch (e) {
+        return `${url}: ${e.message}`;
+      }
+    }));
+  }, urls);
+  expect(results).toEqual(urls.map(() => 'ok'));
+});
+
+test('a missing sample is a 404 and is never requested from our own site', async ({ page }) => {
+  const bad = [];
+  page.on('response', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/samples/') && (!r.ok() || /html/.test(r.headers()['content-type'] || ''))) bad.push(r.url());
+  });
+  await open(page);
+  await page.waitForTimeout(1500);
+  expect(bad).toEqual([]);
+  const res = await page.request.get(SITES.beats + '/samples/piano/B2.mp3');
+  expect(res.status()).toBe(404);
+});
+
+for (const [why, reply] of [
+  ['HTML with status 200', { status: 200, contentType: 'text/html', body: '<!doctype html>' }],
+  ['audio that will not decode', { status: 200, contentType: 'audio/mpeg', body: 'not audio' }],
+  ['a 404', { status: 404, contentType: 'text/plain', body: 'Not found' }],
+]) {
+  test(`the CDN fallback plays when our sample is ${why}`, async ({ page, pageErrors }) => {
+    const fromCdn = [];
+    await page.route('**/samples/piano/**', (r) => r.fulfill(reply));
+    await page.route('https://gleitz.github.io/**', (r) => {
+      fromCdn.push(new URL(r.request().url()).pathname.split('/').slice(-2).join('/'));
+      return r.fulfill({ contentType: 'audio/mpeg', body: PIANO_C4, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await open(page);
+    test.skip(!(await hasWebAudio(page)), 'no Web Audio in this build');
+    await expect.poll(() => fromCdn).toContain('acoustic_grand_piano-mp3/C4.mp3');
+    // and the note that plays is the sample, not the synth stand-in
+    await expect.poll(() => page.evaluate(() => {
+      let played = false;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...a) {
+        if (this._rootMidi !== undefined) played = true;
+        return start.apply(this, a);
+      };
+      window.projectTransport.togglePianoNote(0, 60);
+      AudioBufferSourceNode.prototype.start = start;
+      window.projectTransport.clearAll();
+      return played;
+    })).toBe(true);
+    expectNoErrors(pageErrors);
+  });
+}
+
+// Target: under 1 ms. Runs with the main thread blocked now and then, as a real page's is.
+test('piano notes and drums are scheduled on the audio clock, within 1 ms', async ({ page, pageErrors }) => {
+  await open(page);
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
+  const r = await page.evaluate(async () => {
+    const pt = window.projectTransport;
+    // Wait until the sampled piano is loaded so one note is one source
+    const starts = [];
+    const wrap = (proto) => {
+      const orig = proto.start;
+      proto.start = function (when = 0, ...rest) {
+        starts.push({ kind: this._rootMidi !== undefined ? 'piano' : 'other', when, now: this.context.currentTime });
+        return orig.call(this, when, ...rest);
+      };
+      return () => (proto.start = orig);
+    };
+    for (let i = 0; i < 100; i++) {
+      const undo = wrap(AudioBufferSourceNode.prototype);
+      pt.togglePianoNote(0, 60);
+      undo();
+      pt.clearAll();
+      if (starts.some((s) => s.kind === 'piano')) break;
+      await new Promise((res) => setTimeout(res, 100));
+    }
+    starts.length = 0;
+    pt.setBpm(120);
+    pt.setLoopBars(1);
+    pt.tracks.piano = [0, 4, 8, 12].map((step) => ({ step, note: 60, durationSteps: 2, velocity: 0.8 }));
+    pt.tracks.drums = [0, 4, 8, 12].map((step) => ({ step, type: 'snare_acoustic', velocity: 0.8 }));
+    const undo = wrap(AudioBufferSourceNode.prototype);
+    const busy = setInterval(() => {
+      const end = performance.now() + 30;
+      while (performance.now() < end);
+    }, 90);
+    pt.start(false);
+    await new Promise((res) => setTimeout(res, 5000));
+    pt.stop();
+    clearInterval(busy);
+    undo();
+    pt.clearAll();
+    return starts;
+  });
+  const worst = {};
+  for (const kind of ['piano', 'other']) {
+    const hits = r.filter((s) => s.kind === kind);
+    expect(hits.length, `${kind} hits`).toBeGreaterThan(7);
+    worst[kind] = Math.max(...hits.slice(1).map((s, i) => Math.abs((s.when - hits[i].when) / 0.5 - Math.round((s.when - hits[i].when) / 0.5)) * 500));
+    for (const s of hits) expect(s.when - s.now, `${kind} scheduled ahead of time`).toBeGreaterThanOrEqual(0);
+  }
+  console.log('worst gap error (ms):', JSON.stringify(worst));
+  expect(worst.piano).toBeLessThan(1);
+  expect(worst.other).toBeLessThan(1);
+  // A piano note and the drum on the same step start together
+  const drumTimes = r.filter((s) => s.kind === 'other').map((s) => s.when);
+  for (const s of r.filter((x) => x.kind === 'piano')) {
+    expect(Math.min(...drumTimes.map((t) => Math.abs(t - s.when)))).toBeLessThan(0.001);
+  }
+  expectNoErrors(pageErrors);
+});
+
+test('a take records the instruments and the quick pads as a WAV', async ({ page, pageErrors }) => {
+  await open(page);
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
+  const take = await page.evaluate(async () => {
+    let wav = null;
+    const Orig = window.Blob;
+    window.Blob = class extends Orig {
+      constructor(parts, opts) {
+        super(parts, opts);
+        if (/wav/i.test(opts?.type || '')) wav = this;
+      }
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    window.toggleStudioRecording();
+    await wait(600);
+    window.triggerSamplerPad('kick');
+    await wait(600);
+    window.toggleStudioRecording();
+    for (let i = 0; i < 50 && !wav; i++) await wait(100);
+    if (!wav) return null;
+    const bytes = await wav.arrayBuffer();
+    const pcm = new Int16Array(bytes.slice(44));
+    return { peak: pcm.reduce((m, v) => Math.max(m, Math.abs(v)), 0) / 32768, seconds: pcm.length / 2 / new DataView(bytes).getUint32(24, true) };
+  });
+  expect(take, 'a take was captured').not.toBeNull();
+  expect(take.seconds).toBeGreaterThan(0.8);
+  expect(take.peak).toBeGreaterThan(0.1);
+  expectNoErrors(pageErrors);
+});
+
+test('presets are named for what they play', async ({ page }) => {
+  await page.goto(SITES.beats + '/');
+  const names = await page.locator('#masterInstrumentSelect option, #theoryInstrumentSelect option').allTextContents();
+  expect(names.length).toBe(28);
+  expect(names.join('|')).not.toMatch(/rhodes|wurlitzer|mandolin|fender|strat/i);
+  expect(names).toContain('FM electric piano');
+  expect(names).toContain('Banjo');
+});

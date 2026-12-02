@@ -1,6 +1,6 @@
 # Beats checks (trust plan, Phase 2B)
 
-These are automated checks of Dangling Beats' timing, MIDI files and browser support. Results are from 2026-11-29.
+These are automated checks of Dangling Beats' timing, MIDI files and browser support. Results are from 2026-11-29 unless dated otherwise.
 
 ## Tempo and drift
 
@@ -9,6 +9,9 @@ These are automated checks of Dangling Beats' timing, MIDI files and browser sup
 ```powershell
 node e2e/tools/record-tempo-take.mjs http://127.0.0.1:3002 take.wav 120 4 8   # 120 BPM, 4 bars, 8 passes
 python evals/beats/tempo_drift.py take.wav --bpm 120
+
+# the same with a piano C4 instead of the kick
+node e2e/tools/record-tempo-take.mjs http://127.0.0.1:3002 take.wav 120 4 4 piano
 ```
 
 | Take | Length | Tempo measured | Drift at the end | Timing wobble (jitter) | Missed beats |
@@ -16,7 +19,14 @@ python evals/beats/tempo_drift.py take.wav --bpm 120
 | 120 BPM | 64 s, 129 kicks | 120.0000 BPM (0 ppm) | +0.02 ms | 0.010 ms RMS, 0.030 ms worst | 0 |
 | 85 BPM | 34 s, 49 kicks | 85.0000 BPM (0 ppm) | −0.03 ms | 0.072 ms RMS, 0.258 ms worst | 0 |
 
-The sequencer schedules every step on the audio clock, 100 ms ahead. So tempo holds to well under a millisecond, far below what anyone can hear (a few milliseconds).
+| **2026-12-02**, piano at 120 BPM | 32 s, 65 notes | 120.0000 BPM (0 ppm) | 0.00 ms | 0.000 ms RMS, 0.000 ms worst | 0 |
+| **2026-12-02**, kick at 120 BPM | 32 s, 65 kicks | 120.0000 BPM (0 ppm) | −0.01 ms | 0.007 ms RMS, 0.020 ms worst | 0 |
+
+Drums and melodic notes are both scheduled on the audio clock, 100 ms ahead. So tempo holds to well under a millisecond, far below what anyone can hear (a few milliseconds). Playwright checks both stay under 1 ms while the main thread is kept busy (`e2e/beats-audio.spec.js`).
+
+**Correction, 2026-12-02.** This page used to say every step was on the audio clock. That was only true of drums, the only thing the 2026-11-29 takes measured. Melodic notes were started by a browser timer: measured in headless Chromium at 120 BPM, the gaps between them were off by 7.7 ms RMS and 20 ms at worst. Strums, grooves, slices, the chord loop, the Euclidean loop and the quick pads had the same flaw. All now use the audio clock.
+
+The 2026-12-02 takes are also recorded sample for sample. Earlier takes went through the browser's lossy recorder.
 
 ## MIDI export
 
@@ -37,6 +47,7 @@ The writer itself (`apps/beats/src/midiFile.js`) and the Euclidean rhythms (`app
 | Drum notes exported on MIDI channel 1 | DAWs and notation apps played the kick and snare as low piano notes | Drums go on channel 10, the General MIDI drum channel |
 | The project export merged piano and drums into one track, and wrote every piano note as a 16th | You couldn't separate parts, and held notes were cut short | Two tracks (piano on channel 1, drums on channel 10), each note at its real length, loop length kept |
 | `progressionBpm` was never declared | Changing the tempo threw an error halfway through syncing the tempo boxes, and the Euclidean MIDI download didn't work at all | Uses the existing `currentBpm`; Playwright now tests both |
+| Recorded pads other than 12 basic sounds exported as kicks (fixed 2026-12-02) | Toms, cymbals and 808/909 hits all came out as note 36 | Every pad has its General MIDI note (`apps/beats/src/drumMap.js`), with a round-trip test over every kit |
 | Euclidean patterns started on a rest | The default 4-in-16 kick fell on the last 16th of each beat instead of on the beats | Patterns are rotated to start on a hit, matching Toussaint's published rhythms (tested) |
 
 ## Web MIDI (connecting a hardware keyboard)
