@@ -91,11 +91,18 @@ class StudioRecorder {
     this.notify('start', { timestamp: this.startTime });
   }
 
+  /** Loads the recorder worklet. Called ahead of time so that pressing record doesn't wait for it. */
+  prepare() {
+    const ctx = instrumentEngine.getAudioContext();
+    if (!ctx?.audioWorklet) return Promise.reject(new Error('no AudioWorklet'));
+    this.workletReady ||= ctx.audioWorklet.addModule(new URL('./takeRecorder.worklet.js', import.meta.url).href);
+    return this.workletReady;
+  }
+
   async startWorklet(ctx) {
     if (!ctx.audioWorklet) return false;
     try {
-      this.workletReady ||= ctx.audioWorklet.addModule(new URL('./takeRecorder.worklet.js', import.meta.url).href);
-      await this.workletReady;
+      await this.prepare();
     } catch (err) {
       this.workletReady = null;
       console.warn('[StudioRecorder] Falling back to MediaRecorder:', err?.message || err);

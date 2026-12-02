@@ -1,6 +1,6 @@
 # Dangling Beats Studio: upgrade plan
 
-Status: approved 2026-12-02; Phase 0 in progress on `feat/beats-phase0-audio-base`. Facts checked 2026-12-02 against the code, the live site and the source repositories.
+Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 on `feat/beats-phase1-sampler`. Facts checked 2026-12-02 against the code, the live site and the source repositories.
 **Measured** = I ran it. **Read** = from the code. **Estimate** = not yet tested.
 
 ## 1. How it works today

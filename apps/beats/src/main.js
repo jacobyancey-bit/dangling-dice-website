@@ -63,6 +63,7 @@ import {
 import { midiEngine, MPC_PADS_CONFIG } from './midiEngine.js';
 import { samplerEngine } from './samplerEngine.js';
 import { sampleEngine } from './sampleEngine.js';
+import { packs } from './engine/packs.js';
 import { instrumentEngine, INSTRUMENT_CATALOG, DRUM_KITS } from './instrumentEngine.js';
 import { studioRecorder } from './studioRecorder.js';
 import { 
@@ -733,6 +734,23 @@ function toggleRealSamples() {
   );
 }
 
+/** The rack's status text: what the active instrument is playing from. */
+function sampleStatusText(inst) {
+  if (!sampleEngine.useRealSamples) return 'Synthesis';
+  const pack = packs.state(inst.id);
+  if (pack && pack.status !== 'failed') {
+    if (pack.status === 'loading' || pack.loaded < pack.total) return pack.total ? `Loading samples: ${pack.loaded} of ${pack.total}` : 'Loading samples...';
+    return 'Samples ready';
+  }
+  return sampleEngine.getInstrumentStatus(inst.id) === 'loading' ? 'Loading samples...' : 'Samples ready';
+}
+
+/** Called for every sample that arrives, so it only touches the text. */
+function updatePackStatus() {
+  const pill = document.getElementById('sampleStatusPill');
+  if (pill) pill.textContent = sampleStatusText(instrumentEngine.getInstrument());
+}
+
 function renderInstrumentSettingsRack() {
   const container = document.getElementById('instrumentSettingsRack');
   if (!container) return;
@@ -741,7 +759,6 @@ function renderInstrumentSettingsRack() {
   const settings = instrumentEngine.settings;
   const isGuitar = inst.category === 'guitar';
   const isPiano = inst.category === 'piano';
-  const sampleStatus = sampleEngine.getInstrumentStatus(inst.id);
 
   let html = `
     <div class="settings-rack-card">
@@ -749,8 +766,8 @@ function renderInstrumentSettingsRack() {
         <div class="settings-rack-title">
           <span style="font-size: 1.15rem;"></span>
           <span><strong>${inst.name}</strong> Articulation &amp; Performance Controls</span>
-          <span class="sample-status-pill ${sampleEngine.useRealSamples ? 'pill-sampled' : 'pill-synth'}">
-            ${sampleEngine.useRealSamples ? (sampleStatus === 'loading' ? 'Loading Studio Samples...' : 'Multi-Sample Bank Ready') : 'Analog Synthesis Mode'}
+          <span id="sampleStatusPill" class="sample-status-pill ${sampleEngine.useRealSamples ? 'pill-sampled' : 'pill-synth'}">
+            ${sampleStatusText(inst)}
           </span>
         </div>
         <div class="settings-rack-actions">
@@ -3052,21 +3069,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
-    sampleEngine.preloadInstrument('grand_piano');
-    sampleEngine.preloadInstrument('steel_acoustic');
+    instrumentEngine.setInstrument(instrumentEngine.activeInstrumentId); // loads its samples
     sampleEngine.preloadAcousticDrums();
   };
   window.addEventListener('click', unlockAudio, { once: true });
   window.addEventListener('keydown', unlockAudio, { once: true });
   window.addEventListener('touchstart', unlockAudio, { once: true });
 
-  // Preload real studio multi-samples for piano, guitar & acoustic drum kit
-  sampleEngine.preloadInstrument('grand_piano');
-  sampleEngine.preloadInstrument('steel_acoustic');
-  sampleEngine.preloadAcousticDrums();
+  // The audio context exists from the start, so the first gesture only has to resume it. Samples
+  // wait for that gesture.
+  instrumentEngine.getAudioContext();
+  studioRecorder.prepare().catch(() => {});
   sampleEngine.onStatusChange(() => {
     renderInstrumentSettingsRack();
   });
+  packs.onChange(() => updatePackStatus());
 
   updateDelayCalculations(120);
   runPitchShiftCalc();

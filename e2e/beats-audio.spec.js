@@ -167,19 +167,26 @@ test('a take records the instruments and the quick pads as a WAV', async ({ page
       }
     };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // Times are read off the audio clock: it can run behind wall time on a busy test machine
+    const ctx = window.__SHARED_AUDIO_CTX__;
+    const audioWait = async (seconds) => {
+      for (const end = ctx.currentTime + seconds; ctx.currentTime < end;) await wait(10);
+    };
+    const started = ctx.currentTime;
     window.toggleStudioRecording();
-    await wait(600);
+    await audioWait(0.6);
     window.triggerSamplerPad('kick');
-    await wait(600);
+    await audioWait(0.6);
+    const elapsed = ctx.currentTime - started;
     window.toggleStudioRecording();
     for (let i = 0; i < 50 && !wav; i++) await wait(100);
     if (!wav) return null;
     const bytes = await wav.arrayBuffer();
     const pcm = new Int16Array(bytes.slice(44));
-    return { peak: pcm.reduce((m, v) => Math.max(m, Math.abs(v)), 0) / 32768, seconds: pcm.length / 2 / new DataView(bytes).getUint32(24, true) };
+    return { elapsed, peak: pcm.reduce((m, v) => Math.max(m, Math.abs(v)), 0) / 32768, seconds: pcm.length / 2 / new DataView(bytes).getUint32(24, true) };
   });
   expect(take, 'a take was captured').not.toBeNull();
-  expect(take.seconds).toBeGreaterThan(0.8);
+  expect(take.seconds, `of ${take.elapsed} s`).toBeGreaterThan(take.elapsed - 0.15);
   expect(take.peak).toBeGreaterThan(0.1);
   expectNoErrors(pageErrors);
 });
