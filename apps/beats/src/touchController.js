@@ -2465,11 +2465,10 @@ class TouchControllerEngine {
           class="piano-key ${isWhite ? 'white-key' : 'black-key'}" 
           data-midi="${midi}"
           data-offset="${i}"
-          onmousedown="window.touchController.playSingleNote(${midi}); this.classList.add('playing');"
-          onmouseup="this.classList.remove('playing');"
-          onmouseleave="this.classList.remove('playing');"
-          ontouchstart="window.touchController.playSingleNote(${midi}); this.classList.add('playing');"
-          ontouchend="this.classList.remove('playing');"
+          onpointerdown="window.touchController.playSingleNote(${midi}); this.classList.add('playing');"
+          onpointerup="this.classList.remove('playing');"
+          onpointerleave="this.classList.remove('playing');"
+          onpointercancel="this.classList.remove('playing');"
           title="${noteName}${oct} • Computer Key: [${badge}]"
         >
           <span style="font-size: 0.65rem; opacity: 0.85;">${noteName}${oct}</span>
@@ -2504,11 +2503,10 @@ class TouchControllerEngine {
           <div 
             class="fret-cell ${fret === 0 ? 'fret-nut' : ''}" 
             data-midi="${midi}"
-            onmousedown="window.touchController.playSingleNote(${midi}); this.classList.add('active');"
-            onmouseup="this.classList.remove('active');"
-            onmouseleave="this.classList.remove('active');"
-            ontouchstart="window.touchController.playSingleNote(${midi}); this.classList.add('active');"
-            ontouchend="this.classList.remove('active');"
+            onpointerdown="window.touchController.playSingleNote(${midi}); this.classList.add('active');"
+            onpointerup="this.classList.remove('active');"
+            onpointerleave="this.classList.remove('active');"
+            onpointercancel="this.classList.remove('active');"
             title="String ${6 - strIdx} • Fret ${fret} • ${noteName} (${midi})"
           >
             <div class="fret-note-marker ${fret === 0 ? 'marker-root' : 'marker-degree'}">
@@ -2552,11 +2550,10 @@ class TouchControllerEngine {
             <div 
               class="mpc-pad" 
               id="ctrlMpcPad_${p.pad}" 
-              onmousedown="window.touchController.playDrumHit(${p.pad}); this.classList.add('active');"
-              onmouseup="this.classList.remove('active');"
-              onmouseleave="this.classList.remove('active');"
-              ontouchstart="window.touchController.playDrumHit(${p.pad}); this.classList.add('active');"
-              ontouchend="this.classList.remove('active');"
+              onpointerdown="window.touchController.playDrumHit(${p.pad}); this.classList.add('active');"
+              onpointerup="this.classList.remove('active');"
+              onpointerleave="this.classList.remove('active');"
+              onpointercancel="this.classList.remove('active');"
             >
               <div class="mpc-pad-key">[ ${p.key} ]</div>
               <div class="mpc-pad-name">${padData.name}</div>
@@ -2576,11 +2573,10 @@ class TouchControllerEngine {
           <div 
             class="mpc-pad" 
             style="border-color: var(--dds-border-color); background: var(--dds-surface-subtle); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0.55rem 0.35rem; gap: 0.25rem;"
-            onmousedown="window.touchController.playChordVoicing([${chord.notes.join(',')}], false); this.classList.add('active');"
-            onmouseup="this.classList.remove('active');"
-            onmouseleave="this.classList.remove('active');"
-            ontouchstart="window.touchController.playChordVoicing([${chord.notes.join(',')}], false); this.classList.add('active');"
-            ontouchend="this.classList.remove('active');"
+            onpointerdown="window.touchController.playChordVoicing([${chord.notes.join(',')}], false); this.classList.add('active');"
+            onpointerup="this.classList.remove('active');"
+            onpointerleave="this.classList.remove('active');"
+            onpointercancel="this.classList.remove('active');"
             title="${chord.name}: ${chord.desc}"
           >
             <div style="font-size: 0.68rem; font-weight: 600; color: var(--dds-ink); opacity: 0.85; text-transform: uppercase;">CHORD ${idx + 1}</div>
@@ -2616,11 +2612,10 @@ class TouchControllerEngine {
               class="mpc-pad" 
               id="drumGroovePad_${idx}"
               style="border-color: ${borderColor}; background: ${bgColor}; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0.55rem 0.35rem; gap: 0.3rem;"
-              onmousedown="window.touchController.playDrumGroove(window.touchController.getDrumGroove(${idx})); this.classList.add('active');"
-              onmouseup="this.classList.remove('active');"
-              onmouseleave="this.classList.remove('active');"
-              ontouchstart="window.touchController.playDrumGroove(window.touchController.getDrumGroove(${idx})); this.classList.add('active');"
-              ontouchend="this.classList.remove('active');"
+              onpointerdown="window.touchController.playDrumGroove(window.touchController.getDrumGroove(${idx})); this.classList.add('active');"
+              onpointerup="this.classList.remove('active');"
+              onpointerleave="this.classList.remove('active');"
+              onpointercancel="this.classList.remove('active');"
               title="${item.name}: ${item.desc} • ${item.measures || (is4m ? 4 : 1)} Measure(s) (${item.bpm} BPM)"
             >
               <div style="font-size: 0.68rem; font-weight: 800; color: ${textColor}; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.05em;">
@@ -2652,11 +2647,10 @@ class TouchControllerEngine {
           <div 
             class="mpc-pad" 
             style="border-color: var(--dds-border-color); background: var(--dds-surface-subtle); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0.55rem 0.35rem; gap: 0.25rem;"
-            onmousedown="window.touchController.playChordVoicing([${gc.notes.join(',')}], true); this.classList.add('active');"
-            onmouseup="this.classList.remove('active');"
-            onmouseleave="this.classList.remove('active');"
-            ontouchstart="window.touchController.playChordVoicing([${gc.notes.join(',')}], true); this.classList.add('active');"
-            ontouchend="this.classList.remove('active');"
+            onpointerdown="window.touchController.playChordVoicing([${gc.notes.join(',')}], true); this.classList.add('active');"
+            onpointerup="this.classList.remove('active');"
+            onpointerleave="this.classList.remove('active');"
+            onpointercancel="this.classList.remove('active');"
             title="${gc.name}: ${gc.desc} • Frets: ${gc.frets}"
           >
             <div style="font-size: 0.68rem; font-weight: 600; color: var(--dds-ink); opacity: 0.85; text-transform: uppercase;">[ ${gc.frets} ]</div>
@@ -2680,11 +2674,10 @@ class TouchControllerEngine {
             class="mpc-pad" 
             id="slicePad_${idx}"
             style="border-color: var(--dds-border-color); background: var(--dds-surface-subtle); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0.55rem 0.35rem; gap: 0.25rem;"
-            onmousedown="window.touchController.playGenreSlice(window.touchController.getSlice(${idx})); this.classList.add('active');"
-            onmouseup="this.classList.remove('active');"
-            onmouseleave="this.classList.remove('active');"
-            ontouchstart="window.touchController.playGenreSlice(window.touchController.getSlice(${idx})); this.classList.add('active');"
-            ontouchend="this.classList.remove('active');"
+            onpointerdown="window.touchController.playGenreSlice(window.touchController.getSlice(${idx})); this.classList.add('active');"
+            onpointerup="this.classList.remove('active');"
+            onpointerleave="this.classList.remove('active');"
+            onpointercancel="this.classList.remove('active');"
             title="Slice ${idx + 1} (${slice.name}) • Click to trigger"
           >
             <div style="font-size: 0.68rem; font-weight: 600; color: var(--dds-ink); opacity: 0.85; text-transform: uppercase;">SLICE ${idx + 1}</div>

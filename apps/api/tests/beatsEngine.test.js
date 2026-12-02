@@ -1,12 +1,12 @@
 // The Beats sampler engine: zone selection, crossfades, round robins, voice stealing, loading.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { RoundRobin, rateFor, selectLayers, validateManifest, velocityGain } from '../../beats/src/engine/zones.js';
+import { RoundRobin, rateFor, selectLayers, upToTier, validateManifest, velocityGain } from '../../beats/src/engine/zones.js';
 import { VoiceLimiter } from '../../beats/src/engine/voices.js';
-import { PackStore, paddingOf } from '../../beats/src/engine/loader.js';
+import { PackStore, paddingOf, wantsLite } from '../../beats/src/engine/loader.js';
 import { NoteQueue } from '../../beats/src/engine/worklets/noteQueue.js';
 import { PackSampler } from '../../beats/src/engine/sampler.js';
-import { PACKS, DRUM_PACKS } from '../../beats/src/engine/packs.js';
+import { LITE, PACKS, DRUM_PACKS } from '../../beats/src/engine/packs.js';
 import { MELODIC, DRUMS, SOURCES } from '../../../scripts/instrument-recipes.mjs';
 
 const zone = (lo, hi, root, vlo, vhi, samples, extra = {}) => ({ lo, hi, root, vlo, vhi, samples, ...extra });
@@ -111,6 +111,50 @@ describe('Beats sampler engine', () => {
     assert.equal(s.select(30, 1), null);
   });
 
+  it('ENG-14: the lite set drops outer layers, and the layers left play their velocities', () => {
+    const z = (id, tier, vlo, vhi, extra = {}) => ({ lo: 0, hi: 127, root: 60, vlo, vhi, samples: [id], tier, ...extra });
+    const full = { xfade: 0, samples: { a: 1, b: 1, c: 1, d: 1, e: 1, rel: 1 }, zones: [z('a', 3, 1, 30), z('b', 2, 31, 60), z('c', 0, 61, 80), z('d', 2, 81, 100), z('e', 3, 101, 127), z('rel', 1, 1, 127, { trigger: 'release' })] };
+    const lite = upToTier(full, 2);
+    assert.deepEqual(Object.keys(lite.samples), ['b', 'c', 'd', 'rel']);
+    assert.deepEqual([1, 70, 127].map((v) => selectLayers(lite, 60, v)[0].zone.samples[0]), ['b', 'c', 'd']);
+    assert.equal(upToTier(full, 3), full);
+    assert.equal(wantsLite({ userAgent: 'x', connection: { saveData: true } }), true);
+    assert.equal(wantsLite({ userAgent: 'Mozilla/5.0 (iPhone; ...)' }), true);
+    assert.equal(wantsLite({ userAgent: 'Mozilla/5.0 (Windows NT 10.0)', platform: 'Win32', maxTouchPoints: 10 }), false);
+  });
+
+  it('ENG-15: the played keys come first, then by distance; a note just played jumps the queue', async (t) => {
+    const roots = [24, 60, 96, 48, 36, 84, 72, 108, 100];
+    const manifest = { ...make(), samples: Object.fromEntries(roots.map((r) => [`s${r}`, { bytes: {}, seconds: 1 }])), zones: roots.map((r) => ({ lo: r, hi: r, root: r, vlo: 1, vhi: 127, samples: [`s${r}`], tier: 0 })) };
+    const { store, urls } = fakeStore(t, { manifest });
+    const pack = await store.open('https://s.example/packs/test/v1/manifest.json');
+    pack.range = [48, 60];
+    const hold = [];
+    for (let i = 0; i < 6; i++) store.enqueue(() => new Promise((r) => hold.push(r)));
+    const job = pack.loadTier(0);
+    pack.want('s108');
+    for (const r of hold) {
+      r();
+      await new Promise((x) => setTimeout(x, 2));
+    }
+    await job;
+    const order = urls.slice(1).map((u) => Number(/s(\d+)\./.exec(u)[1]));
+    assert.equal(order[0], 108);
+    assert.deepEqual(order.slice(1, 3).sort(), [48, 60]);
+    assert.ok(order.indexOf(72) < order.indexOf(96) && order.indexOf(36) < order.indexOf(100));
+  });
+
+  it('ENG-16: a note taken back before it starts never plays, and one that has started is left alone', () => {
+    const q = new NoteQueue([['on', 0.1, 60, 1, 1], ['off', 0.2, 60, 1], ['on', 0.3, 62, 1, 2], ['off', 0.4, 62, 2]]);
+    const played = [];
+    const acts = { on: (n) => played.push(n), off: (n) => played.push(-n), render() {} };
+    q.run(0, 100, 15, acts);
+    q.add(['cancel', 0, 62, 2]);
+    q.add(['cancel', 0, 60, 1]);
+    q.run(0.15, 100, 100, acts);
+    assert.deepEqual(played, [60, -60]);
+  });
+
   it('ENG-08: half a crossfade plays in full while the other half loads', async (t) => {
     const { store } = fakeStore(t, { missing: ['loud'] });
     const pack = await store.open('https://s.example/packs/test/v1/manifest.json');
@@ -149,7 +193,7 @@ describe('Beats sampler engine', () => {
 
   it('ENG-12: every pack the app asks for has a recipe with a licence, and drum names match', () => {
     const folders = Object.entries({ ...MELODIC, ...DRUMS }).map(([id, r]) => `${id}/v${r.version}`);
-    assert.deepEqual([...new Set(Object.values(PACKS)), ...Object.keys(DRUM_PACKS)].sort(), folders.sort());
+    assert.deepEqual([...new Set([...Object.values(PACKS), ...Object.values(LITE)]), ...Object.keys(DRUM_PACKS)].sort(), folders.sort());
     for (const [folder, sounds] of Object.entries(DRUM_PACKS)) assert.deepEqual([...sounds].sort(), Object.keys(DRUMS[folder.split('/')[0]].sounds).sort());
     for (const s of Object.values(SOURCES)) {
       assert.match(s.licence, /^CC0 1\.0$|^CC BY [34]\.0$/); // nothing non-commercial or share-alike

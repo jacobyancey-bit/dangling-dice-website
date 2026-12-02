@@ -111,6 +111,13 @@ export class ExternalVoice {
     else this.performRelease(null, when);
   }
 
+  /** Never sounds: for a note scheduled ahead. */
+  cancel() {
+    this.isReleased = true;
+    this.node.port.postMessage(['cancel', 0, this.midiNote, this.id]);
+    this.engine.removeActiveVoice(this.midiNote, this);
+  }
+
   performRelease(_time = null, when = this.ctx.currentTime) {
     if (this.isReleased) return;
     this.isReleased = true;

@@ -292,7 +292,11 @@ export const DRUM_KITS = {
  * Polyphonic Instrument Voice with Hold Sustain, Legato Glide & ADSR Damping
  * ============================================================================
  */
-export class InstrumentVoice {
+export // The sample packs play louder than the sounds they replaced. This brings the default output back to the
+// level the site had before them: the same phrase measured -20.2 LUFS then and -17.5 with the packs.
+const OUTPUT_TRIM = 10 ** (-2.7 / 20);
+
+class InstrumentVoice {
   /** startTime: audio-clock time the note begins (now, or ahead for sequenced notes). */
   constructor(ctx, midiNote, instId, velocity, destination, settings, engine, startTime = ctx.currentTime) {
     this.ctx = ctx;
@@ -376,6 +380,12 @@ export class InstrumentVoice {
     }
 
     this.performRelease(releaseTime, when);
+  }
+
+  /** Never sounds: for a voice scheduled ahead. */
+  cancel() {
+    this.isReleased = true;
+    this.cleanup();
   }
 
   performRelease(releaseTime = null, when = this.ctx.currentTime) {
@@ -1258,7 +1268,10 @@ class InstrumentEngine {
     if (!this.masterGain && this.ctx) {
       this.setupMasterBus();
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (this.ctx && this.ctx.state !== 'running') {
+      if (typeof navigator !== 'undefined' && navigator.audioSession) {
+        try { navigator.audioSession.type = 'playback'; } catch {}
+      }
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -1278,7 +1291,7 @@ class InstrumentEngine {
 
     // Keeps overs from clipping harshly, with no added delay. The shaper takes -1 to 1, so a quarter in
     const quarter = ctx.createGain();
-    quarter.gain.value = 0.25;
+    quarter.gain.value = 0.25 * OUTPUT_TRIM;
     this.masterOut = ctx.createWaveShaper();
     this.masterOut.curve = softLimitCurve();
 
@@ -1357,6 +1370,13 @@ class InstrumentEngine {
       return true;
     }
     return false;
+  }
+
+  /** Takes back a voice that hasn't started sounding. */
+  cancelVoice(voice) {
+    if (voice.startTime <= this.ctx.currentTime) return;
+    this.scheduler.cancel(voice.releaseId);
+    voice.cancel();
   }
 
   /** Starts loading an instrument's sounds. Nothing loads before the first gesture. */

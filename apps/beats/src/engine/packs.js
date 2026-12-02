@@ -2,7 +2,7 @@
  * Which packs exist and which instruments use them. Packs live on R2 under versioned paths: publish a
  * changed pack as v2, never over v1.
  */
-import { PackStore } from './loader.js';
+import { PackStore, wantsLite } from './loader.js';
 import { PackSampler } from './sampler.js';
 
 export const PACK_HOST = 'https://sounds.dangling-dice-studios.com';
@@ -34,6 +34,9 @@ export const PACKS = {
   tuba: 'tuba/v1',
 };
 
+/** Smaller packs of the same instrument, for phones and Save-Data. The others just load fewer layers. */
+export const LITE = { 'salamander/v1': 'salamander-lite/v1' };
+
 /** Drum sounds that packs play. Listed here so that only playing one of them loads the pack. */
 export const DRUM_PACKS = {
   'acoustic-drums/v1': [
@@ -50,6 +53,8 @@ const DRUM_FOLDER = new Map(Object.entries(DRUM_PACKS).flatMap(([folder, sounds]
 class PackManager {
   constructor() {
     this.getContext = () => null;
+    this.getRange = () => null; // folder -> [lowest, highest] key the project plays on it
+    this.lite = wantsLite();
     this.host = PACK_HOST;
     this.samplers = new Map(); // folder -> PackSampler, once the manifest has loaded
     this.states = new Map(); // folder -> { status: 'loading' | 'ready' | 'failed', loaded, total }
@@ -68,7 +73,8 @@ class PackManager {
   }
 
   folderFor(instId) {
-    return PACKS[instId] || null;
+    const folder = PACKS[instId] || null;
+    return (this.lite && LITE[folder]) || folder;
   }
 
   drumFolder(soundKey) {
@@ -89,11 +95,12 @@ class PackManager {
     const s = this.states.get(folder);
     if (s && (s.status !== 'failed' || Date.now() < s.retryAt)) return;
     if (!this.getContext()) return;
-    this.store ||= new PackStore(this.getContext);
+    this.store ||= new PackStore(this.getContext, { lite: this.lite });
     this.set(folder, { status: 'loading', loaded: 0, total: 0 });
     try {
       const pack = await this.store.open(`${this.host}/packs/${folder}/manifest.json`);
       this.samplers.set(folder, new PackSampler(pack));
+      pack.range = this.getRange(folder);
       const first = pack.idsUpTo(0).length;
       pack.listeners.add(({ loaded, total }) => {
         // Counts failures as done: whatever did load can play

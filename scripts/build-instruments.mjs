@@ -252,7 +252,7 @@ const base = (id, r) => {
   return {
     format: 'dds-pack', version: 1, id, name: r.name,
     licence: src.licence, licenceUrl: src.licenceUrl, credit: src.credit,
-    source: `https://github.com/${src.repo}/tree/${src.commit}`, changes: src.note,
+    source: `https://github.com/${src.repo}/tree/${src.commit}`, changes: r.note || src.note,
     sets: [{ codec: 'opus', dir: 'opus', ext: 'ogg' }, { codec: 'aac', dir: 'aac', ext: 'm4a' }],
   };
 };
@@ -302,7 +302,7 @@ async function buildMelodic(id, r) {
   const level = midKeys.reduce((s, x) => s + loudness(x.ch), 0) / midKeys.length;
   const gain = Math.min(0.95 / Math.max(...items.map((x) => peakOf(x.ch))), TARGET_RMS / level); // in the files
   // The rest at playback, up to 3 dB: more would only raise a few loud notes into the limiter
-  const zoneGain = Math.min(1.41, Math.round((TARGET_RMS / level / gain) * 1000) / 1000);
+  const zoneGain = Math.round(Math.min(1.41, TARGET_RMS / level / gain) * (r.gain || 1) * 1000) / 1000;
 
   const samples = {};
   const zones = [];

@@ -96,8 +96,13 @@ test('two tabs keep their own work, a duplicated tab starts as a copy, and a clo
   await expect.poll(() => drums(page)).toEqual([0]);
 
   await second.close();
-  await page.locator('#projectOpenBtn').click();
-  await page.getByRole('button', { name: 'Open the unsaved Untitled' }).first().click();
+  const unsaved = page.getByRole('button', { name: 'Open the unsaved Untitled' }).first();
+  await expect(async () => { // a closed tab lets go of its session a moment later
+    await page.keyboard.press('Escape');
+    await page.locator('#projectOpenBtn').click();
+    await expect(unsaved).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await unsaved.click();
   await expect.poll(() => drums(page)).toEqual([12]);
   expectNoErrors(pageErrors);
 });

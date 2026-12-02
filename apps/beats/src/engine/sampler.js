@@ -20,11 +20,12 @@ export class PackSampler {
   select(midi, velocity, trigger = 'attack') {
     const { pack } = this;
     pack.usedAt = performance.now();
+    if (trigger === 'attack') pack.played(midi);
     const ready = (id) => !!pack.get(id);
     const layers = selectLayers(pack.manifest, midi, Math.round(velocity * 127), trigger);
     const out = [];
     for (const { zone, gain } of layers) {
-      zone.samples.forEach((id) => { if (!ready(id)) pack.load(id); });
+      zone.samples.forEach((id) => { if (!ready(id)) pack.want(id); });
       const id = this.rr.pick(zone, ready);
       if (id) out.push(this.part(zone, id, midi, gain));
     }

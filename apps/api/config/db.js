@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { IS_PREVIEW } from './previewEnv.js';
 import { initializeDailyMetrics } from '../middleware/analytics.js';
 
 /**
@@ -7,6 +8,10 @@ import { initializeDailyMetrics } from '../middleware/analytics.js';
  * Gracefully terminates process on fatal connection failure.
  */
 const connectDB = async () => {
+  if (IS_PREVIEW) {
+    console.log('[Database] Pull request preview: running without a database.');
+    return;
+  }
   if (!process.env.MONGODB_URI) {
     if (process.env.NODE_ENV === 'test') {
       console.log('[Database] MONGODB_URI not provided; skipping live connection in test environment.');
