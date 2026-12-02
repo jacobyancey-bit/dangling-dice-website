@@ -8,6 +8,7 @@ import { midiToFreq, NOTE_NAMES } from './theoryEngine.js';
 import { sampleEngine } from './sampleEngine.js';
 import { NoteScheduler } from './noteScheduler.js';
 import { packs } from './engine/packs.js';
+import { externals, ExternalVoice } from './engine/externals.js';
 import { VoiceLimiter } from './engine/voices.js';
 import { velocityGain } from './engine/zones.js';
 import { softLimitCurve } from './mixer/mixer.js';
@@ -1296,6 +1297,8 @@ class InstrumentEngine {
 
   disposeTarget(target) {
     target.sequenced.forEach((v) => v.performRelease(0.05));
+    target.disposed = true;
+    externals.drop(target);
     this.targets.delete(target);
   }
 
@@ -1317,9 +1320,10 @@ class InstrumentEngine {
       bass: 'electric_bass',
     };
     const targetId = aliasMap[id] || id;
-    if (INSTRUMENT_CATALOG[targetId]) {
+    if (this.isInstrument(targetId)) {
       this.activeInstrumentId = targetId;
       this.preload(targetId);
+      if (this.unlocked) this.targets.forEach((x) => !x.instId && this.prepareTarget(x));
       return true;
     }
     return false;
@@ -1328,8 +1332,34 @@ class InstrumentEngine {
   /** Starts loading an instrument's sounds. Nothing loads before the first gesture. */
   preload(id) {
     if (!this.unlocked) return;
-    if (packs.folderFor(id)) packs.samplerFor(id);
+    if (externals.is(id)) externals.load(id, this.ctx).catch(() => {});
+    else if (packs.folderFor(id)) packs.samplerFor(id);
     else sampleEngine.preloadInstrument(id);
+  }
+
+  isInstrument(id) {
+    return !!INSTRUMENT_CATALOG[id] || externals.is(id);
+  }
+
+  /** The instrument a set of voices plays: its own, or the selected one. */
+  instrumentOf(target) {
+    return target.instId && this.isInstrument(target.instId) ? target.instId : this.activeInstrumentId;
+  }
+
+  /** Gets a worklet instrument's node ready, so that the first note finds it. */
+  prepareTarget(target) {
+    const id = this.instrumentOf(target);
+    if (externals.is(id)) externals.node(target, id, this.ctx, target.output || this.masterGain);
+    else externals.drop(target);
+  }
+
+  /** Starts a note. Null while a worklet instrument is still loading. */
+  startVoice(target, midiNote, velocity, t) {
+    const id = this.instrumentOf(target);
+    const output = target.output || this.masterGain;
+    if (!externals.is(id)) return new InstrumentVoice(this.ctx, midiNote, id, velocity, output, this.settings, this, t);
+    const node = externals.node(target, id, this.ctx, output);
+    return node ? new ExternalVoice(this, node, midiNote, velocity, t) : null;
   }
 
   setMasterVolume(volume) {
@@ -1337,6 +1367,7 @@ class InstrumentEngine {
   }
 
   getInstrument() {
+    if (externals.is(this.activeInstrumentId)) return externals.info(this.activeInstrumentId);
     return INSTRUMENT_CATALOG[this.activeInstrumentId] || INSTRUMENT_CATALOG.grand_piano;
   }
 
@@ -1421,7 +1452,6 @@ class InstrumentEngine {
   noteOn(midiNote, velocity = 0.85) {
     const ctx = this.getAudioContext();
     if (!ctx) return null;
-    const inst = this.getInstrument();
 
     // Legato check: In mono legato mode with an active voice, slide pitch seamlessly!
     if (this.settings.playMode === 'legato' && this.activeVoices.size > 0) {
@@ -1440,7 +1470,8 @@ class InstrumentEngine {
       existing.performRelease(0.04);
     }
 
-    const voice = new InstrumentVoice(ctx, midiNote, inst.id, velocity, this.masterGain, this.settings, this);
+    const voice = this.startVoice(this.live, midiNote, velocity, ctx.currentTime);
+    if (!voice) return null;
     this.activeVoices.set(midiNote, voice);
     this.lastPlayedMidi = midiNote;
     return voice;
@@ -1568,8 +1599,8 @@ class InstrumentEngine {
     const sounding = sequenced.get(midiNote);
     if (sounding) sounding.performRelease(0.04, t);
 
-    const instId = target.instId && INSTRUMENT_CATALOG[target.instId] ? target.instId : this.getInstrument().id;
-    const voice = new InstrumentVoice(ctx, midiNote, instId, velocity, target.output || this.masterGain, this.settings, this, t);
+    const voice = this.startVoice(target, midiNote, velocity, t);
+    if (!voice) return null;
     sequenced.set(midiNote, voice);
     target.last = voice;
     this.lastPlayedMidi = midiNote;

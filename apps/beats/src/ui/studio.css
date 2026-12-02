@@ -15,3 +15,21 @@
 .dds .project-list { display: grid; gap: var(--dds-space-2); margin: var(--dds-space-3) 0; padding: 0; list-style: none; }
 .dds .project-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dds-space-2); padding: var(--dds-space-2) 0; border-bottom: var(--dds-border); }
 .dds .project-row-name { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+.dds .picker-groups { display: grid; gap: var(--dds-space-3); margin-top: var(--dds-space-3); }
+.dds .picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--dds-space-1); margin: var(--dds-space-1) 0 0; padding: 0; list-style: none; }
+.dds .picker-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dds-space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: var(--dds-space-1) var(--dds-space-2);
+  border: var(--dds-border);
+  border-radius: var(--dds-radius-control);
+  background: var(--dds-canvas);
+  color: var(--dds-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dds .picker-item:hover { border-color: var(--dds-border-control); }

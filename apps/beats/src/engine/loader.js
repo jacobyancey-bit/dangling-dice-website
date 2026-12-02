@@ -44,7 +44,7 @@ export function paddingOf(buffer, seconds, codec) {
 
 const bytesOf = (buf) => buf.length * buf.numberOfChannels * 4;
 
-async function cachedFetch(url) {
+export async function cachedFetch(url) {
   // Cache API is missing on plain-http pages and can refuse writes; playing never depends on it
   const cache = await globalThis.caches?.open(PACK_CACHE).catch(() => null);
   const hit = await cache?.match(url).catch(() => null);
