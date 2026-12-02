@@ -135,3 +135,23 @@ test('general developer tools live on /tools and the dev landing page links to /
   expect(overflow).toBeLessThanOrEqual(1);
   expectNoErrors(pageErrors);
 });
+
+test('community showcase tab stays hidden below 3 entries and appears at 3+', async ({ page, pageErrors }) => {
+  await page.route('**/api/showcase', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.goto(SITES.dev + '/');
+  await expect(page.locator('#hubShowcaseBtn')).toBeHidden();
+  await expect(page.locator('#submitModal')).toHaveCount(1);
+
+  const threeApps = [
+    { title: 'App One', author: '@dev1', description: 'First', category: 'SaaS', url: 'https://example.com/1' },
+    { title: 'App Two', author: '@dev2', description: 'Second', category: 'SaaS', url: 'https://example.com/2' },
+    { title: 'App Three', author: '@dev3', description: 'Third', category: 'SaaS', url: 'https://example.com/3' },
+  ];
+  await page.unroute('**/api/showcase');
+  await page.route('**/api/showcase', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(threeApps) }));
+  await page.goto(SITES.dev + '/');
+  await expect(page.locator('#hubShowcaseBtn')).toBeVisible();
+  await page.locator('#hubShowcaseBtn').click();
+  await expect(page.locator('#showcaseGrid .item-card')).toHaveCount(3);
+  expectNoErrors(pageErrors);
+});
