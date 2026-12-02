@@ -109,6 +109,19 @@ test('pricing renders outside the tabs with #pricing anchor and Test live is pri
   await expect(page.locator('#pricing')).toBeVisible();
   await expect(page.locator('#plans')).toBeVisible();
   await expect(page.locator('#plans')).not.toContainText('overage');
+  const planCards = page.locator('#plans .plan');
+  await expect(planCards).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const items = planCards.nth(i).locator('.checklist li');
+    await expect(items).toHaveCount(6);
+    await expect(items.nth(0)).toContainText(/requests \/ month/i);
+    await expect(items.nth(1)).toContainText(/requests \/ minute/i);
+    await expect(items.nth(2)).toContainText('Every /v1 endpoint');
+    await expect(items.nth(3)).toContainText(/^Commercial use: (Yes|No)$/);
+    await expect(items.nth(4)).toContainText(/Over quota:/i);
+    await expect(items.nth(5)).toContainText(/Credit card required:/i);
+  }
+  await expect(planCards.nth(2).locator('.checklist li').nth(3)).toHaveText('Commercial use: Yes');
   const cards = page.locator('#rapidapi .engine-card');
   await expect(cards).toHaveCount(2);
   for (let i = 0; i < 2; i++) {
