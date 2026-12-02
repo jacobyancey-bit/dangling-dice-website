@@ -1,6 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Google tag (GTM-T835ZDXF, Google Ads). Nothing is requested from Google until the visitor accepts in the
+       #adConsent banner, and never when the browser sends Global Privacy Control. Described in /privacy. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    window.adConsent = {
+      KEY: 'dds-ad-consent',
+      gpc: navigator.globalPrivacyControl === true,
+      loaded: false,
+      get: function () { try { return localStorage.getItem(this.KEY); } catch (e) { return null; } },
+      set: function (v) { try { localStorage.setItem(this.KEY, v); } catch (e) {} },
+      load: function () {
+        if (this.loaded || this.gpc) return;
+        this.loaded = true;
+        gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+        gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+        gtag('js', new Date());
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-T835ZDXF';
+        document.head.appendChild(s);
+      },
+      // Removes the Google Ads cookies and storage left by an earlier "Accept"
+      clear: function () {
+        var parts = location.hostname.split('.');
+        var domains = [''];
+        for (var i = 0; i < parts.length - 1; i++) domains.push('; domain=.' + parts.slice(i).join('.'));
+        document.cookie.split(';').forEach(function (c) {
+          var name = c.split('=')[0].trim();
+          if (!/^_(gcl|gac)/.test(name)) return;
+          domains.forEach(function (d) { document.cookie = name + '=; Max-Age=0; path=/' + d; });
+        });
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (/^_gcl/.test(k)) localStorage.removeItem(k); });
+        } catch (e) {}
+      }
+    };
+    if (window.adConsent.get() === 'granted') window.adConsent.load();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tutor Calculator: Step-by-Step Math Solver App, Photo Scanner &amp; Graphing</title>
@@ -242,6 +281,36 @@
       font-size: 0.9rem;
     }
     footer a { color: #60a5fa; }
+    .link-btn { background: none; border: 0; padding: 0; font: inherit; color: #60a5fa; cursor: pointer; }
+    .link-btn::before { content: '• '; color: var(--muted); }
+
+    /* Sticky, at the end of the body: it never covers the footer */
+    .ad-consent {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .ad-consent[hidden], .ad-consent [hidden], .link-btn[hidden] { display: none; }
+    .ad-consent-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+    .ad-consent p { flex: 1 1 340px; font-size: 0.92rem; }
+    .ad-consent a { color: #60a5fa; text-decoration: underline; }
+    .ad-consent-actions { display: flex; gap: 10px; }
+    .ad-consent button {
+      min-width: 108px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ad-consent button:hover { background: rgba(255,255,255,0.1); }
   </style>
 </head>
 <body>
@@ -363,9 +432,46 @@
       <p>
         © 2026 <a href="/">Dangling Dice Studios™</a> •
         <a href="https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&amp;utm_source=website&amp;utm_campaign=tutor_page_footer" target="_blank" rel="noopener">Google Play</a> •
-        <a href="mailto:support.danglingdicestudios@gmail.com">Support</a>
+        <a href="mailto:support.danglingdicestudios@gmail.com">Support</a> •
+        <a href="/privacy">Privacy</a>
+        <button type="button" class="link-btn" id="adChoices" hidden>Ad choices</button>
       </p>
     </footer>
   </div>
+
+  <div class="ad-consent" id="adConsent" role="region" aria-label="Ad cookies" tabindex="-1" hidden>
+    <div class="ad-consent-inner">
+      <p id="adConsentText">Can we use Google Ads cookies on this page? They help us measure our ads and show our ads to you on other sites. Nothing loads from Google unless you accept. <a href="/privacy#p-ads">Privacy policy</a></p>
+      <div class="ad-consent-actions">
+        <button type="button" id="adDecline">Decline</button>
+        <button type="button" id="adAccept">Accept</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var ads = window.adConsent;
+      var el = function (id) { return document.getElementById(id); };
+      var banner = el('adConsent');
+      var choices = el('adChoices');
+      choices.hidden = false;
+      if (ads.gpc) {
+        el('adConsentText').firstChild.data = 'Your browser sends Global Privacy Control, so Google Ads cookies are off on this page. ';
+        el('adDecline').textContent = 'Close';
+        el('adAccept').hidden = true;
+      }
+      function close() { banner.hidden = true; choices.focus({ preventScroll: true }); }
+      choices.addEventListener('click', function () { banner.hidden = false; banner.focus(); });
+      el('adAccept').addEventListener('click', function () { ads.set('granted'); ads.load(); close(); });
+      el('adDecline').addEventListener('click', function () {
+        ads.set('denied');
+        ads.clear();
+        // A running tag can't be unloaded, so start the page again without it
+        if (ads.loaded) location.reload(); else close();
+      });
+      if (ads.gpc) ads.clear();
+      else if (!ads.get()) banner.hidden = false;
+    })();
+  </script>
 </body>
 </html>
