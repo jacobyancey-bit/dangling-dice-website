@@ -15,6 +15,7 @@ import redisClient from './config/redis.js';
 import { resolveTrustProxy } from './config/trustProxy.js';
 
 import connectDB from './config/db.js';
+import { serveAudioAssets } from './middleware/audioAssets.js';
 import apiRoutes from './routes/api.js';
 import v1ComputeRoutes from './routes/v1Compute.js';
 import itemRoutes from './routes/itemRoutes.js';
@@ -510,10 +511,12 @@ app.use((req, res, next) => {
   }
 
   if (isBeatsSubdomain && fs.existsSync(beatsDistPath)) {
-    return express.static(beatsDistPath, staticOptions)(req, res, () => {
-      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-      res.sendFile(path.join(beatsDistPath, 'index.html'));
-    });
+    return serveAudioAssets(beatsDistPath, staticOptions)(req, res, () =>
+      express.static(beatsDistPath, staticOptions)(req, res, () => {
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+        res.sendFile(path.join(beatsDistPath, 'index.html'));
+      })
+    );
   }
 
   if (fs.existsSync(webDistPath)) {

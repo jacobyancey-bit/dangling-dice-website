@@ -5,10 +5,10 @@
  */
 
 import { NOTE_NAMES } from './theoryEngine.js';
+import { instrumentEngine } from './instrumentEngine.js';
 
 class SamplerEngine {
   constructor() {
-    this.audioCtx = null;
     this.activeBuffer = null;
     this.reversedBuffer = null;
     this.rootMidi = 60; // Default Root: Middle C (C4)
@@ -41,15 +41,7 @@ class SamplerEngine {
   }
 
   getAudioContext() {
-    if (!this.audioCtx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null; // no Web Audio in this browser
-      this.audioCtx = new AudioCtx();
-    }
-    if (this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume();
-    }
-    return this.audioCtx;
+    return instrumentEngine.getAudioContext();
   }
 
   /**
@@ -153,7 +145,7 @@ class SamplerEngine {
     // Connect audio graph: Source -> Filter -> Gain -> Destination
     source.connect(filter);
     filter.connect(gainNode);
-    gainNode.connect(ctx.destination);
+    gainNode.connect(instrumentEngine.getOutput());
 
     // Start playback from startSec
     source.start(t, startSec);
@@ -258,7 +250,7 @@ class SamplerEngine {
   /**
    * Generates a high-quality starter sample so users can play instantly:
    * 1. 'grand-piano' (Acoustic piano key C4)
-   * 2. 'rhodes-bell' (Lush Rhodes electric tine C4)
+   * 2. 'rhodes-bell' (Electric piano tine C4)
    * 3. 'vocal-chop' (Breathy formant vocal tone F3)
    * 4. 'kalimba' (Lofi thumb piano C4)
    * 5. '808-sub' (Warm analog sub drop C1)
@@ -306,7 +298,7 @@ class SamplerEngine {
         l[i] = val;
         r[i] = val;
       }
-      return this.loadBuffer(buffer, 'Rhodes Bell (C4)', 60);
+      return this.loadBuffer(buffer, 'Electric Piano Bell (C4)', 60);
     } else if (type === 'vocal-chop') {
       const dur = 2.0;
       const buffer = ctx.createBuffer(2, Math.floor(sampleRate * dur), sampleRate);
@@ -467,7 +459,7 @@ class SamplerEngine {
         l[i] = val * 0.6;
         r[i] = val * 0.6;
       }
-      return this.loadBuffer(buffer, 'Baroque Harpsichord (C4)', 60);
+      return this.loadBuffer(buffer, 'Harpsichord (C4)', 60);
     } else if (type === 'church-organ') {
       const dur = 3.0;
       const buffer = ctx.createBuffer(2, Math.floor(sampleRate * dur), sampleRate);
@@ -487,7 +479,7 @@ class SamplerEngine {
         l[i] = val;
         r[i] = val;
       }
-      return this.loadBuffer(buffer, 'Cathedral Pipe Organ (C4)', 60);
+      return this.loadBuffer(buffer, 'Pipe Organ (C4)', 60);
     } else if (type === '808-sub') {
       const dur = 2.0;
       const buffer = ctx.createBuffer(2, Math.floor(sampleRate * dur), sampleRate);

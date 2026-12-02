@@ -105,7 +105,7 @@ export const GUITAR_TUNINGS = {
 
 export const CHORD_PRESETS = {
   lofi_chill: {
-    name: 'Lofi Chillhop & Rhodes',
+    name: 'Lofi Chillhop & Electric Piano',
     desc: 'Lush 9ths and 11ths with smooth chromatic voice leading.',
     defaultKey: 'Eb',
     defaultScale: 'major',
@@ -229,36 +229,32 @@ export function resolveChordMidiNotes(chordDef, baseOctave = 3) {
 
 /**
  * ============================================================================
- * Web Audio Polyphonic Electric Piano / Rhodes Synthesizer
+ * Chord and note playback on the active instrument
  * ============================================================================
  */
 import { instrumentEngine } from './instrumentEngine.js';
 
 class StudioAudioEngine {
-  constructor() {
-    this.engine = instrumentEngine;
-  }
-
   init() {
-    this.engine.getAudioContext();
+    instrumentEngine.getAudioContext();
   }
 
   resume() {
-    this.engine.getAudioContext();
+    instrumentEngine.getAudioContext();
   }
 
   /**
    * Plays a polyphonic chord via Web Audio physical modeling instrument engine
    */
-  playChord(midiNotes, durationSec = 1.6) {
-    this.engine.playChord(midiNotes, durationSec);
+  playChord(midiNotes, durationSec = 1.6, when = undefined) {
+    instrumentEngine.playChord(midiNotes, durationSec, 0.85, when);
   }
 
   /**
    * Auditions a single note with the active instrument
    */
   playSingleNote(midi, durationSec = 0.9) {
-    this.engine.playNote(midi, durationSec);
+    instrumentEngine.playNote(midi, durationSec);
   }
 }
 

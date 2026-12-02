@@ -2,7 +2,7 @@
  * ============================================================================
  * Dangling Beats Studio™ — Real-Time Studio Stem & Take Recorder
  * Captures all audio produced across instruments, drum kits, slices, and synthesizers
- * and renders high-definition 16-bit 44.1kHz Broadcast WAV files ready for download
+ * and saves 16-bit WAV files at the browser's sample rate, ready for download
  * or immediate routing into the Sampler and Slice Chopper.
  * ============================================================================
  */
@@ -15,6 +15,9 @@ class StudioRecorder {
     this.mediaRecorder = null;
     this.recordedChunks = [];
     this.isRecording = false;
+    this.isStarting = false;
+    this.takeNode = null; // AudioWorkletNode while recording
+    this.workletReady = null;
     this.startTime = 0;
     this.timerInterval = null;
     this.elapsedSeconds = 0;
@@ -52,38 +55,95 @@ class StudioRecorder {
     return instrumentEngine.recordDestination;
   }
 
-  startRecording() {
-    if (this.isRecording) return;
+  /**
+   * Records the master bus sample for sample where AudioWorklet exists; otherwise through MediaRecorder,
+   * whose codec is lossy.
+   */
+  async startRecording() {
+    if (this.isRecording || this.isStarting) return;
     const ctx = instrumentEngine.getAudioContext();
     // Some browsers (older Safari, some embedded webviews) have no MediaRecorder or Web Audio
-    if (!ctx || typeof MediaRecorder === 'undefined') {
+    if (!ctx || (!ctx.audioWorklet && typeof MediaRecorder === 'undefined')) {
       window.showToast?.("Recording isn't supported in this browser. Try a current Chrome, Edge, Firefox or Safari.", 'error');
       return;
     }
-    if (ctx.state === 'suspended') ctx.resume();
 
+    this.isStarting = true;
+    try {
+      if (!(await this.startWorklet(ctx))) this.startMediaRecorder();
+    } catch (err) {
+      console.error(`[StudioRecorder] ${err?.name || 'Error'}: ${err?.message || err}`);
+      window.showToast?.("Recording couldn't start in this browser.", 'error');
+      return;
+    } finally {
+      this.isStarting = false;
+    }
+
+    this.elapsedSeconds = 0;
+    this.isRecording = true;
+    this.startTime = performance.now();
+
+    this.timerInterval = setInterval(() => {
+      this.elapsedSeconds = (performance.now() - this.startTime) / 1000;
+      this.notify('timer', { elapsed: this.elapsedSeconds });
+    }, 100);
+
+    this.notify('start', { timestamp: this.startTime });
+  }
+
+  async startWorklet(ctx) {
+    if (!ctx.audioWorklet) return false;
+    try {
+      this.workletReady ||= ctx.audioWorklet.addModule(new URL('./takeRecorder.worklet.js', import.meta.url).href);
+      await this.workletReady;
+    } catch (err) {
+      this.workletReady = null;
+      console.warn('[StudioRecorder] Falling back to MediaRecorder:', err?.message || err);
+      return false;
+    }
+
+    const node = new AudioWorkletNode(ctx, 'take-recorder', {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      channelCount: 2,
+      channelCountMode: 'explicit',
+    });
+    const chunks = [];
+    node.port.onmessage = ({ data }) => {
+      if (!data.done) {
+        chunks.push(data);
+        return;
+      }
+      instrumentEngine.compressor.disconnect(node);
+      node.disconnect();
+      this.finishTake(this.joinChunks(ctx, chunks));
+    };
+    instrumentEngine.compressor.connect(node);
+    node.connect(ctx.destination); // it outputs silence; being connected keeps it running
+    this.takeNode = node;
+    return true;
+  }
+
+  joinChunks(ctx, chunks) {
+    const frames = chunks.reduce((n, ch) => n + ch.left.length, 0);
+    if (frames === 0) return null;
+    const buffer = ctx.createBuffer(2, frames, ctx.sampleRate);
+    let at = 0;
+    chunks.forEach(({ left, right }) => {
+      buffer.copyToChannel(left, 0, at);
+      buffer.copyToChannel(right, 1, at);
+      at += left.length;
+    });
+    return buffer;
+  }
+
+  startMediaRecorder() {
     const dest = this.getRecordDestination();
     this.recordedChunks = [];
-    this.elapsedSeconds = 0;
 
-    let mimeType = 'audio/webm;codecs=opus';
-    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
-      if (!MediaRecorder.isTypeSupported(mimeType)) {
-        if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
-        else if (MediaRecorder.isTypeSupported('audio/ogg')) mimeType = 'audio/ogg';
-        else mimeType = '';
-      }
-    } else {
-      mimeType = '';
-    }
-
-    try {
-      this.mediaRecorder = mimeType
-        ? new MediaRecorder(dest.stream, { mimeType })
-        : new MediaRecorder(dest.stream);
-    } catch (err) {
-      this.mediaRecorder = new MediaRecorder(dest.stream);
-    }
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+    const mimeType = types.find((t) => MediaRecorder.isTypeSupported?.(t));
+    this.mediaRecorder = new MediaRecorder(dest.stream, mimeType ? { mimeType } : undefined);
 
     this.mediaRecorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) {
@@ -96,15 +156,6 @@ class StudioRecorder {
     };
 
     this.mediaRecorder.start(100);
-    this.isRecording = true;
-    this.startTime = performance.now();
-
-    this.timerInterval = setInterval(() => {
-      this.elapsedSeconds = (performance.now() - this.startTime) / 1000;
-      this.notify('timer', { elapsed: this.elapsedSeconds });
-    }, 100);
-
-    this.notify('start', { timestamp: this.startTime });
   }
 
   stopRecording() {
@@ -113,6 +164,11 @@ class StudioRecorder {
     clearInterval(this.timerInterval);
     this.timerInterval = null;
 
+    if (this.takeNode) {
+      this.takeNode.port.postMessage('stop');
+      this.takeNode = null;
+      return;
+    }
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
@@ -141,7 +197,11 @@ class StudioRecorder {
       return;
     }
 
-    // Convert decoded audio into studio 16-bit broadcast WAV
+    this.finishTake(audioBuffer);
+  }
+
+  finishTake(audioBuffer) {
+    if (!audioBuffer) return;
     const wavBlob = audioBufferToWav(audioBuffer);
     const inst = instrumentEngine.getInstrument();
     const cleanInstName = inst.name.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');

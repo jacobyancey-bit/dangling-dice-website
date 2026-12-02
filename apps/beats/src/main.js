@@ -1132,7 +1132,7 @@ let currentRootKey = 'Eb';
 let currentBpm = 82;
 let progressionSequence = [];
 let isProgressionPlaying = false;
-let progressionPlayTimer = null;
+let progressionEvent = null; // scheduler id of the next chord
 let currentPlayheadIndex = -1;
 
 // Scale Visualizer State
@@ -1387,11 +1387,13 @@ function auditionProgressionChord(index) {
 
 function auditionCurrentPreset() {
   const chords = getTransposedChords();
+  const ctx = instrumentEngine.getAudioContext();
+  if (!ctx) return;
+  const start = ctx.currentTime;
   chords.forEach((chord, i) => {
-    setTimeout(() => {
-      const midiNotes = resolveChordMidiNotes(chord);
-      studioAudio.playChord(midiNotes, 1.2);
-    }, i * 650);
+    instrumentEngine.scheduler.at(start + i * 0.65, (t) => {
+      studioAudio.playChord(resolveChordMidiNotes(chord), 1.2, t);
+    });
   });
 }
 
@@ -1413,30 +1415,33 @@ function startProgressionPlayback() {
   const playBtn = document.getElementById('playProgressionBtn');
   if (playBtn) playBtn.textContent = 'Pause Loop';
 
-  const msPerBeat = 60000 / currentBpm;
-  const chordDurationMs = msPerBeat * 4; // 4 beats per chord
+  const ctx = instrumentEngine.getAudioContext();
+  if (!ctx) return stopProgressionPlayback();
+  const chordSec = (60 / currentBpm) * 4; // 4 beats per chord
   currentPlayheadIndex = 0;
 
-  function step() {
+  function step(t) {
     if (!isProgressionPlaying) return;
     const chord = progressionSequence[currentPlayheadIndex];
     if (chord) {
       const midiNotes = resolveChordMidiNotes(chord);
-      studioAudio.playChord(midiNotes, (chordDurationMs / 1000) * 0.95);
+      studioAudio.playChord(midiNotes, chordSec * 0.95, t);
       renderProgressionTimeline();
     }
 
     currentPlayheadIndex = (currentPlayheadIndex + 1) % progressionSequence.length;
-    progressionPlayTimer = setTimeout(step, chordDurationMs);
+    // After a long pause (a sleeping tab) carry on from now instead of catching up
+    const next = Math.max(t + chordSec, ctx.currentTime);
+    progressionEvent = instrumentEngine.scheduler.at(next, step);
   }
 
-  step();
+  step(ctx.currentTime);
 }
 
 function stopProgressionPlayback() {
   isProgressionPlaying = false;
   currentPlayheadIndex = -1;
-  if (progressionPlayTimer) clearTimeout(progressionPlayTimer);
+  if (progressionEvent) instrumentEngine.scheduler.cancel(progressionEvent);
   const playBtn = document.getElementById('playProgressionBtn');
   if (playBtn) playBtn.textContent = 'Play Progression Loop';
   renderProgressionTimeline();
@@ -2068,10 +2073,7 @@ async function handleTaggerFileUpload(event) {
   taggerOriginalFilename = file.name;
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const tempCtx = new AudioCtx();
-    taggerAudioBuffer = await tempCtx.decodeAudioData(arrayBuffer);
-    tempCtx.close();
+    taggerAudioBuffer = await instrumentEngine.getAudioContext().decodeAudioData(arrayBuffer);
 
     const analysis = detectPitchAndKey(taggerAudioBuffer);
 
@@ -2128,7 +2130,7 @@ let euclideanTracks = [
 ];
 
 let euclideanPlaying = false;
-let euclideanStepTimer = null;
+let euclideanRun = 0; // changes on every start and stop, so a step left over from an earlier run does nothing
 let euclideanCurrentStep = 0;
 
 function renderEuclideanTracks() {
@@ -2210,15 +2212,12 @@ function updateEuclideanTrack(trackId, steps, pulses) {
 
 function toggleEuclideanPlayback() {
   const ctx = instrumentEngine.getAudioContext();
-  if (ctx.state === 'suspended') {
-    ctx.resume();
-  }
+  if (!ctx) return;
 
   const btn = document.getElementById('euclideanPlayBtn');
   if (euclideanPlaying) {
     euclideanPlaying = false;
-    if (euclideanStepTimer) clearInterval(euclideanStepTimer);
-    euclideanStepTimer = null;
+    euclideanRun++;
     if (btn) btn.innerHTML = 'Play Polyrhythm Loop';
     document.querySelectorAll('.euclidean-step.current').forEach((el) => el.classList.remove('current'));
     return;
@@ -2228,27 +2227,36 @@ function toggleEuclideanPlayback() {
   if (btn) btn.innerHTML = 'Stop Loop';
 
   const bpm = projectTransport ? projectTransport.bpm : (currentBpm || 90);
-  const sixteenthMs = (60000 / bpm) / 4;
+  const sixteenthSec = 60 / bpm / 4;
   euclideanCurrentStep = 0;
 
-  euclideanStepTimer = setInterval(() => {
+  const run = ++euclideanRun;
+  const playStep = (t) => {
+    if (run !== euclideanRun) return;
     // Fire sounds for matching pulses
     euclideanTracks.forEach((tr) => {
       const stepIdx = euclideanCurrentStep % tr.steps;
       const isHit = tr.pattern[stepIdx] === 1;
 
-      // Update UI active step highlight
-      document.querySelectorAll(`[id^="eStep_${tr.id}_"]`).forEach((el) => el.classList.remove('current'));
-      const activeEl = document.getElementById(`eStep_${tr.id}_${stepIdx}`);
-      if (activeEl) activeEl.classList.add('current');
+      // Highlight the step when it sounds (the audio is scheduled slightly ahead)
+      setTimeout(() => {
+        if (run !== euclideanRun) return;
+        document.querySelectorAll(`[id^="eStep_${tr.id}_"]`).forEach((el) => el.classList.remove('current'));
+        const activeEl = document.getElementById(`eStep_${tr.id}_${stepIdx}`);
+        if (activeEl) activeEl.classList.add('current');
+      }, Math.max(0, (t - ctx.currentTime) * 1000));
 
       if (isHit) {
-        playSynthesizedDrum(tr.type);
+        playSynthesizedDrum(tr.type, t);
       }
     });
 
     euclideanCurrentStep++;
-  }, sixteenthMs);
+    // After a long pause (a sleeping tab) carry on from now instead of catching up
+    const next = Math.max(t + sixteenthSec, ctx.currentTime);
+    instrumentEngine.scheduler.at(next, playStep);
+  };
+  playStep(ctx.currentTime + sixteenthSec);
 }
 
 function randomizeEuclidean() {
@@ -2488,10 +2496,7 @@ async function handleSamplerFileUpload(event) {
 
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const tempCtx = new AudioCtx();
-    const audioBuffer = await tempCtx.decodeAudioData(arrayBuffer);
-    tempCtx.close();
+    const audioBuffer = await instrumentEngine.getAudioContext().decodeAudioData(arrayBuffer);
 
     const rootSelect = document.getElementById('samplerRootSelect');
     const rootMidi = parseInt(rootSelect?.value || 60);
