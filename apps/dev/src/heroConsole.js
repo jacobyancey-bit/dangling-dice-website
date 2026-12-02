@@ -7,9 +7,9 @@ import { API_GATEWAY_URL, API_ENDPOINTS } from './apiStudio.js';
 
 const MAX_LINES = 18;
 
-function truncate(text) {
+function previewLines(text) {
   const lines = text.split('\n');
-  return lines.length > MAX_LINES ? `${lines.slice(0, MAX_LINES).join('\n')}\n// … ${lines.length - MAX_LINES} more lines (open the API studio for the full response)` : text;
+  return lines.length > MAX_LINES ? lines.slice(0, MAX_LINES).join('\n') : text;
 }
 
 function setState(el, state) {
@@ -41,11 +41,25 @@ export function initHeroConsole() {
   const serverTimeEl = document.getElementById('heroServerTime');
   const output = document.getElementById('heroResponse');
   const sendBtn = document.getElementById('heroSendBtn');
+  const expandBtn = document.getElementById('heroExpandBtn');
   const presetBtns = [...document.querySelectorAll('[data-hero-preset]')];
   if (!statusEl || !output || !sendBtn || presetBtns.length === 0) return;
 
   let preset = API_ENDPOINTS.find((e) => e.id === presetBtns[0].dataset.heroPreset);
   let inFlight = false;
+  let fullResponseText = '';
+  let responseExpanded = false;
+
+  const renderResponseText = () => {
+    const lineCount = fullResponseText ? fullResponseText.split('\n').length : 0;
+    const isLong = lineCount > MAX_LINES;
+    output.textContent = isLong && !responseExpanded ? previewLines(fullResponseText) : fullResponseText;
+    if (expandBtn) {
+      expandBtn.hidden = !isLong;
+      expandBtn.setAttribute('aria-expanded', String(responseExpanded));
+      expandBtn.textContent = responseExpanded ? 'Show less' : `Show full response (${lineCount} lines)`;
+    }
+  };
 
   const selectPreset = (id) => {
     const next = API_ENDPOINTS.find((e) => e.id === id);
@@ -58,6 +72,9 @@ export function initHeroConsole() {
     if (serverTimeWrap) serverTimeWrap.hidden = true;
     if (serverTimeEl) serverTimeEl.textContent = '—';
     setState(codeEl, null);
+    fullResponseText = '';
+    responseExpanded = false;
+    if (expandBtn) expandBtn.hidden = true;
     output.textContent = preset.payload ? `// Request body\n${JSON.stringify(preset.payload, null, 2)}` : '// No request body (GET)';
   };
 
@@ -94,13 +111,17 @@ export function initHeroConsole() {
           serverTimeWrap.hidden = true;
         }
       }
-      output.textContent = truncate(pretty); // textContent: response is data, never HTML
+      fullResponseText = pretty;
+      responseExpanded = false;
+      renderResponseText(); // textContent: response is data, never HTML
     } catch (err) {
       codeEl.textContent = 'ERR';
       setState(codeEl, 'is-error');
       latencyEl.textContent = `${Math.round(performance.now() - t0)} ms`;
       if (serverTimeWrap) serverTimeWrap.hidden = true;
       if (serverTimeEl) serverTimeEl.textContent = '—';
+      fullResponseText = '';
+      if (expandBtn) expandBtn.hidden = true;
       output.textContent = `// Network or CORS error: ${err.message}`;
     } finally {
       inFlight = false;
@@ -110,6 +131,10 @@ export function initHeroConsole() {
 
   presetBtns.forEach((b) => b.addEventListener('click', () => selectPreset(b.dataset.heroPreset)));
   sendBtn.addEventListener('click', send);
+  expandBtn?.addEventListener('click', () => {
+    responseExpanded = !responseExpanded;
+    renderResponseText();
+  });
   selectPreset(preset.id);
   checkHealth(statusEl);
 }

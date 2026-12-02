@@ -128,6 +128,7 @@
         <pre id="heroResponse" class="console-output" tabindex="0" aria-label="Response body">// Pick a preset and send a request.</pre>
         <div class="console-actions">
           <button type="button" id="heroSendBtn" class="btn btn-primary"><span data-icon="play"></span>Send request</button>
+          <button type="button" id="heroExpandBtn" class="btn btn-sm" aria-expanded="false" hidden>Show full response</button>
           <span class="muted small">Calls <span class="mono">api.dangling-dice-studios.com</span> with CORS.</span>
         </div>
         <p class="muted small" data-data-handling-note="hero">Request bodies are processed in memory and are not logged or stored. <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>.</p>
@@ -153,6 +154,7 @@
         <article class="card engine-card" id="redactorApiCard">
           <h3 class="tool-title">Sensitive data &amp; log redactor</h3>
           <p class="muted small">Mask emails, SSNs, card numbers, phone numbers and secret keys in text and logs. <a href="/pii-benchmark">Tested on 100,000 documents against Microsoft Presidio</a>, including where it misses.</p>
+          <p class="muted small mono" data-redactor-example>Example: alex@example.com → [REDACTED_EMAIL], 4111-1111-1111-1111 → [REDACTED_CREDIT_CARD]</p>
           <p class="muted small" data-data-handling-note="redactor">Request bodies are processed in memory and are not logged or stored. <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>.</p>
           <div class="engine-actions">
             <button type="button" class="btn btn-primary btn-sm" onclick="openCloudSandbox('privacy')"><span data-icon="play"></span>Test live</button>

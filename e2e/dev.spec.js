@@ -26,9 +26,13 @@ test('Redact PII sends a request and the response hides the demo email', async (
 });
 
 test('Infer schema sends a request and gets a 200', async ({ page, pageErrors }) => {
+  await expect(page.locator('[data-redactor-example]')).toContainText('[REDACTED_EMAIL]');
   await page.locator('[data-hero-preset="schema_infer"]').click();
   await page.locator('#heroSendBtn').click();
   await expect(page.locator('#heroStatusCode')).toHaveText('200');
+  await expect(page.locator('#heroExpandBtn')).toBeVisible();
+  await page.locator('#heroExpandBtn').click();
+  await expect(page.locator('#heroExpandBtn')).toHaveAttribute('aria-expanded', 'true');
   expectNoErrors(pageErrors);
 });
 
