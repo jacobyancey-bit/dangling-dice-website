@@ -1,0 +1,17 @@
+/* The DAW views (src/ui/): loaded with their code, after the page. Tokens only. */
+.dds .project-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dds-space-3); min-height: 44px; }
+.dds .project-bar > .input { flex: 1 1 180px; max-width: 280px; }
+.dds .studio-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 80vh;
+  overflow: auto;
+  padding: var(--dds-space-4);
+  border: var(--dds-border);
+  border-radius: var(--dds-radius-panel);
+  background: var(--dds-surface);
+  color: var(--dds-ink);
+}
+.dds .studio-dialog::backdrop { background: var(--dds-canvas); opacity: 0.8; }
+.dds .project-list { display: grid; gap: var(--dds-space-2); margin: var(--dds-space-3) 0; padding: 0; list-style: none; }
+.dds .project-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dds-space-2); padding: var(--dds-space-2) 0; border-bottom: var(--dds-border); }
+.dds .project-row-name { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
