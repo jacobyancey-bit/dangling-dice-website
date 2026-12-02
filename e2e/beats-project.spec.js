@@ -62,3 +62,60 @@ test('projects are saved, reopened, and moved as files', async ({ page, pageErro
   await expect.poll(() => drums(page)).toEqual([8]);
   expectNoErrors(pageErrors);
 });
+
+test('two tabs keep their own work, a duplicated tab starts as a copy, and a closed tab can be reopened', async ({ page, context, pageErrors }) => {
+  await open(page);
+  test.skip(!(await page.evaluate(() => !!navigator.locks)), 'no Web Locks in this build');
+  await toggle(page, 0);
+  await page.waitForTimeout(600);
+  const second = await context.newPage();
+  await open(second);
+  expect(await drums(second)).toEqual([]);
+  await toggle(second, 12);
+  await second.waitForTimeout(600);
+  await page.reload();
+  await settle(page);
+  await expect.poll(() => drums(page)).toEqual([0]);
+  await second.reload();
+  await settle(second);
+  await expect.poll(() => drums(second)).toEqual([12]);
+
+  // A duplicated tab carries the original's sessionStorage
+  const key = await page.evaluate(() => sessionStorage.getItem('dds-beats-session'));
+  const copy = await context.newPage();
+  await copy.addInitScript((k) => {
+    if (!sessionStorage.getItem('dds-beats-session')) sessionStorage.setItem('dds-beats-session', k);
+  }, key);
+  await open(copy);
+  await expect.poll(() => drums(copy)).toEqual([0]);
+  await toggle(copy, 4);
+  await copy.waitForTimeout(600);
+  expect(await drums(page)).toEqual([0]);
+  await page.reload();
+  await settle(page);
+  await expect.poll(() => drums(page)).toEqual([0]);
+
+  await second.close();
+  await page.locator('#projectOpenBtn').click();
+  await page.getByRole('button', { name: 'Open the unsaved Untitled' }).first().click();
+  await expect.poll(() => drums(page)).toEqual([12]);
+  expectNoErrors(pageErrors);
+});
+
+test('the same saved project open in two tabs warns in both, until one closes', async ({ page, context, pageErrors }) => {
+  await open(page);
+  test.skip(!(await page.evaluate(() => 'BroadcastChannel' in window && !!navigator.locks)), 'no BroadcastChannel in this build');
+  await toggle(page, 0);
+  await page.locator('#projectSaveBtn').click();
+  await expect(page.locator('#toastContainer')).toContainText('Saved');
+  await expect(page.locator('#projectTabWarning')).toHaveText('');
+  const second = await context.newPage();
+  await open(second);
+  await second.locator('#projectOpenBtn').click();
+  await second.getByRole('button', { name: 'Open Untitled' }).click();
+  await expect(second.locator('#projectTabWarning')).toContainText('open in another tab');
+  await expect(page.locator('#projectTabWarning')).toContainText('open in another tab');
+  await second.close({ runBeforeUnload: false });
+  await expect(page.locator('#projectTabWarning')).toHaveText('');
+  expectNoErrors(pageErrors);
+});
