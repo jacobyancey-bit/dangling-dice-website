@@ -113,3 +113,25 @@ test('pricing renders outside the tabs with #pricing anchor and Test live is pri
   await expect(page.locator('#plans')).toBeInViewport();
   expectNoErrors(pageErrors);
 });
+
+test('general developer tools live on /tools and the dev landing page links to /tools', async ({ page, pageErrors }) => {
+  await expect(page.locator('#moreToolsLink')).toHaveAttribute('href', '/tools');
+  await expect(page.locator('footer a[href="/tools"]')).toBeVisible();
+  await expect(page.locator('#regexPatternInput')).toHaveCount(0);
+  await expect(page.locator('#jwtInputArea')).toHaveCount(0);
+  await expect(page.locator('#webhookSecretInput')).toHaveCount(0);
+  await expect(page.locator('#sectionSystemSim')).toHaveCount(0);
+
+  await page.goto(SITES.dev + '/tools.html');
+  await expect(page).toHaveTitle(/Developer Tools/i);
+  await expect(page.locator('.dds-shell')).toBeVisible();
+  await expect(page.locator('#webhookSigDisplay')).toContainText('sha256=');
+  await expect(page.locator('#regexMatchesOutput')).toContainText('alex@example.com');
+  await expect(page.locator('#jwtColorDisplay')).toContainText('dangling-dice-studios');
+  await expect(page.locator('#bucketWaterLabel')).toBeVisible();
+  await expect(page.locator('#cronEnglishDesc')).toBeVisible();
+  await expect(page.locator('#httpStatusGrid .http-card').first()).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  expectNoErrors(pageErrors);
+});

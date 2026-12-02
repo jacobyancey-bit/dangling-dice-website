@@ -295,10 +295,7 @@
           <span data-icon="zap"></span>API studio
         </button>
         <button type="button" class="tab" id="hubDataTypesBtn" role="tab" aria-selected="false" aria-controls="sectionDataTypes" tabindex="-1" onclick="window.switchDevSection('dataTypes')">
-          <span data-icon="code"></span>Data &amp; types
-        </button>
-        <button type="button" class="tab" id="hubSystemSimBtn" role="tab" aria-selected="false" aria-controls="sectionSystemSim" tabindex="-1" onclick="window.switchDevSection('systemSim')">
-          <span data-icon="server"></span>System sandbox
+          <span data-icon="code"></span>Schema converter
         </button>
         <button hidden data-feature="showcase" type="button" class="tab" id="hubShowcaseBtn" role="tab" aria-selected="false" aria-controls="showcase" tabindex="-1" onclick="window.switchDevSection('showcase')">
           <span data-icon="trophy"></span>Community showcase
@@ -366,39 +363,10 @@
         </div>
         <pre id="codeSnippetPre" class="code-block" tabindex="0" aria-label="Generated code snippet"><code># Select endpoint to generate live code</code></pre>
       </div>
-
-      <div class="card subcard">
-        <div class="subcard-head">
-          <div>
-            <h3 class="subcard-title">Webhook tester &amp; HMAC-SHA256 inspector</h3>
-            <p class="muted small">Compute the <code>X-Signature-SHA256</code> header for a sample webhook so you can check your own verification code.</p>
-          </div>
-          <button type="button" class="btn" onclick="window.generateWebhookSignature()">Recompute signature</button>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label class="label" for="webhookEventSelect">Webhook event</label>
-            <select id="webhookEventSelect" class="select" onchange="window.handleWebhookPreset(this.value)">
-              <option value="order_created">order.completed (e-commerce checkout)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="label" for="webhookSecretInput">Signing secret (shared key)</label>
-            <input type="text" id="webhookSecretInput" class="input mono" value="whsec_example_not_a_real_secret" oninput="window.generateWebhookSignature()" />
-          </div>
-        </div>
-
-        <div class="readout">
-          <div class="readout-label">Computed signature header (X-Signature-SHA256)</div>
-          <div id="webhookSigDisplay" class="readout-value mono">sha256=computing...</div>
-        </div>
-
-      </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 2: DATA & TYPES STUDIO (JSON-to-types, regex, JWT)
+         SECTION 2: SCHEMA CONVERTER (JSON-to-types)
          ====================================================================== -->
     <section id="sectionDataTypes" class="container panel-section" role="tabpanel" aria-labelledby="hubDataTypesBtn" hidden>
       <header class="section-head">
@@ -427,124 +395,11 @@
           <pre id="converterOutputPre" class="pane-output" tabindex="0" aria-label="Generated model">// Strongly-typed model will appear here in real time...</pre>
         </div>
       </div>
-
-      <div class="card subcard">
-        <h3 class="subcard-title">Regex test bench &amp; ReDoS vulnerability scanner</h3>
-        <p class="muted small">Test pattern matches and capture groups, and catch catastrophic backtracking patterns that cause denial of service.</p>
-
-        <div class="grid-regex">
-          <div class="field">
-            <label class="label" for="regexPatternInput">Regular expression pattern</label>
-            <input type="text" id="regexPatternInput" class="input mono" value="([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})" oninput="window.runRegexEvaluation()" />
-          </div>
-          <div class="field">
-            <label class="label" for="regexFlagsInput">Flags</label>
-            <input type="text" id="regexFlagsInput" class="input mono" value="g" oninput="window.runRegexEvaluation()" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="label" for="regexTestString">Test string</label>
-          <textarea id="regexTestString" class="textarea mono" rows="3" oninput="window.runRegexEvaluation()">Customer contact: alex@example.com and support@example.org.</textarea>
-        </div>
-
-        <div id="regexRedosAlert" class="callout is-ok" role="status">ReDoS check: safe linear matching complexity O(n).</div>
-
-        <div id="regexMatchesOutput" class="readout readout-scroll mono" tabindex="0" aria-label="Regex matches">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <div class="card subcard">
-        <div class="subcard-head">
-          <h3 class="subcard-title">JWT decoder &amp; expiry inspector</h3>
-          <button type="button" class="btn" onclick="window.loadSampleJwtToken()">Load sample auth token</button>
-        </div>
-        <label class="sr-only" for="jwtInputArea">JWT token</label>
-        <textarea id="jwtInputArea" class="textarea mono" rows="3" placeholder="Paste an Authorization: Bearer JWT token (header.payload.signature)..." oninput="window.runJwtDecode()"></textarea>
-        <div id="jwtColorDisplay" class="jwt-grid">
-          <!-- Decoded header, payload, and signature rendered here -->
-        </div>
-      </div>
     </section>
 
-    <!-- ======================================================================
-         SECTION 3: SYSTEM SANDBOX (rate limiting, CRON, HTTP matrix)
-         ====================================================================== -->
-    <section id="sectionSystemSim" class="container panel-section" role="tabpanel" aria-labelledby="hubSystemSimBtn" hidden>
-      <header class="section-head">
-        <h2 class="section-title">Distributed systems simulators &amp; networking tools</h2>
-        <p class="muted">Visual tools for rate limiting algorithms, background CRON scheduling and HTTP status codes.</p>
-      </header>
-
-      <div class="card subcard">
-        <div class="subcard-head">
-          <h3 class="subcard-title">Token bucket rate limiter</h3>
-          <span class="tag">Same algorithm our API uses</span>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label class="label" for="bucketCapRange">Capacity (max burst): <span id="bucketCapDisplay" class="ink">10 tokens</span></label>
-            <input type="range" id="bucketCapRange" class="range" min="5" max="25" value="10" oninput="window.handleBucketConfig()" />
-          </div>
-          <div class="field">
-            <label class="label" for="bucketRateRange">Refill rate: <span id="bucketRateDisplay" class="ink">2 tokens / sec</span></label>
-            <input type="range" id="bucketRateRange" class="range" min="1" max="10" value="2" oninput="window.handleBucketConfig()" />
-          </div>
-        </div>
-
-        <div class="bucket" data-viz>
-          <div id="bucketWaterFill" class="bucket-fill" style="height: 100%;"></div>
-          <div id="bucketWaterLabel" class="bucket-label mono">10 / 10 Tokens</div>
-        </div>
-
-        <div class="button-row">
-          <button type="button" class="btn" onclick="window.triggerBucketRequest(1)">Send 1 request</button>
-          <button type="button" class="btn" onclick="window.triggerBucketRequest(5)">Burst 5 requests</button>
-          <button type="button" class="btn btn-primary" onclick="window.triggerBucketRequest(15)">Spike 15 requests (trigger 429)</button>
-        </div>
-
-        <div id="bucketLogConsole" class="readout readout-scroll mono" tabindex="0" aria-label="Rate limiter activity log" aria-live="polite">
-          // Activity log initialized. Ready for traffic bursts...
-        </div>
-      </div>
-
-      <div class="card subcard">
-        <h3 class="subcard-title">CRON expression builder &amp; plain-English translator</h3>
-        <p class="muted small">Build cron schedules for background workers (BullMQ, Celery, Lambda) and see upcoming run times.</p>
-
-        <div class="cron-row">
-          <label class="sr-only" for="cronExpressionInput">CRON expression</label>
-          <input type="text" id="cronExpressionInput" class="input mono cron-input" value="*/15 * * * *" oninput="window.runCronTranslation()" />
-          <div class="button-row">
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('* * * * *')">Every min</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('*/15 * * * *')">Every 15m</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('0 0 * * *')">Midnight</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('0 9 * * 1-5')">Weekdays 9am</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('0 0 1 * *')">Monthly 1st</button>
-          </div>
-        </div>
-
-        <div class="readout readout-featured">
-          <div class="readout-label">Plain-English schedule</div>
-          <div id="cronEnglishDesc" class="readout-value" aria-live="polite">Runs every 15 minutes</div>
-        </div>
-
-        <div class="readout-label">Next 5 run times</div>
-        <ul id="cronNextRunsList" class="run-list mono">
-          <!-- Populated dynamically -->
-        </ul>
-      </div>
-
-      <div class="card subcard">
-        <h3 class="subcard-title">HTTP status code &amp; header matrix</h3>
-        <p class="muted small">Concrete guidelines for when to return each status code and how to configure CORS and caching headers.</p>
-        <div id="httpStatusGrid" class="http-grid">
-          <!-- Populated dynamically via systemSimulators.js -->
-        </div>
-      </div>
-    </section>
+    <div class="container">
+      <p class="muted small"><a href="/tools" id="moreToolsLink">More developer tools →</a> — regex &amp; ReDoS tester, JWT decoder, webhook HMAC signer, token bucket simulator, cron builder and HTTP status matrix.</p>
+    </div>
 
     <!-- Community developer showcase -->
     <section id="showcase" class="container panel-section" role="tabpanel" aria-labelledby="hubShowcaseBtn" hidden data-feature="showcase">
@@ -654,6 +509,7 @@
         <a href="/pii-benchmark">PII redactor accuracy</a>
         <a href="/schema-benchmark">Schema benchmark</a>
         <a href="/limits">API limits</a>
+        <a href="/tools">Developer tools</a>
         <a href="https://stats.uptimerobot.com/tdl3EugDJc" target="_blank" rel="noopener noreferrer">Status<span class="sr-only"> (opens in a new tab)</span></a>
         <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>
         <a href="https://dangling-dice-studios.com/terms">Terms</a>
