@@ -1,6 +1,6 @@
 # Dangling Beats Studio: upgrade plan
 
-Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 in PR #34, Phase 2 in PR #35, Phase 2.5 on `feat/beats-phase25-tracks`. Facts checked 2026-12-02 against the code, the live site and the source repositories.
+Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 in PR #34, Phase 2 in PR #35, Phase 2.5 in PR #36, Phase 5a in PR #37, Phase 3 in the next PR. Facts checked 2026-12-02 against the code, the live site and the source repositories.
 **Measured** = I ran it. **Read** = from the code. **Estimate** = not yet tested.
 
 ## 1. How it works today
@@ -48,8 +48,8 @@ First load, gzipped (**measured**): JS 84 KB, CSS 10 KB, HTML 17 KB. Then up to 
 | Splendid Grand | Public domain *claimed* ("by AKAI") in a README; no licence file | **Skip**: unverifiable and not needed |
 | jRhodes3d | Sources disagree. LICENSE at commit `4508215a` (2026-11-22, by Jeff Learman, "Revise sample licensing from CC BY-NC to CC BY") says samples are CC BY 4.0; the sfzinstruments page still says CC-BY-NC-4.0, and the mono and stereo `.sfz` headers say CC-SA-BY | **Out** until the owner decides |
 | GeneralUser GS 2.0.3 | Free for software, but its author can't confirm every sample's origin and warns about commercial use | Not the default |
-| MuseScore_General, FluidR3 GM | Reported as MIT; not yet checked at the source. (SOUNDS.md has the MP3 conversion of FluidR3 as CC BY 3.0) | Phase 3: evaluate MuseScore_General first, then FluidR3 |
-| spessasynth_lib 4.4.12 | Apache-2.0 | Use |
+| MuseScore_General 0.2 | MIT (`MuseScore_General_License.md`, read in full). Its piano is the Splendid Grand below; its trumpet and Synth Bass 2 samples name no author | Use, without those presets |
+| spessasynth_core 4.4.15 | Apache-2.0 | Use, in our own worklet: spessasynth_lib starts notes only at 128-sample block edges |
 | WAM sdk / api | sdk declares MIT in package.json, api declares nothing; neither repo has a LICENSE file. Ask or check before use | Phase 6 |
 | WAM-Studio | MIT | Reference |
 | faustwasm | LGPL-2.1 | Not needed: Phase 4 is plain worklets |

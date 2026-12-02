@@ -136,8 +136,10 @@ class ProjectTransport {
     for (const t of this.project.tracks) {
       if (t.kind !== 'instrument') continue;
       if (!this.voices.has(t.id)) this.voices.set(t.id, instrumentEngine.createTarget(this.mixer.strip(t.id).input));
-      this.voices.get(t.id).instId = t.instrument;
+      const voice = this.voices.get(t.id);
+      voice.instId = t.instrument;
       if (t.instrument) instrumentEngine.preload(t.instrument);
+      if (instrumentEngine.unlocked) instrumentEngine.prepareTarget(voice);
     }
   }
 

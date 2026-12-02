@@ -64,6 +64,7 @@ import { midiEngine, MPC_PADS_CONFIG } from './midiEngine.js';
 import { samplerEngine } from './samplerEngine.js';
 import { sampleEngine } from './sampleEngine.js';
 import { packs } from './engine/packs.js';
+import { externals } from './engine/externals.js';
 import { instrumentEngine, INSTRUMENT_CATALOG, DRUM_KITS } from './instrumentEngine.js';
 import { studioRecorder } from './studioRecorder.js';
 import { 
@@ -233,15 +234,34 @@ function tapTempo() {
 // Global Instrument & Drum Kit Management
 // ============================================================================
 
+/** Shows an instrument in both pickers, adding the ones that aren't in the markup (SoundFonts, synths). */
+function showSelectedInstrument(instId) {
+  for (const id of ['masterInstrumentSelect', 'theoryInstrumentSelect']) {
+    const select = document.getElementById(id);
+    if (!select) continue;
+    select.querySelector('option[data-external]')?.remove();
+    if (externals.is(instId)) {
+      const option = new Option(externals.info(instId).name, instId);
+      option.dataset.external = '';
+      select.append(option);
+    }
+    select.value = instId;
+  }
+}
+
+function openInstrumentPicker() {
+  import('./ui/instrumentPicker.js')
+    .then((m) => m.pickInstrument(handleGlobalInstrumentChange))
+    .catch(() => showToast("The instrument list couldn't be loaded", 'error'));
+}
+window.openInstrumentPicker = openInstrumentPicker;
+
 function handleGlobalInstrumentChange(instId) {
   instrumentEngine.setInstrument(instId);
   const inst = instrumentEngine.getInstrument();
 
   // Synchronize both Master Console & Music Theory dropdowns
-  const masterSelect = document.getElementById('masterInstrumentSelect');
-  const theorySelect = document.getElementById('theoryInstrumentSelect');
-  if (masterSelect && masterSelect.value !== instId) masterSelect.value = instId;
-  if (theorySelect && theorySelect.value !== instId) theorySelect.value = instId;
+  showSelectedInstrument(instId);
 
   // Auto-adapt visualizer tuning if electric bass is selected
   if (instId === 'electric_bass') {
@@ -738,6 +758,7 @@ function toggleRealSamples() {
 
 /** The rack's status text: what the active instrument is playing from. */
 function sampleStatusText(inst) {
+  if (externals.is(inst.id)) return { ready: 'Ready', failed: "Couldn't load" }[externals.states.get(inst.id)] || 'Loading...';
   if (!sampleEngine.useRealSamples) return 'Synthesis';
   const pack = packs.state(inst.id);
   if (pack && pack.status !== 'failed') {
@@ -3036,10 +3057,7 @@ function initProjectTransportWireup() {
       else renderPianoRoll();
       updateActiveTrackEventCount();
     } else if (event === 'projectLoaded') {
-      for (const id of ['masterInstrumentSelect', 'theoryInstrumentSelect']) {
-        const select = document.getElementById(id);
-        if (select) select.value = instrumentEngine.activeInstrumentId;
-      }
+      showSelectedInstrument(instrumentEngine.activeInstrumentId);
       renderInstrumentSettingsRack();
     }
     if (event === 'projectLoaded' || event === 'projectChanged') {
@@ -3106,6 +3124,11 @@ document.addEventListener("DOMContentLoaded", () => {
     renderInstrumentSettingsRack();
   });
   packs.onChange(() => updatePackStatus());
+  externals.onChange((id) => {
+    if (id !== instrumentEngine.activeInstrumentId) return;
+    showSelectedInstrument(id);
+    renderInstrumentSettingsRack();
+  });
 
   updateDelayCalculations(120);
   runPitchShiftCalc();
