@@ -1,10 +1,10 @@
 # Results
 
-## Run 5: a development build with answer checks and a new photo reader, 2026-12-02 (not live yet)
+## Run 5: the current live version, 2026-12-02 (the figure to publish)
 
 **Typed problems: 199 of 200 fully correct (99.5%).** Photos: **30 of 30 correct**, on a new 30-photo set.
 
-This run tested a build that isn't live. Until it ships, run 4 stays the figure to publish. The run used a local copy of the server with an empty cache. Standard persona. The build adds three things:
+The run used a local copy of the server with an empty cache. That code went live on 2026-12-02 (tutor-calculator PR #20), with the photo model below set in production. Standard persona. The version adds three things:
 - An automatic check that substitutes the answer back into the problem for one-variable equations and two-variable systems. It catches swapped pairs (the run 3 miss), arithmetic slips and kept extraneous roots. When a check fails, the retry is told which answer failed.
 - The factoring check now finds the factors even when a sentence comes before them. That's the gap that let run 4's T091 slip through.
 - Photos are read in two steps. A vision model (`mistral-small-3.1-24b-instruct`) copies down the problem, and the text model solves it, with the same checks as typed problems.
@@ -53,7 +53,7 @@ How the 30/30 was reached, on the same development build:
 
 **Caveat on the photo score.** The new photo reader was chosen because it read P01, P13 and P14 correctly, and those photos are in the set it was then scored on. The 30/30 is therefore more optimistic than a score on photos not used to pick the model. A few new photos should be checked before treating it as the photo accuracy.
 
-## Run 4: the current live version, 2026-12-01 (the figure to publish)
+## Run 4: the live version before the answer checks, 2026-12-01
 
 **Typed problems: 199 of 200 fully correct (99.5%).** Photos: **10 of 14 correct.**
 

@@ -4,11 +4,11 @@
  *
  * Every worked example carries a `check` that recomputes its answer; apps/api/tests/mathGuides.test.js runs
  * them, so a typo in an example fails the tests. `tested` quotes evals/tutor-accuracy/RESULTS.md (the run
- * marked "the figure to publish", currently run 4, 2026-12-01, typed problems). Update both together after a new run.
+ * marked "the figure to publish", currently run 5, 2026-12-02, typed problems). Update both together after a new run.
  */
 
 export const RESULTS_URL = 'https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/tutor-accuracy/RESULTS.md';
-export const TEST_DATE = '2026-12-01';
+export const TEST_DATE = '2026-12-02';
 
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 // Central-difference derivative, for checking derivative examples numerically
@@ -185,7 +185,7 @@ export const MATH_GUIDES = [
       'Trying to factor a sum of squares like x² + 4. It doesn’t factor over the real numbers.',
     ],
     tested: { topic: 'Polynomials', correct: 11, total: 12 },
-    testedNote: 'The one miss was the second example on this page: it answered (2x + 1)(3x − 2), the sign slip above. It makes that slip on roughly 1 try in 5, so factoring is still the Tutor’s weakest area. Multiply its factors back out to check.',
+    testedNote: 'The one miss was x² − 10x + 25: it worked out (x − 5)² correctly but lost a bracket in the final answer. In earlier runs it sometimes made the sign slip above on the second example, so factoring is still the Tutor’s weakest area. Multiply its factors back out to check.',
   },
   {
     slug: 'derivatives',
@@ -279,6 +279,6 @@ export const MATH_GUIDES = [
       'Treating 2 1/2 as 2 × 1/2. It means 2 + 1/2.',
     ],
     tested: { topic: 'Fractions, decimals & percents', correct: 18, total: 18 },
-    testedNote: 'Typed problems only. With handwriting, the Tutor misread the last example on this page (2 1/2 + 3 2/3) from a photo, so check that it read a handwritten mixed number correctly.',
+    testedNote: 'Typed problems only. In the latest test it also read the last example on this page (2 1/2 + 3 2/3) correctly from a handwritten photo, but earlier versions misread it, so check that it read a handwritten mixed number correctly.',
   },
 ];
