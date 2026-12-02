@@ -1,4 +1,4 @@
-/** Saved projects and the autosaved session, in this browser's IndexedDB. Nothing is uploaded. */
+/** Saved projects and each tab's autosaved session, in this browser's IndexedDB. Nothing is uploaded. */
 const DB = 'dds-beats-projects';
 
 let opening = null;
@@ -43,7 +43,14 @@ export const listProjects = async () => (await run('projects', 'readonly', (s) =
 export const getProject = (id) => run('projects', 'readonly', (s) => s.get(id));
 export const putProject = (id, project) => run('projects', 'readwrite', (s) => s.put({ id, name: project.name, updated: Date.now(), data: project }));
 export const deleteProject = (id) => run('projects', 'readwrite', (s) => s.delete(id));
-export const getAutosave = () => run('state', 'readonly', (s) => s.get('autosave'));
 export const getSoundfont = (id) => run('soundfonts', 'readonly', (s) => s.get(id));
 export const putSoundfont = (id, name, data) => run('soundfonts', 'readwrite', (s) => s.put({ name, data }, id));
-export const putAutosave = (value) => run('state', 'readwrite', (s) => s.put(value, 'autosave'));
+export const deleteAutosave = (session) => run('state', 'readwrite', (s) => s.delete(session));
+export const putAutosave = (session, value) => run('state', 'readwrite', (s) => s.put({ ...value, updated: Date.now() }, session));
+
+/** Every autosaved session as { session, id, project, updated }, the last used first. */
+export async function listAutosaves() {
+  const [keys, values] = await Promise.all([run('state', 'readonly', (s) => s.getAllKeys()), run('state', 'readonly', (s) => s.getAll())]);
+  return keys.map((session, i) => ({ updated: 0, ...values[i], session })).filter((x) => String(x.session).startsWith('autosave'))
+    .sort((a, b) => b.updated - a.updated);
+}
