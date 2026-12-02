@@ -56,7 +56,7 @@
   "license": "MIT",
   "overrides": {
     "esbuild": "^0.25.0",
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.10"
   },
   "dependencies": {
     "compression": "^1.8.2"
