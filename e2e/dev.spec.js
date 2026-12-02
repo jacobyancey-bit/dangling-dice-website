@@ -127,6 +127,9 @@ test('pricing renders outside the tabs with #pricing anchor and Test live is pri
   for (let i = 0; i < 2; i++) {
     await expect(cards.nth(i).getByRole('button', { name: /Test live/i })).toHaveClass(/btn-primary/);
     await expect(cards.nth(i).getByRole('link', { name: /View on RapidAPI/i })).not.toHaveClass(/btn-primary/);
+    const specLink = cards.nth(i).getByRole('link', { name: /OpenAPI spec/i });
+    await expect(specLink).toHaveClass(/btn-sm/);
+    await expect(specLink).not.toHaveClass(/btn-ghost/);
   }
   await page.goto(SITES.dev + '/#plans');
   await expect(page.locator('#plans')).toBeInViewport();
