@@ -1,3 +1,4 @@
+import { IS_PREVIEW } from './config/previewEnv.js'; // first: it must run before anything reads a setting
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -39,6 +40,16 @@ connectDB();
 
 const app = express();
 let isShuttingDown = false;
+
+// A pull request preview has one onrender.com address. It shows Beats, kept out of search results
+if (IS_PREVIEW) {
+  app.use((req, res, next) => {
+    req.headers.host = 'beats.preview';
+    delete req.headers['x-forwarded-host'];
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+}
 
 // Security: strip Express fingerprint from response headers
 app.disable('x-powered-by');
