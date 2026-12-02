@@ -45,3 +45,6 @@ evals/schema-benchmark/data/
 evals/schema-benchmark/work/
 evals/schema-benchmark/results/
 evals/schema-benchmark/node_modules/
+
+# Beats instrument packs: downloaded sources and built packs (published to R2)
+.cache/
