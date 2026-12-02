@@ -4,7 +4,7 @@ The official full-stack web application for **Dangling Dice Studios™**. The ho
 
 | Site | What's there |
 | :--- | :--- |
-| `dangling-dice-studios.com` | Homepage: **Tutor Math Solver & Calculator** and **Rx Savings Watch** (Google Play), email signup, links to the rest of the studio. Also `/tools` (tools and gear, with affiliate disclosure), `/privacy` and `/terms`. |
+| `dangling-dice-studios.com` | Homepage: **Tutor Calculator** and **Rx Savings Watch** (Google Play), email signup, links to the rest of the studio. Also `/tools` (tools and gear, with affiliate disclosure), `/privacy` and `/terms`. |
 | `beats.` | Browser music workstation, free sounds, studio catalog |
 | `games.` | Footstep EQ curves, game configs, gaming gear |
 | `dev.` | Developer APIs with in-browser sandboxes and RapidAPI listings |
@@ -13,7 +13,7 @@ The official full-stack web application for **Dangling Dice Studios™**. The ho
 | `media.` | Retired. Returns **410 Gone**. |
 
 ### 🔗 Official Channels & Founder Links
-- **Google Play — Tutor Math Solver & Calculator:** https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
+- **Google Play — Tutor Calculator:** https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
 - **Google Play — Rx Savings Watch:** https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
 - **YouTube:** [@danglingdicestudios](https://www.youtube.com/@danglingdicestudios)
 - **GitHub:** [@jacobyancey-bit](https://github.com/jacobyancey-bit)
@@ -157,5 +157,5 @@ A pre-built Postman Collection has been generated for you in the repository root
 3. The collection includes 3 folders:
    - **01. Health & Database Verification:** Tests `GET /api` to confirm MongoDB is connected (`database.connected: true`).
    - **02. Authentication & Creator Portal:** Tests login and profile; automatically captures the `{{jwtToken}}` for subsequent requests.
-   - **03. Studio Resources & MongoDB Queries:** Tests MongoDB CRUD, queries, and filters (including the Google Play Tutor Math Solver).
+   - **03. Studio Resources & MongoDB Queries:** Tests MongoDB CRUD, queries, and filters (including the Google Play Tutor Calculator).
 4. Click **Run collection** to execute all tests automatically or test endpoints individually.

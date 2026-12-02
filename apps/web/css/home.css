@@ -103,6 +103,20 @@
   width: auto;
   height: 56px;
 }
+.dds .play-rating {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--dds-space-1);
+  margin: 0;
+  white-space: nowrap;
+  color: var(--dds-ink-muted);
+  font-size: var(--dds-text-sm);
+  line-height: var(--dds-leading-normal);
+}
+.dds .play-rating-star {
+  color: var(--dds-accent);
+}
 .dds .pro-note {
   max-width: 38ch;
   margin: 0;

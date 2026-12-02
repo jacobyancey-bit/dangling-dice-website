@@ -143,7 +143,7 @@ Notes:
   win. Do not raise their specificity.
 - Vite configs never inline fonts (`assetsInlineLimit`), because CSP `font-src` allows `'self'` only.
 - Status colors differ per theme so they pass 4.5:1 on every surface; the lint verifies them.
-- Shared page patterns (skip link, eyebrow, buttons rows, section heads, callouts, Tutor Math Solver promo,
+- Shared page patterns (skip link, eyebrow, buttons rows, section heads, callouts, Tutor Calculator promo,
   footer) live in `base.css`; `hydrateIcons()` is exported from `@dangling-dice/shared`. Put new generic
   patterns there instead of copying them into an app stylesheet.
 - Utility pages put the tool directly after the headline on phones (see Media's hero reorder).
