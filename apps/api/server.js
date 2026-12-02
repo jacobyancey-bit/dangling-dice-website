@@ -112,6 +112,8 @@ app.use(
         scriptSrc: [
           "'self'",
           "'unsafe-inline'",
+          // Beats only: its SoundFont reader's Vorbis decoder is WebAssembly
+          (req) => (/^(beats|music|radio)\./i.test(req.hostname || '') ? "'wasm-unsafe-eval'" : "'self'"),
           'https://*.dangling-dice-studios.com',
           'https://dangling-dice-studios.com',
           'https://www.youtube.com',

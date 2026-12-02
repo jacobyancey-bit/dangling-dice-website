@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { RoundRobin, rateFor, selectLayers, validateManifest, velocityGain } from '../../beats/src/engine/zones.js';
 import { VoiceLimiter } from '../../beats/src/engine/voices.js';
 import { PackStore, paddingOf } from '../../beats/src/engine/loader.js';
+import { NoteQueue } from '../../beats/src/engine/worklets/noteQueue.js';
 import { PackSampler } from '../../beats/src/engine/sampler.js';
 import { PACKS, DRUM_PACKS } from '../../beats/src/engine/packs.js';
 import { MELODIC, DRUMS, SOURCES } from '../../../scripts/instrument-recipes.mjs';
@@ -154,5 +155,24 @@ describe('Beats sampler engine', () => {
       assert.match(s.licence, /^CC0 1\.0$|^CC BY [34]\.0$/); // nothing non-commercial or share-alike
       assert.match(s.commit, /^[0-9a-f]{40}$/);
     }
+  });
+
+  it('ENG-13: worklet notes are split out on their exact frame, and a late note-off cannot cut a newer note', () => {
+    const log = [];
+    const act = { on: (n) => log.push(`on ${n}`), off: (n) => log.push(`off ${n}`), render: (start, count) => log.push(`${start}+${count}`) };
+    const q = new NoteQueue([['on', 0.1, 60, 1, 1]]);
+    q.add(['on', 0.1 + 50 / 48000, 64, 1, 2]);
+    q.run(0.1 - 10 / 48000, 48000, 128, act);
+    assert.deepEqual(log, ['0+10', 'on 60', '10+50', 'on 64', '60+68']);
+    log.length = 0;
+    q.add(['on', 1, 60, 1, 3]); // retriggers the key that is still down
+    q.add(['off', 1, 60, 1]); // its old note ends at the same moment
+    q.add(['off', 1.001, 60, 1]);
+    q.run(1, 48000, 128, act);
+    assert.deepEqual(log, ['off 60', 'on 60', '0+48', '48+80']);
+    log.length = 0;
+    q.add(['off', 0.5, 60, 3]); // in the past: applied at once
+    q.run(2, 48000, 128, act);
+    assert.deepEqual(log, ['off 60', '0+128']);
   });
 });
