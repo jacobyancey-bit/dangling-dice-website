@@ -241,7 +241,7 @@ test('a pack plays its own layers and release samples, and nothing else is fetch
 
 test('16 dense tracks play on time', async ({ page, pageErrors }) => {
   await open(page);
-  test.skip(!(await hasWebAudio(page)), 'no Web Audio in this build');
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
   const r = await page.evaluate(async () => {
     const pt = window.projectTransport;
     pt.setBpm(120);
