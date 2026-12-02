@@ -7,14 +7,19 @@ import { instrumentEngine } from '../instrumentEngine.js';
 import { createProject } from '../project/model.js';
 import { History } from '../project/history.js';
 import * as store from '../project/store.js';
+import { claimSession, unusedSessions, watchOpenProject } from '../project/session.js';
 import { button, download, el, fileName, typing } from './dom.js';
 import './studio.css';
 
 const SETTLE_MS = 300; // a run of changes (a knob drag, live recording) becomes one undo step
 const MAX_FILE = 8e6;
+const KEEP_SESSIONS = 20; // autosaves of closed tabs
 
 const history = new History();
 let savedId = null; // the saved project this session belongs to
+let session = null; // where this tab autosaves
+let shared = false; // another tab has the same saved project open
+let announce = () => {};
 let timer = null;
 let canStore = true;
 let touched = false;
@@ -30,6 +35,7 @@ function snapshot() {
 function commit() {
   clearTimeout(timer);
   timer = null;
+  touched = true;
   if (!history.push(snapshot())) return;
   render();
   autosave();
@@ -42,8 +48,9 @@ function later() {
 }
 
 async function autosave() {
+  if (!session) return; // still being chosen
   try {
-    await store.putAutosave(JSON.parse(history.present));
+    await store.putAutosave(session, JSON.parse(history.present));
     canStore = true;
   } catch {
     canStore = false;
@@ -118,15 +125,55 @@ async function importFile(file) {
   }
 }
 
+/** Autosaves no open tab uses, with notes that aren't in a saved project. */
+async function closedSessions(saved) {
+  const all = await store.listAutosaves();
+  const free = new Set(await unusedSessions(all.map((x) => x.session)));
+  return all.filter((x) => free.has(x.session) && x.session !== session && x.project?.tracks?.some?.((t) => t.notes?.length)
+    && JSON.stringify(saved.find((p) => p.id === x.id)?.data) !== JSON.stringify(x.project));
+}
+
+/** Forgets the oldest autosaves of closed tabs. */
+async function prune(all) {
+  const free = await unusedSessions(all.map((x) => x.session));
+  for (const old of free.filter((x) => x !== session).slice(KEEP_SESSIONS)) await store.deleteAutosave(old);
+}
+
 async function openDialog() {
   ui.list.replaceChildren();
   ui.dialog.showModal();
   let items = [];
+  let closed = [];
   try {
     items = await store.listProjects();
+    closed = await closedSessions(items);
   } catch {
     ui.list.append(el('li', { class: 'muted small' }, "This browser doesn't allow saved projects here. You can still open project files."));
     return;
+  }
+  for (const { session: key, project, updated } of closed) {
+    const name = project.name || 'Untitled';
+    const row = el('li', { class: 'project-row' },
+      el('span', { class: 'project-row-name' }, name, el('span', { class: 'muted small' }, ` · unsaved, from a closed tab${updated ? ` · ${new Date(updated).toLocaleString()}` : ''}`)),
+      button('Open', () => {
+        try {
+          replaceProject(project);
+          ui.dialog.close();
+          toast(`Opened “${name}”. Undo brings the previous project back.`, 'success');
+        } catch (e) {
+          toast(e.message, 'error');
+        }
+      }, { 'aria-label': `Open the unsaved ${name}` }),
+      button('Delete', async () => {
+        if (!confirm(`Delete the unsaved “${name}”? This can't be undone.`)) return;
+        try {
+          await store.deleteAutosave(key);
+          row.remove();
+        } catch {
+          toast('That could not be deleted.', 'error');
+        }
+      }, { 'aria-label': `Delete the unsaved ${name}` }));
+    ui.list.append(row);
   }
   if (!items.length) ui.list.append(el('li', { class: 'muted small' }, 'No saved projects in this browser yet.'));
   for (const item of items) {
@@ -150,6 +197,7 @@ async function openDialog() {
           return;
         }
         if (savedId === item.id) savedId = null;
+        render();
         row.remove();
       }, { 'aria-label': `Delete ${item.name}` }));
     ui.list.append(row);
@@ -157,12 +205,14 @@ async function openDialog() {
 }
 
 function renderStatus() {
+  ui.warning.textContent = shared ? `“${transport.project.name}” is open in another tab too. Saving here replaces what is saved there.` : '';
   ui.status.textContent = canStore ? 'Autosaved in this browser' : "Autosave is off in this browser: export a file to keep your work";
 }
 
 function render() {
   ui.undo.disabled = !history.canUndo;
   ui.redo.disabled = !history.canRedo;
+  announce(savedId);
   if (document.activeElement !== ui.name) ui.name.value = transport.project.name;
 }
 
@@ -178,6 +228,7 @@ function build(root) {
   ui.undo = button('Undo', undo, { id: 'projectUndoBtn', title: 'Undo (Ctrl+Z)' });
   ui.redo = button('Redo', redo, { id: 'projectRedoBtn', title: 'Redo (Ctrl+Shift+Z or Ctrl+Y)' });
   ui.status = el('span', { class: 'small muted', role: 'status' });
+  ui.warning = el('span', { id: 'projectTabWarning', class: 'small', role: 'alert' });
   ui.list = el('ul', { class: 'project-list' });
   ui.file = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Project file', onchange: (e) => {
     importFile(e.target.files[0]);
@@ -201,7 +252,7 @@ function build(root) {
         toast('New project. Undo brings the previous one back.', 'info');
       }, { id: 'projectNewBtn' }),
       button('Export project file', exportFile, { id: 'projectExportBtn' })),
-    ui.status, ui.dialog);
+    ui.status, ui.warning, ui.dialog);
 }
 
 const isMac = /Mac|iP(hone|ad|od)/.test(navigator.platform);
@@ -231,9 +282,14 @@ export async function initProjectBar(root) {
   });
   let last = null;
   try {
-    last = await store.getAutosave();
+    const all = await store.listAutosaves();
+    const claim = await claimSession(all.map((x) => x.session));
+    session = claim.id;
+    last = all.find((x) => x.session === claim.from) || null;
+    prune(all).catch(() => {});
   } catch {
     canStore = false;
+    session ||= `autosave-${Date.now()}`;
   }
   early();
   if (last && !touched) {
@@ -251,6 +307,10 @@ export async function initProjectBar(root) {
     if (document.hidden && timer) commit();
   });
   window.addEventListener('keydown', onKey);
+  announce = watchOpenProject((now) => {
+    shared = now;
+    renderStatus();
+  });
   render();
   renderStatus();
 }
