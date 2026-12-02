@@ -1,0 +1,140 @@
+// The Beats sampler engine: zone selection, crossfades, round robins, voice stealing, loading.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { RoundRobin, rateFor, selectLayers, validateManifest, velocityGain } from '../../beats/src/engine/zones.js';
+import { VoiceLimiter } from '../../beats/src/engine/voices.js';
+import { PackStore } from '../../beats/src/engine/loader.js';
+import { PackSampler } from '../../beats/src/engine/sampler.js';
+
+const zone = (lo, hi, root, vlo, vhi, samples, extra = {}) => ({ lo, hi, root, vlo, vhi, samples, ...extra });
+const make = (over = {}) => ({
+  format: 'dds-pack', version: 1, id: 'test', licence: 'CC0', source: 'https://example.com',
+  sets: [{ codec: 'opus', dir: 'opus', ext: 'ogg' }, { codec: 'aac', dir: 'aac', ext: 'm4a' }],
+  xfade: 20,
+  samples: Object.fromEntries(['soft', 'mid', 'loud', 'rr1', 'rr2', 'rel'].map((id) => [id, { bytes: 1, seconds: 1, trim: { aac: 0.02 } }])),
+  zones: [
+    zone(58, 61, 60, 1, 40, ['soft'], { tier: 1 }),
+    zone(58, 61, 60, 41, 90, ['mid'], { tier: 0 }),
+    zone(58, 61, 60, 91, 127, ['loud'], { tier: 1 }),
+    zone(62, 65, 63, 1, 127, ['rr1', 'rr2'], { tier: 0 }),
+    zone(0, 127, 60, 1, 127, ['rel'], { trigger: 'release', tier: 1 }),
+  ],
+  ...over,
+});
+
+describe('Beats sampler engine', () => {
+  it('ENG-01: one layer plays away from a boundary, the right one', () => {
+    const m = make();
+    for (const [v, id] of [[1, 'soft'], [25, 'soft'], [65, 'mid'], [110, 'loud'], [127, 'loud']]) {
+      const got = selectLayers(m, 60, v);
+      assert.deepEqual(got.map((l) => [l.zone.samples[0], l.gain]), [[id, 1]], `velocity ${v}`);
+    }
+    assert.deepEqual(selectLayers(m, 20, 64), []);
+  });
+
+  it('ENG-02: layers crossfade at equal power across every velocity', () => {
+    const m = make();
+    for (let v = 1; v <= 127; v++) {
+      const power = selectLayers(m, 60, v).reduce((s, l) => s + l.gain ** 2, 0);
+      assert.ok(Math.abs(power - 1) < 1e-9, `velocity ${v}: ${power}`);
+    }
+    const even = selectLayers(m, 60, 41);
+    assert.ok(Math.abs(even[0].gain - even[1].gain) < 1e-9);
+    assert.equal(selectLayers({ ...m, xfade: 0 }, 60, 41).length, 1);
+  });
+
+  it('ENG-03: round robins take turns and skip what has not loaded', () => {
+    const rr = new RoundRobin();
+    const z = zone(0, 127, 60, 1, 127, ['a', 'b', 'c']);
+    assert.deepEqual([0, 0, 0, 0].map(() => rr.pick(z)), ['a', 'b', 'c', 'a']);
+    assert.deepEqual([0, 0, 0].map(() => rr.pick(z, (id) => id !== 'b')), ['c', 'a', 'c']);
+    assert.equal(rr.pick(z, () => false), null);
+  });
+
+  it('ENG-04: rates, tuning and velocity gain', () => {
+    assert.equal(rateFor(72, 60), 2);
+    assert.ok(Math.abs(rateFor(60, 60, 100) - 2 ** (1 / 12)) < 1e-12);
+    assert.equal(velocityGain(1, 0.6), 1);
+    assert.equal(velocityGain(0.2, 0), 1);
+  });
+
+  it('ENG-05: bad manifests are refused with a reason', () => {
+    assert.equal(validateManifest(make()).id, 'test');
+    for (const [over, why] of [
+      [{ format: 'x' }, /dds-pack/], [{ licence: '' }, /licence/], [{ zones: [] }, /zones/], [{ sets: [] }, /sets/],
+      [{ zones: [zone(60, 50, 60, 1, 127, ['mid'])] }, /keys/], [{ zones: [zone(0, 1, 60, 1, 127, ['nope'])] }, /unknown sample/],
+    ]) assert.throws(() => validateManifest(make(over)), why);
+  });
+
+  it('ENG-06: the voice limit steals released voices, then quiet old ones', () => {
+    const v = (startTime, velocity, isReleased = false) => ({ startTime, velocity, isReleased });
+    const lim = new VoiceLimiter(4);
+    const list = [v(0, 0.9), v(1, 0.2), v(2, 0.5), v(3, 0.1)];
+    list.forEach((x) => assert.deepEqual(lim.add(x), []));
+    list[2].isReleased = true;
+    assert.deepEqual(lim.add(v(4, 1)), [list[2]]);
+    assert.deepEqual(lim.add(v(5, 1)), [list[1]]);
+    assert.equal(lim.voices.size, 4);
+    for (let i = 0; i < 500; i++) lim.add(v(i, Math.random()));
+    assert.equal(lim.voices.size, 4);
+  });
+
+  function fakeStore(t, { capBytes = 1e9, missing = [], manifest = make(), length = 100, opus = false } = {}) {
+    const urls = [];
+    t.mock.method(globalThis, 'fetch', async (url) => {
+      urls.push(String(url));
+      if (missing.some((m) => String(url).includes(m))) return new Response('no', { status: 404 });
+      if (String(url).endsWith('.json')) return Response.json(manifest);
+      return new Response(new Uint8Array(4), { headers: { 'content-type': 'audio/mp4' } });
+    });
+    t.mock.method(console, 'warn', () => {});
+    const ctx = { decodeAudioData: async () => ({ length, numberOfChannels: 2, opus }) };
+    return { urls, store: new PackStore(() => ctx, { capBytes }) };
+  }
+
+  it('ENG-07: the starter tier loads alone, once, and what plays is borrowed until the rest arrives', async (t) => {
+    const { store, urls } = fakeStore(t);
+    const pack = await store.open('https://s.example/packs/test/v1/manifest.json');
+    await Promise.all([pack.loadTier(0), pack.loadTier(0)]);
+    assert.deepEqual([...pack.buffers.keys()].sort(), ['mid', 'rr1', 'rr2']);
+    assert.equal(urls.length, 1 + 3);
+    const s = new PackSampler(pack);
+    const [p] = s.select(60, 1);
+    assert.equal(p.buffer, pack.get('mid'));
+    assert.equal(s.select(60, 1, 'release'), null);
+    await Promise.all(pack.pending.values());
+    assert.equal(s.select(60, 1)[0].buffer, pack.get('loud'));
+    assert.equal(s.select(60, 1, 'release')[0].buffer, pack.get('rel'));
+    assert.equal(s.select(30, 1), null);
+  });
+
+  it('ENG-08: half a crossfade plays in full while the other half loads', async (t) => {
+    const { store } = fakeStore(t, { missing: ['loud'] });
+    const pack = await store.open('https://s.example/packs/test/v1/manifest.json');
+    await pack.loadTier(1);
+    const s = new PackSampler(pack);
+    assert.deepEqual(s.select(60, 92 / 127).map((p) => p.gain), [1]);
+  });
+
+  it('ENG-09: a missing sample is not asked for again at once', async (t) => {
+    const { store, urls } = fakeStore(t, { missing: ['mid'] });
+    const pack = await store.open('https://s.example/packs/test/v1/manifest.json');
+    assert.equal(await pack.load('mid'), null);
+    assert.equal(await pack.load('mid'), null);
+    assert.equal(urls.filter((u) => u.includes('/mid.')).length, 1);
+  });
+
+  it('ENG-10: over the memory cap the pack unused longest is dropped', async (t) => {
+    const { store } = fakeStore(t, { capBytes: 5000, length: 400 }); // 3200 bytes a sample
+    const a = await store.open('https://s.example/packs/a/v1/manifest.json');
+    const b = await store.open('https://s.example/packs/b/v1/manifest.json');
+    a.usedAt = 1;
+    b.usedAt = 2;
+    await a.load('mid');
+    await b.load('mid');
+    await new Promise((r) => setTimeout(r, 5));
+    assert.equal(a.buffers.size, 0);
+    assert.equal(b.buffers.size, 1);
+    assert.equal(store.bytes, 3200);
+  });
+});

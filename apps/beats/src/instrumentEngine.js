@@ -7,6 +7,12 @@
 import { midiToFreq, NOTE_NAMES } from './theoryEngine.js';
 import { sampleEngine } from './sampleEngine.js';
 import { NoteScheduler } from './noteScheduler.js';
+import { packs } from './engine/packs.js';
+import { VoiceLimiter } from './engine/voices.js';
+import { velocityGain } from './engine/zones.js';
+
+// Phones get fewer voices: every one is a decoded buffer, a filter and two gains
+const VOICE_LIMIT = /iPhone|iPad|iPod|Android/i.test(globalThis.navigator?.userAgent || '') ? 32 : 96;
 
 // ============================================================================
 // INSTRUMENT CATALOG & DEFINITIONS
@@ -293,6 +299,7 @@ export class InstrumentVoice {
     this.customReleaseTime = settings.releaseTime || 0.22;
 
     this.initVoice();
+    engine.admitVoice(this);
   }
 
   glideTo(newMidi, glideTime = 0.05, when = this.ctx.currentTime) {
@@ -306,13 +313,14 @@ export class InstrumentVoice {
 
     const glide = Math.max(0.001, glideTime);
 
-    // If real multi-sample voice, smoothly glide playbackRate!
-    if (this.isSampledVoice && this.sampleSource && this.sampleSource._rootMidi !== undefined) {
-      const rootMidi = this.sampleSource._rootMidi;
-      const targetRate = Math.pow(2, (newMidi - rootMidi) / 12);
-      this.sampleSource.playbackRate.cancelScheduledValues(now);
-      this.sampleSource.playbackRate.setValueAtTime(ahead ? Math.pow(2, (oldMidi - rootMidi) / 12) : this.sampleSource.playbackRate.value, now);
-      this.sampleSource.playbackRate.exponentialRampToValueAtTime(Math.max(0.05, targetRate), now + glide);
+    // Sampled voices glide by playback rate
+    if (this.isSampledVoice) {
+      this.sampleSources.forEach((src) => {
+        const rate = src.playbackRate;
+        rate.cancelScheduledValues(now);
+        rate.setValueAtTime(ahead ? Math.pow(2, (oldMidi - src._rootMidi) / 12) : rate.value, now);
+        rate.exponentialRampToValueAtTime(Math.max(0.05, Math.pow(2, (newMidi - src._rootMidi) / 12)), now + glide);
+      });
       return;
     }
 
@@ -355,6 +363,7 @@ export class InstrumentVoice {
 
     const now = Math.max(when, this.ctx.currentTime);
     const rel = releaseTime || this.customReleaseTime || this.engine.settings.releaseTime || 0.22;
+    if (this.packSampler) this.playReleaseSample(now);
 
     this.releaseNode.gain.setValueAtTime(1, now);
     this.releaseNode.gain.exponentialRampToValueAtTime(0.0001, now + rel);
@@ -365,6 +374,80 @@ export class InstrumentVoice {
     });
     // Frees the nodes once they're silent; a late timer changes nothing you can hear
     setTimeout(() => this.cleanup(), (end - this.ctx.currentTime) * 1000);
+  }
+
+  /** Silences the voice quickly to make room for another. */
+  steal(when) {
+    const now = Math.max(when, this.ctx.currentTime);
+    this.isReleased = true;
+    this.releaseNode.gain.cancelScheduledValues(now);
+    this.releaseNode.gain.setTargetAtTime(0, now, 0.006);
+    this.oscillators.forEach((osc) => {
+      try { osc.stop(now + 0.05); } catch (e) {}
+    });
+    setTimeout(() => this.cleanup(), (now + 0.06 - this.ctx.currentTime) * 1000);
+  }
+
+  /** The pack's key-up sound, quieter the longer the note has been ringing. */
+  playReleaseSample(when) {
+    const parts = this.packSampler.select(this.midiNote, this.velocity, 'release');
+    if (!parts) return;
+    const held = Math.max(0, when - this.startTime);
+    parts.forEach((p) => {
+      const src = this.ctx.createBufferSource();
+      const gain = this.ctx.createGain();
+      src.buffer = p.buffer;
+      src.playbackRate.value = p.rate;
+      gain.gain.value = p.gain * this.velocity * Math.exp(-held / 3);
+      src.connect(gain);
+      gain.connect(this.destination);
+      src.onended = () => gain.disconnect();
+      src.start(when, p.offset);
+    });
+  }
+
+  /** Starts the pack's layers for this note. False when the pack has nothing loaded near enough. */
+  initPackVoice(sampler) {
+    const parts = sampler.select(this.midiNote, this.velocity);
+    if (!parts) return false;
+    const { ctx, startTime: t } = this;
+    const { attack = 0.002, release = 0.22 } = sampler.pack.manifest.envelope || {};
+    this.isSampledVoice = true;
+    this.packSampler = sampler;
+    this.sampleSources = [];
+
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    const damp = this.settings.guitarDamp || 0;
+    const open = this.settings.guitarTone && this.settings.guitarTone < 14000 && sampler.pack.manifest.tone === 'guitar' ? this.settings.guitarTone : 20000;
+    tone.frequency.setValueAtTime(Math.max(450, open * (1.0 - damp * 0.7)), t);
+    tone.connect(this.gainNode);
+    this.filters.push(tone);
+
+    parts.forEach((p) => {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = p.buffer;
+      src.playbackRate.setValueAtTime(p.rate, t);
+      src._rootMidi = p.root;
+      gain.gain.value = p.gain;
+      src.connect(gain);
+      gain.connect(tone);
+      src.start(t, p.offset);
+      this.oscillators.push(src);
+      this.sampleSources.push(src);
+      this.nodesToDisconnect.push(gain);
+    });
+
+    const peak = velocityGain(this.velocity, sampler.pack.manifest.dynamics);
+    const g = this.gainNode.gain;
+    g.setValueAtTime(0.0001, t);
+    g.linearRampToValueAtTime(peak, t + attack);
+    // The recording decays by itself; the decay and damping controls can only shorten it
+    const decay = (this.settings.sustainDecay || 4) * (1.0 - damp * 0.75);
+    if (decay < 4) g.exponentialRampToValueAtTime(0.0001, t + decay);
+    this.customReleaseTime = this.settings.releaseTime !== 0.22 ? this.settings.releaseTime : release;
+    return true;
   }
 
   cleanup() {
@@ -387,7 +470,10 @@ export class InstrumentVoice {
     const vel = this.velocity;
     const gain = this.gainNode;
 
-    // Check for Real Studio Multi-Sample!
+    // An instrument pack, then the General MIDI samples, then synthesis
+    const packSampler = sampleEngine.useRealSamples && packs.samplerFor(this.instId);
+    if (packSampler && this.initPackVoice(packSampler)) return;
+
     const sample = sampleEngine.getSampleForNote(this.instId, this.midiNote);
     if (sample && sample.buffer) {
       this.isSampledVoice = true;
@@ -395,7 +481,7 @@ export class InstrumentVoice {
       source.buffer = sample.buffer;
       source.playbackRate.setValueAtTime(sample.playbackRate, t);
       source._rootMidi = sample.rootMidi;
-      this.sampleSource = source;
+      this.sampleSources = [source];
       this.oscillators.push(source);
 
       // Route through wideband presence filter (preserves full 20kHz sparkle of real studio recordings)
@@ -1089,6 +1175,9 @@ class InstrumentEngine {
     this.lastSequencedVoice = null; // for legato glides between timed notes
     this.scheduler = new NoteScheduler(() => (this.ctx ? this.ctx.currentTime : 0));
     this.lastPlayedMidi = null;
+    this.limiter = new VoiceLimiter(VOICE_LIMIT);
+    this.choked = new Map(); // choke group -> the gain of its last hit
+    packs.getContext = () => this.getAudioContext();
 
     // Studio Instrument Performance & Articulation Settings
     this.settings = {
@@ -1176,7 +1265,8 @@ class InstrumentEngine {
     const targetId = aliasMap[id] || id;
     if (INSTRUMENT_CATALOG[targetId]) {
       this.activeInstrumentId = targetId;
-      sampleEngine.preloadInstrument(targetId);
+      if (packs.folderFor(targetId)) packs.samplerFor(targetId);
+      else sampleEngine.preloadInstrument(targetId);
       return true;
     }
     return false;
@@ -1239,7 +1329,13 @@ class InstrumentEngine {
     }
   }
 
+  /** Counts a new voice, silencing others when there are too many. */
+  admitVoice(voice) {
+    this.limiter.add(voice).forEach((v) => v.steal(voice.startTime));
+  }
+
   removeActiveVoice(midiNote, voice) {
+    this.limiter.remove(voice);
     if (this.activeVoices.get(midiNote) === voice) {
       this.activeVoices.delete(midiNote);
     }
@@ -1353,6 +1449,7 @@ class InstrumentEngine {
     else if (key === 'hat' || key === 'hihat') key = 'hat_closed';
     else if (key === 'perc') key = 'woodblock';
 
+    if (this.playPackDrum(key, t, vel)) return;
     const drumBuf = sampleEngine.getAcousticDrumSample(key);
     if (drumBuf) {
       const src = ctx.createBufferSource();
@@ -1413,6 +1510,36 @@ class InstrumentEngine {
     );
   }
 
+  /** Plays a drum from the kit's pack. False when the pack doesn't have it, or not yet. */
+  playPackDrum(soundKey, t, velocity) {
+    if (!sampleEngine.useRealSamples) return false;
+    const sampler = packs.drumSamplerFor('studio_acoustic');
+    const alias = { kick: 'kick_acoustic', kick_punchy: 'kick_acoustic', acoustic_kick: 'kick_acoustic', snare: 'snare_acoustic', acoustic_snare: 'snare_acoustic' };
+    const key = (soundKey || '').toLowerCase();
+    const note = sampler?.pack.manifest.drums?.[alias[key] || key];
+    if (note === undefined) return false;
+    const parts = sampler.select(note, velocity);
+    if (!parts) return false;
+    const ctx = this.ctx;
+    parts.forEach((p) => {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = p.buffer;
+      src.playbackRate.value = p.rate;
+      gain.gain.setValueAtTime(p.gain * velocityGain(velocity, sampler.pack.manifest.dynamics), t);
+      if (p.choke) {
+        // A closed hat cuts off the open one
+        this.choked.get(p.choke)?.gain.setTargetAtTime(0, t, 0.015);
+        this.choked.set(p.choke, gain);
+      }
+      src.connect(gain);
+      gain.connect(this.masterGain || ctx.destination);
+      src.onended = () => gain.disconnect();
+      src.start(t, p.offset);
+    });
+    return true;
+  }
+
   playDrumSound(soundKey, velocity = 0.9) {
     const ctx = this.getAudioContext();
     if (!ctx) return null;
@@ -1424,6 +1551,7 @@ class InstrumentEngine {
     if (!ctx) return null;
     const vel = Math.max(0.1, Math.min(1.0, velocity));
 
+    if (this.playPackDrum(soundKey, t, vel)) return;
     // Check if real acoustic drum sample is available
     const drumBuf = sampleEngine.getAcousticDrumSample(soundKey);
     if (drumBuf) {
