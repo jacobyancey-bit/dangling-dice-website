@@ -88,6 +88,16 @@ test('the limits page loads with its plan table and fits a phone screen', async 
   expectNoErrors(pageErrors);
 });
 
+test('the redactor card and hero console state that request bodies are not logged or stored', async ({ page, pageErrors }) => {
+  for (const selector of ['[data-data-handling-note="hero"]', '[data-data-handling-note="redactor"]']) {
+    const note = page.locator(selector);
+    await expect(note).toBeVisible();
+    await expect(note).toContainText(/not logged or stored/i);
+    await expect(note.locator('a[href="https://dangling-dice-studios.com/privacy"]')).toBeVisible();
+  }
+  expectNoErrors(pageErrors);
+});
+
 test('a link to /#plans opens the billing tab and shows the plans', async ({ page, pageErrors }) => {
   await page.goto(SITES.dev + '/#plans');
   await expect(page.locator('#sectionBilling')).toBeVisible();
