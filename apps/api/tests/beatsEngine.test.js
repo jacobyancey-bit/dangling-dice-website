@@ -3,15 +3,17 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { RoundRobin, rateFor, selectLayers, validateManifest, velocityGain } from '../../beats/src/engine/zones.js';
 import { VoiceLimiter } from '../../beats/src/engine/voices.js';
-import { PackStore } from '../../beats/src/engine/loader.js';
+import { PackStore, paddingOf } from '../../beats/src/engine/loader.js';
 import { PackSampler } from '../../beats/src/engine/sampler.js';
+import { PACKS, DRUM_PACKS } from '../../beats/src/engine/packs.js';
+import { MELODIC, DRUMS, SOURCES } from '../../../scripts/instrument-recipes.mjs';
 
 const zone = (lo, hi, root, vlo, vhi, samples, extra = {}) => ({ lo, hi, root, vlo, vhi, samples, ...extra });
 const make = (over = {}) => ({
   format: 'dds-pack', version: 1, id: 'test', licence: 'CC0', source: 'https://example.com',
   sets: [{ codec: 'opus', dir: 'opus', ext: 'ogg' }, { codec: 'aac', dir: 'aac', ext: 'm4a' }],
   xfade: 20,
-  samples: Object.fromEntries(['soft', 'mid', 'loud', 'rr1', 'rr2', 'rel'].map((id) => [id, { bytes: 1, seconds: 1, trim: { aac: 0.02 } }])),
+  samples: Object.fromEntries(['soft', 'mid', 'loud', 'rr1', 'rr2', 'rel'].map((id) => [id, { bytes: 1, seconds: 1 }])),
   zones: [
     zone(58, 61, 60, 1, 40, ['soft'], { tier: 1 }),
     zone(58, 61, 60, 41, 90, ['mid'], { tier: 0 }),
@@ -136,5 +138,21 @@ describe('Beats sampler engine', () => {
     assert.equal(a.buffers.size, 0);
     assert.equal(b.buffers.size, 1);
     assert.equal(store.bytes, 3200);
+  });
+
+  it('ENG-11: AAC encoder delay is skipped only when the decoder left it in', () => {
+    assert.equal(paddingOf({ duration: 1.03 }, 1, 'aac'), 1024 / 48000);
+    assert.equal(paddingOf({ duration: 1.01 }, 1, 'aac'), 0); // only padded at the end
+    assert.equal(paddingOf({ duration: 1.03 }, 1, 'opus'), 0);
+  });
+
+  it('ENG-12: every pack the app asks for has a recipe with a licence, and drum names match', () => {
+    const folders = Object.entries({ ...MELODIC, ...DRUMS }).map(([id, r]) => `${id}/v${r.version}`);
+    assert.deepEqual([...new Set(Object.values(PACKS)), ...Object.keys(DRUM_PACKS)].sort(), folders.sort());
+    for (const [folder, sounds] of Object.entries(DRUM_PACKS)) assert.deepEqual([...sounds].sort(), Object.keys(DRUMS[folder.split('/')[0]].sounds).sort());
+    for (const s of Object.values(SOURCES)) {
+      assert.match(s.licence, /^CC0 1\.0$|^CC BY [34]\.0$/); // nothing non-commercial or share-alike
+      assert.match(s.commit, /^[0-9a-f]{40}$/);
+    }
   });
 });

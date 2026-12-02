@@ -14,7 +14,7 @@ export class PackSampler {
   }
 
   /**
-   * What sounds for a note: [{ buffer, rate, gain, offset, root, choke }], or null when nothing near
+   * What sounds for a note: [{ buffer, rate, gain, offset, loop, root, choke }], or null when nothing near
    * enough has loaded. Whatever is missing is requested for next time.
    */
   select(midi, velocity, trigger = 'attack') {
@@ -40,6 +40,7 @@ export class PackSampler {
     return {
       buffer: this.pack.get(id),
       offset: this.pack.offset(id),
+      loop: this.pack.loop(id),
       rate: rateFor(midi, zone.root, zone.cents || 0),
       root: zone.root - (zone.cents || 0) / 100,
       gain: gain * (zone.gain ?? 1),

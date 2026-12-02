@@ -8,8 +8,8 @@
  *   envelope  { attack, release }                     seconds
  *   xfade     velocity units over which neighbouring layers blend (0 = hard switch)
  *   dynamics  how much velocity changes the gain: 0 (not at all) to 1
- *   samples   { id: { bytes, trim?: { aac: seconds }, seconds } }
- *   zones     [{ lo, hi, root, vlo, vhi, samples: [id, ...], gain?, tier?, trigger?, choke? }]
+ *   samples   { id: { bytes, seconds, loop?: [start, end] } }   seconds at 48 kHz
+ *   zones     [{ lo, hi, root, vlo, vhi, samples: [id, ...], gain?, cents?, tier?, trigger?, choke? }]
  *             several ids are round robins; trigger 'release' plays when the key comes up;
  *             tier 0 loads first; choke is the number of a group that silences itself (hi-hats)
  *   drums     { soundKey: key }                        drum packs only

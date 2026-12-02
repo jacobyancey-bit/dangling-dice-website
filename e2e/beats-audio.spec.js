@@ -11,7 +11,11 @@ const PIANO_C4 = fs.readFileSync(new URL('../apps/beats/public/samples/piano/C4.
 // Playwright's Windows WebKit build has no Web Audio at all (real Safari does)
 const hasWebAudio = (page) => page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext));
 
-async function open(page) {
+const PACKS = 'https://sounds.dangling-dice-studios.com/**';
+
+/** Opens Beats with a gesture. The sounds host is never reached: packs fail unless a test serves them. */
+async function open(page, { packs } = {}) {
+  await page.route(PACKS, packs || ((route) => route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not found', headers: { 'access-control-allow-origin': '*' } })));
   await page.goto(SITES.beats + '/');
   await settle(page);
   await page.locator('#heroTitle').click(); // unlock audio as a visitor would
@@ -180,10 +184,54 @@ test('a take records the instruments and the quick pads as a WAV', async ({ page
   expectNoErrors(pageErrors);
 });
 
+test('a pack plays its own layers and release samples, and nothing else is fetched', async ({ page, pageErrors }) => {
+  const asked = [];
+  const manifest = {
+    format: 'dds-pack', version: 1, id: 'salamander', name: 'Test', licence: 'CC0', source: 'test',
+    sets: [{ codec: 'opus', dir: 'opus', ext: 'ogg' }], envelope: { attack: 0.002, release: 0.2 }, xfade: 0, dynamics: 0.5,
+    samples: Object.fromEntries(['soft', 'loud', 'rel'].map((id) => [id, { bytes: {}, seconds: 1 }])),
+    zones: [
+      { lo: 0, hi: 127, root: 60, vlo: 1, vhi: 64, samples: ['soft'], tier: 0 },
+      { lo: 0, hi: 127, root: 60, vlo: 65, vhi: 127, samples: ['loud'], tier: 0 },
+      { lo: 0, hi: 127, root: 60, vlo: 1, vhi: 127, samples: ['rel'], trigger: 'release', tier: 0 },
+    ],
+  };
+  await page.addInitScript(() => {
+    window.__started = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) {
+      window.__started.push(this._rootMidi === undefined ? 'release' : `root ${this._rootMidi}`);
+      return start.apply(this, a);
+    };
+  });
+  await open(page, {
+    packs: (route) => {
+      const url = route.request().url();
+      asked.push(url);
+      const headers = { 'access-control-allow-origin': '*' };
+      if (!url.includes('/salamander/')) return route.fulfill({ status: 404, body: '', headers });
+      if (url.endsWith('manifest.json')) return route.fulfill({ json: manifest, headers });
+      return route.fulfill({ body: PIANO_C4, contentType: 'audio/ogg', headers });
+    },
+  });
+  test.skip(!(await hasWebAudio(page)), 'no Web Audio in this build');
+  await expect(page.locator('#sampleStatusPill')).toContainText('Samples ready');
+  expect(asked.filter((u) => u.includes('salamander')).map((u) => u.split('/').pop()).sort()).toEqual(['loud.ogg', 'manifest.json', 'rel.ogg', 'soft.ogg']);
+  const started = await page.evaluate(async () => {
+    window.__started.length = 0;
+    window.instrumentNoteOn(72, 0.9);
+    const on = [...window.__started];
+    window.instrumentNoteOff(72);
+    return { on, off: window.__started.slice(on.length) };
+  });
+  expect(started).toEqual({ on: ['root 60'], off: ['release'] });
+  expectNoErrors(pageErrors);
+});
+
 test('presets are named for what they play', async ({ page }) => {
   await page.goto(SITES.beats + '/');
   const names = await page.locator('#masterInstrumentSelect option, #theoryInstrumentSelect option').allTextContents();
-  expect(names.length).toBe(28);
+  expect(names.length).toBe(64);
   expect(names.join('|')).not.toMatch(/rhodes|wurlitzer|mandolin|fender|strat/i);
   expect(names).toContain('FM electric piano');
   expect(names).toContain('Banjo');

@@ -1,17 +1,23 @@
 # Sound sources and licences
 
-Audit of every sound the studio's sites play or hand out. Trust plan, Phase 2B. Checked 2026-11-29; preset names corrected 2026-12-02.
+Audit of every sound the studio's sites play or hand out. Trust plan, Phase 2B. Checked 2026-11-29; preset names corrected and instrument packs added 2026-12-02.
 
 Each bundled file in `apps/beats/public/samples/` was matched to its source by SHA-256, not by file name.
 
 **Updated 2026-11-29:** the 11 drum samples without a licence or source were replaced with our own synthesis (`scripts/generate-drum-samples.js`). Every sound in Beats now has a clear licence.
 
+**Updated 2026-12-02:** instrument packs replace some of those synthesized drums and several FluidR3 instruments. See "Instrument packs" below.
+
 ## Summary
 
 | Source | Licence | Where it's used | OK for |
 |---|---|---|---|
-| **Our own synthesis**: `scripts/generate-sound-kit.js`, `scripts/generate-drum-samples.js` and the in-browser synth engines (808/909, sub, sampler presets) | Ours | The free sound kit; every drum pad, acoustic and electronic; synth instruments | Everything, including paid packs |
-| **FluidR3 GM SoundFont** by Frank Wen, as MP3s from Benjamin Gleitzman's [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/), with credit required. The conversion code is MIT | Piano and guitar: 24 bundled files, plus the other instruments fetched at runtime | Playing in the app (credited on the Beats page). Music made with them can be released. Don't sell the raw samples as a pack |
+| **Our own synthesis**: `scripts/generate-sound-kit.js`, `scripts/generate-drum-samples.js` and the in-browser synth engines (808/909, sub, sampler presets) | Ours | The free sound kit; the acoustic kick and the 808, 909 and lo-fi pads; every drum pad when a pack can't load; synth instruments | Everything, including paid packs |
+| **FluidR3 GM SoundFont** by Frank Wen, as MP3s from Benjamin Gleitzman's [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/), with credit required. The conversion code is MIT | Guitars, bass, banjo and music box, and any instrument whose pack can't load: 24 bundled files, plus others fetched at runtime | Playing in the app (credited on the Beats page). Music made with them can be released. Don't sell the raw samples as a pack |
+
+| **Salamander Grand Piano V3** by Alexander Holm ([repo](https://github.com/sfzinstruments/SalamanderGrandPiano), [source](https://archive.org/details/SalamanderGrandPianoV3)) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): repo `LICENSE` read in full at commit `3382bf94` | Grand piano pack | Playing in the app, commercially too, with credit and a note that it is adapted. Don't sell the raw samples without the same credit |
+| **Versilian Community Sample Library** ([repo](https://github.com/sgossner/VCSL)) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): repo `LICENSE` and README at commit `c1ea7bcc` | Upright, FM piano, harpsichord, organ, harp, sax, mallets, thumb piano, acoustic drums, percussion packs | Anything. Credited anyway. The organ's `Info.txt` says Ivy Audio recorded it and credit is encouraged; the FM piano's `Origin.txt` says its patches are user-created |
+| **VS Chamber Orchestra: Community Edition** ([repo](https://github.com/sgossner/VSCO-2-CE)) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): repo `LICENSE` at commit `44030090`. Its 2016 `Readme.txt` also says any use is permitted, *asks* people not to sell the samples directly, and asks for credit and a link | Strings, woodwinds and brass packs | Playing in the app. Credited and linked. **Don't put these in a paid sample pack**, to honour the request |
 
 ### Removed 2026-11-29
 
@@ -32,6 +38,10 @@ A repository with no licence means "all rights reserved" by default. Public code
 | `drums/{kick,snare,hihat,openhat,tom1,tom2,tom3,ride,bell,clap,woodblock}.wav` | Ours: `scripts/generate-drum-samples.js`. Each sound has a fixed seed, and `apps/api/tests/drumSamples.test.js` checks the committed files are byte for byte what the script makes |
 
 At runtime, `apps/beats/src/sampleEngine.js` also fetches other FluidR3 instruments from `gleitz.github.io`. It asks our own site only for the bundled files listed in `apps/beats/src/sampleManifest.js`, and fetches nothing else. Preset names now say what plays: the one called Mandolin is FluidR3's banjo, and the one called Fender Rhodes is our own FM synthesis. (An earlier version of this audit said it also fetched the Tone.js and JavaScript30 drums at runtime. Those URLs were defined in the code but never used, and they're now deleted.)
+
+## Instrument packs (Cloudflare R2, `https://sounds.dangling-dice-studios.com/packs/`)
+
+Built by `scripts/build-instruments.mjs` from the commits and folders in `scripts/instrument-recipes.mjs`, and published by `scripts/publish-instruments.mjs`. Each pack's `manifest.json` carries its licence, credit, source commit and what was changed. Not in the repository. Not used: VSCO 1 and legacy recordings, Splendid Grand, jRhodes3d, GeneralUser GS.
 
 ## The free sound kit (`apps/web/public/downloads/`)
 
