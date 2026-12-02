@@ -220,7 +220,7 @@ test('a pack plays its own layers and release samples, and nothing else is fetch
       const url = route.request().url();
       asked.push(url);
       const headers = { 'access-control-allow-origin': '*' };
-      if (!url.includes('/salamander/')) return route.fulfill({ status: 404, body: '', headers });
+      if (!/\/salamander(-lite)?\//.test(url)) return route.fulfill({ status: 404, body: '', headers });
       if (url.endsWith('manifest.json')) return route.fulfill({ json: manifest, headers });
       return route.fulfill({ body: PIANO_C4, contentType: 'audio/ogg', headers });
     },
@@ -285,4 +285,68 @@ test('presets are named for what they play', async ({ page }) => {
   expect(names.join('|')).not.toMatch(/rhodes|wurlitzer|mandolin|fender|strat/i);
   expect(names).toContain('FM electric piano');
   expect(names).toContain('Banjo');
+});
+
+test('stopping takes back notes that are scheduled but not yet heard', async ({ page, pageErrors }) => {
+  await open(page);
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
+  const peak = (stopAt) => page.evaluate(async (ms) => {
+    const pt = window.projectTransport;
+    pt.clearAll();
+    pt.setBpm(120);
+    pt.setLoopBars(1);
+    pt.tracks.drums = [{ step: 1, type: 'snare_808', velocity: 1 }];
+    pt.tracks.piano = [{ step: 1, note: 60, durationSteps: 2, velocity: 1 }];
+    let hits = 0;
+    const start = pt.playEvent;
+    pt.playEvent = function (...a) {
+      hits++;
+      return start.apply(this, a);
+    };
+    pt.syncMixer();
+    const { ctx } = pt.mixer;
+    const tap = ctx.createAnalyser();
+    tap.fftSize = 2048;
+    for (const s of pt.mixer.strips.values()) s.fader.connect(tap);
+    const buf = new Float32Array(tap.fftSize);
+    pt.start(false);
+    await new Promise((r) => setTimeout(r, ms));
+    pt.stop();
+    const end = performance.now() + 600;
+    let top = 0;
+    while (performance.now() < end) {
+      tap.getFloatTimeDomainData(buf);
+      top = Math.max(top, ...buf.map(Math.abs));
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    pt.playEvent = start;
+    return { hits, top };
+  }, stopAt);
+  const stopped = await peak(0);
+  expect(stopped.hits).toBe(2); // both were handed over
+  expect(stopped.top).toBeLessThan(0.0005);
+  expect((await peak(400)).top).toBeGreaterThan(0.01);
+  expectNoErrors(pageErrors);
+});
+
+test('a live note records on the sixteenth being heard, not the one being scheduled', async ({ page, pageErrors }) => {
+  await open(page);
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
+  const r = await page.evaluate(async () => {
+    const pt = window.projectTransport;
+    pt.clearAll();
+    pt.setBpm(120);
+    pt.setLoopBars(4);
+    pt.countInBars = 0;
+    pt.start(true);
+    await new Promise((res) => setTimeout(res, 1500));
+    const now = pt.mixer.ctx.currentTime;
+    const expected = Math.round((now - pt.firstStepTime) / pt.secondsPer16th);
+    pt.recordLiveEvent('drums', { type: 'kick_punchy' });
+    const got = pt.tracks.drums.map((n) => n.step);
+    pt.stop();
+    return { expected, got };
+  });
+  expect(r.got).toEqual([r.expected]);
+  expectNoErrors(pageErrors);
 });
