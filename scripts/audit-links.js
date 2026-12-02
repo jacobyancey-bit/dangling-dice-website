@@ -17,6 +17,7 @@ const htmlFiles = [
   'apps/dev/index.html',
   'apps/dev/pii-benchmark.html',
   'apps/dev/limits.html',
+  'apps/dev/tools.html',
   'apps/web/tools.html',
   'apps/web/privacy.html',
   'apps/web/terms.html'
