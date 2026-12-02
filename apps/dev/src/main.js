@@ -58,14 +58,12 @@ function switchDevSection(sectionId) {
   const sections = {
     apiStudio: document.getElementById('sectionApiStudio'),
     dataTypes: document.getElementById('sectionDataTypes'),
-    systemSim: document.getElementById('sectionSystemSim'),
     showcase: SHOWCASE_ENABLED ? document.getElementById('showcase') : null,
   };
 
   const buttons = {
     apiStudio: document.getElementById('hubApiStudioBtn'),
     dataTypes: document.getElementById('hubDataTypesBtn'),
-    systemSim: document.getElementById('hubSystemSimBtn'),
     showcase: document.getElementById('hubShowcaseBtn'),
   };
 
@@ -87,14 +85,16 @@ function switchDevSection(sectionId) {
 // ============================================================================
 function initApiStudio() {
   const select = document.getElementById('endpointSelect');
-  if (!select) return;
+  if (select) {
+    select.innerHTML = API_ENDPOINTS.map(
+      (ep) => `<option value="${ep.id}">[${ep.method}] ${ep.path} — ${ep.name}</option>`
+    ).join('');
 
-  select.innerHTML = API_ENDPOINTS.map(
-    (ep) => `<option value="${ep.id}">[${ep.method}] ${ep.path} — ${ep.name}</option>`
-  ).join('');
-
-  handleEndpointSelect(API_ENDPOINTS[0].id);
-  handleWebhookPreset(WEBHOOK_PRESETS[0].id);
+    handleEndpointSelect(API_ENDPOINTS[0].id);
+  }
+  if (document.getElementById('webhookSigDisplay')) {
+    handleWebhookPreset(WEBHOOK_PRESETS[0].id);
+  }
 }
 
 function handleEndpointSelect(endpointId) {
@@ -439,11 +439,13 @@ function initSystemSandbox() {
   renderHttpStatusMatrix();
   runCronTranslation();
   updateBucketUI();
-  // Animation ticker for token bucket
-  setInterval(() => {
-    tokenBucket.refill();
-    updateBucketUI();
-  }, 500);
+  if (document.getElementById('bucketWaterFill')) {
+    // Animation ticker for token bucket
+    setInterval(() => {
+      tokenBucket.refill();
+      updateBucketUI();
+    }, 500);
+  }
 }
 
 function handleBucketConfig() {
