@@ -46,11 +46,7 @@ class StudioRecorder {
     const ctx = instrumentEngine.getAudioContext();
     if (!instrumentEngine.recordDestination) {
       instrumentEngine.recordDestination = ctx.createMediaStreamDestination();
-      if (instrumentEngine.compressor) {
-        instrumentEngine.compressor.connect(instrumentEngine.recordDestination);
-      } else if (instrumentEngine.masterGain) {
-        instrumentEngine.masterGain.connect(instrumentEngine.recordDestination);
-      }
+      instrumentEngine.masterOut.connect(instrumentEngine.recordDestination);
     }
     return instrumentEngine.recordDestination;
   }
@@ -121,11 +117,11 @@ class StudioRecorder {
         chunks.push(data);
         return;
       }
-      instrumentEngine.compressor.disconnect(node);
+      instrumentEngine.masterOut.disconnect(node);
       node.disconnect();
       this.finishTake(this.joinChunks(ctx, chunks));
     };
-    instrumentEngine.compressor.connect(node);
+    instrumentEngine.masterOut.connect(node);
     node.connect(ctx.destination); // it outputs silence; being connected keeps it running
     this.takeNode = node;
     return true;

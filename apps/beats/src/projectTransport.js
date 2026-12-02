@@ -9,12 +9,12 @@
 import { instrumentEngine } from './instrumentEngine.js';
 import { downloadMidiFile } from './theoryEngine.js';
 import { buildProjectMidi } from './projectMidi.js';
+import { createProject, createTrack, isAudible, normalizeProject, swingOffset, MAX_NOTES, MAX_TRACKS } from './project/model.js';
+import { Mixer } from './mixer/mixer.js';
 
 class ProjectTransport {
   constructor() {
-    this.bpm = 90;
     this.timeSignature = [4, 4];
-    this.loopBars = 4; // 1, 2, 4, 8, 16 bars
     this.isPlaying = false;
     this.isRecording = false;
     this.isCountIn = false;
@@ -22,12 +22,9 @@ class ProjectTransport {
     this.metronomeEnabled = false;
     this.metronomeVolume = 0.6;
 
-    // Track Mute States
-    this.mutedTracks = {
-      piano: false,
-      drums: false,
-      chords: false,
-    };
+    this.project = createProject();
+    this.mixer = null; // built with the audio context
+    this.voices = new Map(); // track id -> its engine target
 
     // High-precision Web Audio Lookahead Scheduling state
     this.lookaheadMs = 25.0; // Interval for check timer (ms)
@@ -37,19 +34,111 @@ class ProjectTransport {
     this.current16thStep = 0; // 0 to (loopBars * 16 - 1)
     this.countInStep = 0;
 
-    // Multitrack MIDI / Performance Events
-    // Each track contains an array of musical events: { step: number, note: number, durationSteps: number, velocity: number, type?: string }
-    this.tracks = {
-      piano: [],
-      drums: [],
-      chords: [],
-    };
+    // The two tracks the pads, the keyboard and the step grid use, by name
+    const project = () => this.project;
+    const notes = (id) => ({
+      enumerable: true,
+      get: () => project().tracks.find((t) => t.id === id).notes,
+      set: (list) => void (project().tracks.find((t) => t.id === id).notes = list),
+    });
+    this.tracks = Object.defineProperties({}, { piano: notes('piano'), drums: notes('drums') });
 
     // Active real-time armed track for recording
     this.armedTrack = 'piano'; // 'piano' | 'drums'
 
     // Subscribed UI listeners
     this.listeners = new Set();
+  }
+
+  get bpm() {
+    return this.project.bpm;
+  }
+
+  set bpm(value) {
+    this.project.bpm = value;
+  }
+
+  get loopBars() {
+    return this.project.loopBars;
+  }
+
+  set loopBars(value) {
+    this.project.loopBars = value;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Project, tracks and mixer
+  // ---------------------------------------------------------------------------
+
+  /** Replaces the whole project (a load, or an undo). */
+  loadProject(data) {
+    this.project = normalizeProject(data);
+    if (this.current16thStep >= this.totalSteps) this.current16thStep = 0;
+    instrumentEngine.setInstrument(this.project.instrument);
+    this.syncMixer();
+    this.notify('bpm', { bpm: this.bpm });
+    this.notify('loopBars', { loopBars: this.loopBars, totalSteps: this.totalSteps });
+    this.notify('trackUpdated', { track: 'all' });
+    this.notify('projectLoaded', { project: this.project });
+  }
+
+  /** Tells listeners the project changed and brings the mixer up to date. */
+  changed(what = {}) {
+    this.syncMixer();
+    this.notify('projectChanged', what);
+  }
+
+  getTrack(id) {
+    return this.project.tracks.find((t) => t.id === id) || null;
+  }
+
+  addTrack(over = {}) {
+    if (this.project.tracks.length >= MAX_TRACKS) return null;
+    const track = createTrack(over);
+    this.project.tracks.push(track);
+    this.changed({ track: track.id });
+    this.notify('trackUpdated', { track: track.id });
+    return track;
+  }
+
+  removeTrack(id) {
+    if (id === 'piano' || id === 'drums') return false; // the pads and the grid record into these
+    const i = this.project.tracks.findIndex((t) => t.id === id);
+    if (i === -1) return false;
+    this.project.tracks.splice(i, 1);
+    if (this.armedTrack === id) this.setArmedTrack('piano');
+    this.changed({ track: id });
+    this.notify('trackUpdated', { track: id });
+    return true;
+  }
+
+  /** Changes a track's settings: name, instrument, volume, pan, mute, solo, sends, inserts. */
+  updateTrack(id, patch) {
+    const track = this.getTrack(id);
+    if (!track) return null;
+    Object.assign(track, patch);
+    this.changed({ track: id });
+    return track;
+  }
+
+  syncMixer() {
+    const ctx = instrumentEngine.ctx;
+    if (!ctx || !instrumentEngine.masterGain) return;
+    this.mixer ||= new Mixer(ctx, instrumentEngine.masterGain);
+    this.mixer.sync(this.project);
+    instrumentEngine.setMasterVolume(this.project.master.volume);
+    const ids = new Set(this.project.tracks.map((t) => t.id));
+    this.voices.forEach((v, id) => {
+      if (ids.has(id)) return;
+      instrumentEngine.disposeTarget(v);
+      this.voices.delete(id);
+    });
+    for (const t of this.project.tracks) {
+      if (t.kind !== 'instrument') continue;
+      if (!this.voices.has(t.id)) this.voices.set(t.id, instrumentEngine.createTarget(this.mixer.strip(t.id).input));
+      this.voices.get(t.id).instId = t.instrument;
+      if (t.instrument) instrumentEngine.preload(t.instrument);
+    }
   }
 
   get totalSteps() {
@@ -96,7 +185,7 @@ class ProjectTransport {
   }
 
   setArmedTrack(trackId) {
-    if (['piano', 'drums'].includes(trackId)) {
+    if (this.getTrack(trackId)) {
       this.armedTrack = trackId;
       this.notify('armedTrack', { armedTrack: trackId });
     }
@@ -110,9 +199,11 @@ class ProjectTransport {
 
   start(record = false) {
     const ctx = instrumentEngine.getAudioContext();
+    if (!ctx) return;
     if (ctx.state === 'suspended') {
       ctx.resume();
     }
+    this.syncMixer();
 
     if (this.isPlaying) {
       if (record && !this.isRecording) {
@@ -234,26 +325,17 @@ class ProjectTransport {
       this.playMetronomeClick(time, isDownbeat);
     }
 
-    // 2. Schedule sequenced Drum events
-    if (!this.mutedTracks.drums && Array.isArray(this.tracks.drums)) {
-      this.tracks.drums.forEach((hit) => {
-        if (hit.step === stepIdx) {
-          this.triggerDrumSoundAtTime(hit.type || hit.note, time, hit.velocity || 0.85);
-        }
-      });
+    // 2. Every track's events in this sixteenth, at their exact place in it
+    for (const track of this.project.tracks) {
+      if (!isAudible(track, this.project.tracks)) continue;
+      for (const ev of track.notes) {
+        if (Math.floor(ev.step) !== stepIdx) continue;
+        const at = time + (ev.step - stepIdx) * this.secondsPer16th + swingOffset(ev.step, this.project.swing, this.secondsPer16th);
+        this.playEvent(track, ev, at);
+      }
     }
 
-    // 3. Schedule sequenced Piano / Melodic events
-    if (!this.mutedTracks.piano && Array.isArray(this.tracks.piano)) {
-      this.tracks.piano.forEach((ev) => {
-        if (ev.step === stepIdx) {
-          const durSec = (ev.durationSteps || 2) * this.secondsPer16th * 0.95;
-          this.triggerPianoSoundAtTime(ev.note, time, durSec, ev.velocity || 0.85);
-        }
-      });
-    }
-
-    // 4. Notify UI of current playhead position
+    // 3. Notify UI of current playhead position
     const delayMs = Math.max(0, (time - instrumentEngine.getAudioContext().currentTime) * 1000);
     setTimeout(() => {
       if (this.isPlaying && !this.isCountIn) {
@@ -286,44 +368,47 @@ class ProjectTransport {
     osc.stop(time + 0.05);
   }
 
-  triggerDrumSoundAtTime(drumIdOrNote, time, velocity = 0.85) {
-    // Direct audio engine trigger scheduled precisely in Web Audio timeline
-    instrumentEngine.playDrumSoundScheduled(drumIdOrNote, time, velocity);
-  }
-
-  triggerPianoSoundAtTime(midiNote, time, duration = 0.4, velocity = 0.85) {
-    instrumentEngine.playNoteScheduled(midiNote, time, duration, velocity);
+  /** Plays one event of a track at an audio-clock time, through the track's mixer strip. */
+  playEvent(track, ev, time) {
+    if (track.kind === 'drums') {
+      instrumentEngine.playDrumSoundScheduled(ev.type || ev.note, time, ev.velocity || 0.85, this.mixer.strip(track.id).input);
+    } else {
+      const seconds = (ev.durationSteps || 2) * this.secondsPer16th * 0.95;
+      instrumentEngine.playNoteScheduled(ev.note, time, seconds, ev.velocity || 0.85, this.voices.get(track.id));
+    }
   }
 
   // Real-time Event Recording methods
   recordLiveEvent(trackId, data) {
     if (!this.isRecording || this.isCountIn || !this.isPlaying) return;
-    const targetTrack = trackId || this.armedTrack;
-    if (!this.tracks[targetTrack]) this.tracks[targetTrack] = [];
+    // Keys record into whichever instrument track is armed
+    const armed = this.getTrack(this.armedTrack);
+    const target = trackId === 'piano' && armed?.kind === 'instrument' ? armed : this.getTrack(trackId || this.armedTrack);
+    if (!target) return;
 
     // Quantize to nearest sixteenth step
     const currentStep = this.current16thStep;
 
-    if (targetTrack === 'drums') {
+    if (target.kind === 'drums') {
       const type = data.type || data.padId || 'kick';
       // Overdub without creating duplicates on the exact same step
-      const existingIdx = this.tracks.drums.findIndex((d) => d.step === currentStep && d.type === type);
-      if (existingIdx === -1) {
-        this.tracks.drums.push({
+      const existingIdx = target.notes.findIndex((d) => d.step === currentStep && d.type === type);
+      if (existingIdx === -1 && target.notes.length < MAX_NOTES) {
+        target.notes.push({
           step: currentStep,
           type: type,
           note: data.note || 36,
           velocity: data.velocity || 0.85,
         });
-        this.notify('trackUpdated', { track: 'drums', items: this.tracks.drums });
+        this.notify('trackUpdated', { track: target.id, items: target.notes });
       }
-    } else if (targetTrack === 'piano') {
+    } else {
       const note = data.note;
       if (!note) return;
       // Overdub without stacking duplicate notes on the exact same step & pitch
-      const existingIdx = this.tracks.piano.findIndex((n) => n.step === currentStep && n.note === note);
+      const existingIdx = target.notes.findIndex((n) => n.step === currentStep && n.note === note);
       if (existingIdx !== -1) {
-        this.tracks.piano[existingIdx] = {
+        target.notes[existingIdx] = {
           step: currentStep,
           note: note,
           durationSteps: data.durationSteps || 2,
@@ -331,8 +416,8 @@ class ProjectTransport {
         };
       } else {
         // Enforce maximum event count ceiling to prevent unbounded memory growth
-        if (this.tracks.piano.length < 2048) {
-          this.tracks.piano.push({
+        if (target.notes.length < MAX_NOTES) {
+          target.notes.push({
             step: currentStep,
             note: note,
             durationSteps: data.durationSteps || 2,
@@ -340,13 +425,12 @@ class ProjectTransport {
           });
         }
       }
-      this.notify('trackUpdated', { track: 'piano', items: this.tracks.piano });
+      this.notify('trackUpdated', { track: target.id, items: target.notes });
     }
   }
 
   // Manual Step Sequencer Grid toggling
   toggleDrumStep(drumType, stepIdx) {
-    if (!this.tracks.drums) this.tracks.drums = [];
     const idx = this.tracks.drums.findIndex((d) => d.step === stepIdx && d.type === drumType);
     if (idx !== -1) {
       this.tracks.drums.splice(idx, 1);
@@ -362,22 +446,19 @@ class ProjectTransport {
   }
 
   hasDrumStep(drumType, stepIdx) {
-    if (!this.tracks.drums) return false;
     return this.tracks.drums.some((d) => d.step === stepIdx && d.type === drumType);
   }
 
   toggleTrackMute(trackId) {
-    if (this.mutedTracks[trackId] !== undefined) {
-      this.mutedTracks[trackId] = !this.mutedTracks[trackId];
-      this.notify('muteState', { track: trackId, isMuted: this.mutedTracks[trackId] });
-      return this.mutedTracks[trackId];
-    }
-    return false;
+    const track = this.getTrack(trackId);
+    if (!track) return false;
+    this.updateTrack(trackId, { mute: !track.mute });
+    this.notify('muteState', { track: trackId, isMuted: track.mute });
+    return track.mute;
   }
 
   // Toggle Piano Note on step grid
   togglePianoNote(stepIdx, note, durationSteps = 2, velocity = 0.85) {
-    if (!this.tracks.piano) this.tracks.piano = [];
     const idx = this.tracks.piano.findIndex((n) => n.step === stepIdx && n.note === note);
     if (idx !== -1) {
       this.tracks.piano.splice(idx, 1);
@@ -395,56 +476,41 @@ class ProjectTransport {
   }
 
   hasPianoNote(stepIdx, note) {
-    if (!this.tracks.piano) return false;
     return this.tracks.piano.some((n) => n.step === stepIdx && n.note === note);
   }
 
   quantizeTrack(trackId) {
-    if (!this.tracks[trackId]) return;
-    // Quantize step index to integers within loop bounds and deduplicate
-    if (trackId === 'piano') {
-      const seen = new Set();
-      this.tracks.piano = this.tracks.piano.filter((n) => {
-        n.step = Math.max(0, Math.min(this.totalSteps - 1, Math.round(n.step)));
-        const key = `${n.step}_${n.note}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    } else if (trackId === 'drums') {
-      const seen = new Set();
-      this.tracks.drums = this.tracks.drums.filter((d) => {
-        d.step = Math.max(0, Math.min(this.totalSteps - 1, Math.round(d.step)));
-        const key = `${d.step}_${d.type}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    }
-    this.notify('trackUpdated', { track: trackId, items: this.tracks[trackId] });
+    const track = this.getTrack(trackId);
+    if (!track) return;
+    // Snap to sixteenths inside the loop, and drop what then falls on the same spot
+    const seen = new Set();
+    track.notes = track.notes.filter((n) => {
+      n.step = Math.max(0, Math.min(this.totalSteps - 1, Math.round(n.step)));
+      const key = `${n.step}_${track.kind === 'drums' ? n.type : n.note}`;
+      return seen.has(key) ? false : seen.add(key);
+    });
+    this.notify('trackUpdated', { track: trackId, items: track.notes });
   }
 
   exportProjectMidi(filename = `Dangling_Beats_Project_${this.bpm}BPM.mid`) {
     const midiBytes = buildProjectMidi({
       bpm: this.bpm,
       totalSteps: this.totalSteps,
-      piano: this.tracks.piano,
-      drums: this.tracks.drums,
+      tracks: this.project.tracks,
+      swing: this.project.swing,
     });
     downloadMidiFile(midiBytes, filename);
   }
 
   clearTrack(trackId) {
-    if (this.tracks[trackId]) {
-      this.tracks[trackId] = [];
-      this.notify('trackUpdated', { track: trackId, items: [] });
-    }
+    const track = this.getTrack(trackId);
+    if (!track) return;
+    track.notes = [];
+    this.notify('trackUpdated', { track: trackId, items: [] });
   }
 
   clearAll() {
-    this.tracks.piano = [];
-    this.tracks.drums = [];
-    this.tracks.chords = [];
+    this.project.tracks.forEach((t) => (t.notes = []));
     this.notify('trackUpdated', { track: 'all', items: [] });
   }
 }

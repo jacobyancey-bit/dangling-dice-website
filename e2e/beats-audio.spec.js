@@ -239,6 +239,45 @@ test('a pack plays its own layers and release samples, and nothing else is fetch
   expectNoErrors(pageErrors);
 });
 
+test('16 dense tracks play on time', async ({ page, pageErrors }) => {
+  await open(page);
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
+  const r = await page.evaluate(async () => {
+    const pt = window.projectTransport;
+    pt.setBpm(120);
+    pt.setLoopBars(1);
+    for (let i = 0; i < 14; i++) {
+      pt.addTrack({
+        name: `T${i}`, instrument: 'rhodes_mark1', pan: i / 7 - 1, sends: { reverb: 0.3, delay: 0.2 },
+        inserts: i % 3 ? [] : [{ id: `e${i}`, type: 'eq', params: { low: 3 } }, { id: `c${i}`, type: 'compressor', params: {} }],
+        notes: Array.from({ length: 16 }, (_, s) => ({ step: s, note: 48 + i * 2, durationSteps: 2, velocity: 0.5 })),
+      });
+    }
+    pt.tracks.drums = Array.from({ length: 16 }, (_, s) => ({ step: s, type: '909_hat_closed', velocity: 0.5 }));
+    const late = [];
+    let starts = 0;
+    const orig = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when = 0) {
+      starts++;
+      if (when < this.context.currentTime) late.push(this.context.currentTime - when);
+      return orig.call(this, when);
+    };
+    pt.start(false);
+    const until = this_ctx().currentTime + 4;
+    while (this_ctx().currentTime < until) await new Promise((res) => setTimeout(res, 50));
+    pt.stop();
+    OscillatorNode.prototype.start = orig;
+    return { late: late.length, starts, tracks: pt.project.tracks.length };
+    function this_ctx() {
+      return window.__SHARED_AUDIO_CTX__;
+    }
+  });
+  expect(r.tracks).toBe(16);
+  expect(r.starts).toBeGreaterThan(14 * 16);
+  expect(r.late).toBe(0);
+  expectNoErrors(pageErrors);
+});
+
 test('presets are named for what they play', async ({ page }) => {
   await page.goto(SITES.beats + '/');
   const names = await page.locator('#masterInstrumentSelect option, #theoryInstrumentSelect option').allTextContents();
