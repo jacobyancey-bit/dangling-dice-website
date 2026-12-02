@@ -91,3 +91,24 @@ test('worklet notes start on their exact sample', async ({ page, pageErrors }) =
   expect(onsets[1] - 20011).toBe(onsets[0] - 1000);
   expectNoErrors(pageErrors);
 });
+
+test('a modelled instrument needs no download and starts on its exact sample', async ({ page, pageErrors }) => {
+  const asked = await open(page);
+  test.skip(!(await hasWorklets(page)), 'no AudioWorklet in this build');
+  await page.getByRole('button', { name: 'More instruments…' }).first().click();
+  await page.getByRole('button', { name: /^FM electric piano no download/ }).click();
+  await expect(page.locator('#sampleStatusPill')).toHaveText('Ready');
+  expect(asked.filter((p) => /gm\/v1\/.*sf3/.test(p))).toEqual([]);
+  const worklet = fs.readdirSync(new URL('../apps/beats/dist/assets/', import.meta.url)).find((f) => /^synth\.worklet-.*js$/.test(f));
+  const onset = await page.evaluate(async (url) => {
+    const ctx = new OfflineAudioContext(2, 12000, 48000);
+    await ctx.audioWorklet.addModule(url);
+    const node = new AudioWorkletNode(ctx, 'dds-synth', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { preset: 'pluck-steel', events: [['on', 5001 / 48000, 60, 0.9, 1]] } });
+    node.connect(ctx.destination);
+    return (await ctx.startRendering()).getChannelData(0).findIndex((x) => x !== 0);
+  }, `/assets/${worklet}`);
+  // The first sample fades in from nothing
+  expect(onset - 5001).toBeGreaterThanOrEqual(0);
+  expect(onset - 5001).toBeLessThan(3);
+  expectNoErrors(pageErrors);
+});
