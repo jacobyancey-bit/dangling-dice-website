@@ -1,5 +1,58 @@
 # Results
 
+## Run 5: a development build with answer checks and a new photo reader, 2026-12-02 (not live yet)
+
+**Typed problems: 199 of 200 fully correct (99.5%).** Photos: **30 of 30 correct**, on a new 30-photo set.
+
+This run tested a build that isn't live. Until it ships, run 4 stays the figure to publish. The run used a local copy of the server with an empty cache. Standard persona. The build adds three things:
+- An automatic check that substitutes the answer back into the problem for one-variable equations and two-variable systems. It catches swapped pairs (the run 3 miss), arithmetic slips and kept extraneous roots. When a check fails, the retry is told which answer failed.
+- The factoring check now finds the factors even when a sentence comes before them. That's the gap that let run 4's T091 slip through.
+- Photos are read in two steps. A vision model (`mistral-small-3.1-24b-instruct`) copies down the problem, and the text model solves it, with the same checks as typed problems.
+
+| Topic | Correct |
+|---|---|
+| Arithmetic & order of operations | 12/12 |
+| Fractions, decimals & percents | 18/18 |
+| Linear equations | 20/20 |
+| Linear inequalities | 8/8 |
+| Systems of equations | 14/14 |
+| Exponents & radicals | 14/14 |
+| Polynomials | **11/12** |
+| Quadratic equations | 16/16 |
+| Rational equations | 6/6 |
+| Exponents & logarithms | 10/10 |
+| Functions & lines | 12/12 |
+| Geometry | 20/20 |
+| Word problems | 20/20 |
+| Calculus | 18/18 |
+
+The 6 answers from the app's offline worksheet library were correct. Model answers took a median of 13.1 s (slowest 30.5 s).
+
+**The one miss (T095):** `Factor x^2 - 10x + 25` was worked out correctly as `(x - 5)^2` in the steps. But the final answer came out as `$x - 5)^2$`, with the opening bracket lost and broken formatting. That's what a student reads, so it counts as wrong. T091, missed in run 4, was factored correctly this time.
+
+**Manual review: 5 overrides.**
+- 4 marked correct where the scorer couldn't read the format. Each is the right answer written as a sentence:
+  - T028: "The largest number is 0.625." (5/8)
+  - T091: "The factored form of 6x² + x − 2 is (2x − 1)(3x + 2)."
+  - T097: "The factored form … is (x + 3)(x² + 2)."
+  - T114: "No real solutions" for "how many".
+- T095 confirmed wrong.
+
+The overrides are in `results/run5-typed.overrides.csv`.
+
+**Photos (30 problems): 30 correct.** The photo set grew from 14 to 30 problems and now covers 13 of the 14 topics. Arithmetic & order of operations has no photo yet. The 16 new photos (P15–P30) are built the same way as the first 14: handwriting-style fonts on lined paper. They aren't real photos of handwriting. P11 is now drawn in a different font, because the new build script picks fonts by the symbols each one can draw. So P11 isn't the exact image earlier runs used.
+
+How the 30/30 was reached, on the same development build:
+- **Cycle 1 (old photo reader, `llama-3.2-11b-vision-instruct`): 26 of 30.** All 16 new photos were right. The misses:
+  - P01: misread `3/4 + 5/6`, answering `23/4`.
+  - P05: the factoring sign slip again. The new check caught it, but the retry didn't fix it.
+  - P13: misread the square root as an integral.
+  - P14: misread `2½ + 3⅔`, answering `2`.
+- **Cycle 2 (retries now name the answer that failed, plus clearer reading instructions): P05 fixed.** P01, P13 and P14 were still misread.
+- **Cycle 3 (new photo reader): 30 of 30, with no overrides.** Median 15.7 s, slowest 52.5 s.
+
+**Caveat on the photo score.** The new photo reader was chosen because it read P01, P13 and P14 correctly, and those photos are in the set it was then scored on. The 30/30 is therefore more optimistic than a score on photos not used to pick the model. A few new photos should be checked before treating it as the photo accuracy.
+
 ## Run 4: the current live version, 2026-12-01 (the figure to publish)
 
 **Typed problems: 199 of 200 fully correct (99.5%).** Photos: **10 of 14 correct.**
