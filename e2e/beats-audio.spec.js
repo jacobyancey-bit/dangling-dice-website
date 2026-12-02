@@ -10,6 +10,17 @@ const PIANO_C4 = fs.readFileSync(new URL('../apps/beats/public/samples/piano/C4.
 
 // Playwright's Windows WebKit build has no Web Audio at all (real Safari does)
 const hasWebAudio = (page) => page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext));
+/** Whether a plain audio context's clock runs: Firefox's doesn't on a machine with no sound device, such as a CI runner. */
+const audioClockRuns = (page) => page.evaluate(async () => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return false;
+  const ctx = new Ctx();
+  ctx.resume().catch(() => {});
+  for (let i = 0; i < 60 && ctx.currentTime === 0; i++) await new Promise((r) => setTimeout(r, 50));
+  const runs = ctx.currentTime > 0;
+  ctx.close();
+  return runs;
+});
 
 async function open(page) {
   await page.goto(SITES.beats + '/');
@@ -86,7 +97,7 @@ for (const [why, reply] of [
 // Target: under 1 ms. Runs with the main thread blocked now and then, as a real page's is.
 test('piano notes and drums are scheduled on the audio clock, within 1 ms', async ({ page, pageErrors }) => {
   await open(page);
-  test.skip(!(await hasWebAudio(page)), 'no Web Audio in this build');
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
   const r = await page.evaluate(async () => {
     const pt = window.projectTransport;
     // Wait until the sampled piano is loaded so one note is one source
@@ -145,7 +156,7 @@ test('piano notes and drums are scheduled on the audio clock, within 1 ms', asyn
 
 test('a take records the instruments and the quick pads as a WAV', async ({ page, pageErrors }) => {
   await open(page);
-  test.skip(!(await hasWebAudio(page)), 'no Web Audio in this build');
+  test.skip(!(await audioClockRuns(page)), 'no Web Audio, or no sound device');
   const take = await page.evaluate(async () => {
     let wav = null;
     const Orig = window.Blob;
