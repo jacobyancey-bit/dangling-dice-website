@@ -48,27 +48,24 @@ function showToast(message) {
   }, 3000);
 }
 
-// Community showcase is hidden unless the build sets SHOWCASE_ENABLED=true (see vite.config.js)
-const SHOWCASE_ENABLED = typeof __SHOWCASE_ENABLED__ !== 'undefined' && __SHOWCASE_ENABLED__;
+// Community showcase is hidden until it has at least SHOWCASE_MIN_ENTRIES published entries
+const SHOWCASE_MIN_ENTRIES = 3;
+let showcaseVisible = false;
 
 function switchDevSection(sectionId) {
-  if (sectionId === 'showcase' && !SHOWCASE_ENABLED) return;
+  if (sectionId === 'showcase' && !showcaseVisible) return;
   currentSection = sectionId;
 
   const sections = {
     apiStudio: document.getElementById('sectionApiStudio'),
     dataTypes: document.getElementById('sectionDataTypes'),
-    systemSim: document.getElementById('sectionSystemSim'),
-    showcase: SHOWCASE_ENABLED ? document.getElementById('showcase') : null,
-    billing: document.getElementById('sectionBilling'),
+    showcase: showcaseVisible ? document.getElementById('showcase') : null,
   };
 
   const buttons = {
     apiStudio: document.getElementById('hubApiStudioBtn'),
     dataTypes: document.getElementById('hubDataTypesBtn'),
-    systemSim: document.getElementById('hubSystemSimBtn'),
     showcase: document.getElementById('hubShowcaseBtn'),
-    billing: document.getElementById('hubBillingBtn'),
   };
 
   Object.entries(sections).forEach(([key, el]) => {
@@ -89,14 +86,16 @@ function switchDevSection(sectionId) {
 // ============================================================================
 function initApiStudio() {
   const select = document.getElementById('endpointSelect');
-  if (!select) return;
+  if (select) {
+    select.innerHTML = API_ENDPOINTS.map(
+      (ep) => `<option value="${ep.id}">[${ep.method}] ${ep.path} — ${ep.name}</option>`
+    ).join('');
 
-  select.innerHTML = API_ENDPOINTS.map(
-    (ep) => `<option value="${ep.id}">[${ep.method}] ${ep.path} — ${ep.name}</option>`
-  ).join('');
-
-  handleEndpointSelect(API_ENDPOINTS[0].id);
-  handleWebhookPreset(WEBHOOK_PRESETS[0].id);
+    handleEndpointSelect(API_ENDPOINTS[0].id);
+  }
+  if (document.getElementById('webhookSigDisplay')) {
+    handleWebhookPreset(WEBHOOK_PRESETS[0].id);
+  }
 }
 
 function handleEndpointSelect(endpointId) {
@@ -441,11 +440,13 @@ function initSystemSandbox() {
   renderHttpStatusMatrix();
   runCronTranslation();
   updateBucketUI();
-  // Animation ticker for token bucket
-  setInterval(() => {
-    tokenBucket.refill();
-    updateBucketUI();
-  }, 500);
+  if (document.getElementById('bucketWaterFill')) {
+    // Animation ticker for token bucket
+    setInterval(() => {
+      tokenBucket.refill();
+      updateBucketUI();
+    }, 500);
+  }
 }
 
 function handleBucketConfig() {
@@ -536,12 +537,32 @@ function renderHttpStatusMatrix() {
 // ============================================================================
 async function loadShowcase() {
   const grid = document.getElementById('showcaseGrid');
+  const tabBtn = document.getElementById('hubShowcaseBtn');
+  const section = document.getElementById('showcase');
   if (!grid) return;
+
+  const hideShowcase = () => {
+    showcaseVisible = false;
+    if (tabBtn) tabBtn.hidden = true;
+    if (section) section.hidden = true;
+    if (currentSection === 'showcase') switchDevSection('apiStudio');
+  };
 
   try {
     const res = await fetch('/api/showcase');
-    const apps = await res.json();
-    if (!Array.isArray(apps) || apps.length === 0) return;
+    if (!res.ok) {
+      hideShowcase();
+      return;
+    }
+    const payload = await res.json();
+    const apps = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
+    if (apps.length < SHOWCASE_MIN_ENTRIES) {
+      hideShowcase();
+      return;
+    }
+
+    showcaseVisible = true;
+    if (tabBtn) tabBtn.hidden = false;
 
     grid.innerHTML = apps
       .map(
@@ -561,7 +582,9 @@ async function loadShowcase() {
       `
       )
       .join('');
-  } catch (err) {}
+  } catch (err) {
+    hideShowcase();
+  }
 }
 
 // Only http(s) links from API data may become hrefs (blocks javascript: URLs in community submissions)
@@ -768,15 +791,6 @@ async function initBillingStudio() {
 
   // Handle post-checkout redirect return: #billingSuccess?session_id=...&key=...
   const hash = window.location.hash || '';
-  // Links to /#plans (e.g. from /limits) open the billing tab, which is hidden by default, both on
-  // page load and when the hash changes on this page
-  const openPlansFromHash = () => {
-    if (window.location.hash !== '#plans') return;
-    window.switchDevSection('billing');
-    document.getElementById('plans')?.scrollIntoView();
-  };
-  openPlansFromHash();
-  window.addEventListener('hashchange', openPlansFromHash);
   if (hash.includes('billingSuccess')) {
     showToast('Stripe payment confirmed. Your API key quota has been upgraded.');
     const params = new URLSearchParams(hash.split('?')[1] || '');
@@ -784,7 +798,7 @@ async function initBillingStudio() {
     if (upgradedKey) {
       localStorage.setItem('dds_developer_key', upgradedKey);
     }
-    window.switchDevSection('billing');
+    document.getElementById('pricing')?.scrollIntoView();
   }
 
   const keyToLookup = savedKey || (new URLSearchParams(window.location.search)).get('key');
@@ -852,8 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDataTypesStudio();
   initSystemSandbox();
   initBillingStudio();
-  if (SHOWCASE_ENABLED) {
-    document.querySelector('#hubShowcaseBtn')?.removeAttribute('hidden');
+  if (document.getElementById('showcaseGrid')) {
     loadShowcase();
     setupModal();
   }

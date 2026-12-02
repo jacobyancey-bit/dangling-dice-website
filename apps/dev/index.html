@@ -104,7 +104,7 @@
           <a class="btn" href="/openapi.json" target="_blank" rel="noopener noreferrer"><span data-icon="book-open"></span>OpenAPI spec<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
         <dl class="hero-stats">
-          <div class="hero-stat"><dt>Documented endpoints</dt><dd class="metric">%DDS_ENDPOINT_COUNT%</dd></div>
+          <div class="hero-stat"><dt><a href="/schema-benchmark">Schema benchmark (real JSON files)</a></dt><dd class="metric">220 / 220</dd></div>
           <div class="hero-stat"><dt>Main APIs</dt><dd class="metric">2</dd></div>
           <div class="hero-stat"><dt>Free tier</dt><dd class="metric">100 req/mo</dd></div>
         </dl>
@@ -122,42 +122,44 @@
         <div class="console-request mono" id="heroRequestLine">POST /v1/privacy/redact</div>
         <div class="console-meta">
           <span>Status <strong id="heroStatusCode" class="mono">—</strong></span>
-          <span>Latency <strong id="heroLatency" class="mono">—</strong></span>
+          <span>Round trip <strong id="heroLatency" class="mono">—</strong></span>
+          <span id="heroServerTimeWrap" hidden>Server time <strong id="heroServerTime" class="mono">—</strong></span>
         </div>
         <pre id="heroResponse" class="console-output" tabindex="0" aria-label="Response body">// Pick a preset and send a request.</pre>
         <div class="console-actions">
           <button type="button" id="heroSendBtn" class="btn btn-primary"><span data-icon="play"></span>Send request</button>
+          <button type="button" id="heroExpandBtn" class="btn btn-sm" aria-expanded="false" hidden>Show full response</button>
           <span class="muted small">Calls <span class="mono">api.dangling-dice-studios.com</span> with CORS.</span>
         </div>
+        <p class="muted small" data-data-handling-note="hero">Our API processes request bodies in memory and never logs or stores them. <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>.</p>
       </div>
     </section>
 
     <!-- Developer APIs on RapidAPI (moved from the homepage) -->
     <section id="rapidapi" class="container panel-section" aria-labelledby="rapidapiTitle">
-      <header class="section-head section-head-row">
-        <div>
-          <h2 class="section-title" id="rapidapiTitle">The APIs</h2>
-          <p class="muted">Both are also listed on RapidAPI with free and paid plans. Try them here first.</p>
-        </div>
-        <a href="https://rapidapi.com/user/JacobYancey-zSna1bjQ-" target="_blank" rel="noopener noreferrer" class="btn btn-sm">All APIs on RapidAPI<span class="sr-only"> (opens in a new tab)</span></a>
+      <header class="section-head">
+        <h2 class="section-title" id="rapidapiTitle">The APIs</h2>
+        <p class="muted">Both are also listed on RapidAPI with free and paid plans. Try them here first.</p>
       </header>
       <div class="engine-grid">
         <article class="card engine-card">
           <h3 class="tool-title">JSON &amp; SQL schema converter</h3>
           <p class="muted small">Generate TypeScript types, Zod validators and SQL table definitions from JSON or SQL input. <a href="/schema-benchmark">Tested on 220 real JSON files against quicktype</a>.</p>
           <div class="engine-actions">
-            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/schema-transformer-code-generator-and-db-api" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View on RapidAPI<span class="sr-only"> (JSON and SQL schema converter, opens in a new tab)</span></a>
-            <button type="button" class="btn btn-sm" onclick="openCloudSandbox('schema')"><span data-icon="play"></span>Test live</button>
-            <a href="/openapi-schema.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCloudSandbox('schema')"><span data-icon="play"></span>Test live</button>
+            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/schema-transformer-code-generator-and-db-api" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View on RapidAPI<span class="sr-only"> (JSON and SQL schema converter, opens in a new tab)</span></a>
+            <a href="/openapi-schema.json" class="btn btn-sm">OpenAPI spec</a>
           </div>
         </article>
-        <article class="card engine-card">
+        <article class="card engine-card" id="redactorApiCard">
           <h3 class="tool-title">Sensitive data &amp; log redactor</h3>
           <p class="muted small">Mask emails, SSNs, card numbers, phone numbers and secret keys in text and logs. <a href="/pii-benchmark">Tested on 100,000 documents against Microsoft Presidio</a>, including where it misses.</p>
+          <p class="muted small mono" data-redactor-example>Example: alex@example.com → [REDACTED_EMAIL], 4111-1111-1111-1111 → [REDACTED_CREDIT_CARD]</p>
+          <p class="muted small" data-data-handling-note="redactor">Our API processes request bodies in memory and never logs or stores them. <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>.</p>
           <div class="engine-actions">
-            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/data-privacy-pii-redactor-and-llm-guardrail-api" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View on RapidAPI<span class="sr-only"> (Sensitive data and log redactor, opens in a new tab)</span></a>
-            <button type="button" class="btn btn-sm" onclick="openCloudSandbox('privacy')"><span data-icon="play"></span>Test live</button>
-            <a href="/openapi-privacy.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCloudSandbox('privacy')"><span data-icon="play"></span>Test live</button>
+            <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/data-privacy-pii-redactor-and-llm-guardrail-api" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View on RapidAPI<span class="sr-only"> (Sensitive data and log redactor, opens in a new tab)</span></a>
+            <a href="/openapi-privacy.json" class="btn btn-sm">OpenAPI spec</a>
           </div>
         </article>
       </div>
@@ -189,6 +191,110 @@
       </div>
     </section>
 
+    <!-- ======================================================================
+         API PLANS & KEY BILLING (Stripe & RapidAPI parity)
+         ====================================================================== -->
+    <section id="pricing" class="container panel-section" aria-labelledby="pricingTitle">
+      <header class="section-head">
+        <h2 class="section-title" id="pricingTitle">API keys and plans</h2>
+        <p class="muted">Get a free key, or subscribe for higher limits. The same plans are available on RapidAPI.</p>
+      </header>
+
+      <div class="card subcard">
+        <h3 class="subcard-title"><span data-icon="key-round"></span>Manage or generate your API key</h3>
+        <div class="key-row">
+          <label class="sr-only" for="devKeyEmailInput">Developer email</label>
+          <input type="email" id="devKeyEmailInput" class="input" placeholder="Developer email (e.g. dev@example.com)" autocomplete="email" />
+          <button type="button" id="generateFreeKeyBtn" class="btn btn-primary" onclick="window.handleGenerateFreeKey()">
+            <span data-icon="plus"></span>Generate free key
+          </button>
+        </div>
+
+        <div id="keyDisplayBox" class="key-box" style="display: none;">
+          <div class="key-box-head">
+            <span class="readout-label">Active API key</span>
+            <span id="activeKeyTierBadge" class="tag tier-free">FREE TIER</span>
+            <span class="button-row push-right">
+              <button type="button" class="btn btn-sm" onclick="window.copyActiveKey()"><span data-icon="copy"></span>Copy key</button>
+              <button type="button" class="btn btn-sm" onclick="window.openStripeCustomerPortal()" title="Manage invoices, receipts, and subscription tier in Stripe Portal">
+                <span data-icon="settings"></span>Billing portal
+              </button>
+            </span>
+          </div>
+          <code id="activeKeyString" class="key-string">dds_live_...</code>
+          <div class="key-meta muted small">
+            <span id="keyQuotaUsage">Usage: 0 / 100 requests this month</span>
+            <span id="keyRateLimit">Burst: 60 req/min</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="plans" id="plans">
+        <article class="card plan">
+          <div class="plan-head">
+            <h3 class="plan-name">Free</h3>
+          </div>
+          <div class="plan-price"><span class="metric">$0</span> <span class="muted">/ month</span></div>
+          <p class="muted small">For sandbox testing, prototyping and personal learning projects.</p>
+          <ul class="checklist">
+            <li><strong>100 requests</strong> / month</li>
+            <li>60 requests / minute burst</li>
+            <li>Every /v1 endpoint</li>
+            <li>Commercial use: No</li>
+            <li>Over quota: refused until the 1st (UTC), never billed extra</li>
+            <li>Credit card required: No</li>
+          </ul>
+          <button type="button" class="btn plan-cta" disabled>Included by default</button>
+        </article>
+
+        <article class="card plan card-featured">
+          <div class="plan-head">
+            <h3 class="plan-name">Pro</h3>
+          </div>
+          <div class="plan-price"><span class="metric">$9.99</span> <span class="muted">/ month</span></div>
+          <p class="muted small">For bots and small production apps.</p>
+          <ul class="checklist">
+            <li><strong>5,000 requests</strong> / month</li>
+            <li>300 requests / minute burst</li>
+            <li>Every /v1 endpoint</li>
+            <li>Commercial use: Yes</li>
+            <li>Over quota: refused until the 1st (UTC), never billed extra</li>
+            <li>Credit card required: Yes (Stripe)</li>
+          </ul>
+          <button type="button" class="btn btn-primary plan-cta" onclick="window.handleStripeCheckout('pro')">Subscribe with Stripe ($9.99/mo)</button>
+        </article>
+
+        <article class="card plan">
+          <div class="plan-head">
+            <h3 class="plan-name">Ultra</h3>
+          </div>
+          <div class="plan-price"><span class="metric">$29.99</span> <span class="muted">/ month</span></div>
+          <p class="muted small">For higher-volume and commercial use.</p>
+          <ul class="checklist">
+            <li><strong>25,000 requests</strong> / month</li>
+            <li>1,200 requests / minute burst</li>
+            <li>Every /v1 endpoint</li>
+            <li>Commercial use: Yes</li>
+            <li>Over quota: refused until the 1st (UTC), never billed extra</li>
+            <li>Credit card required: Yes (Stripe)</li>
+          </ul>
+          <button type="button" class="btn plan-cta" onclick="window.handleStripeCheckout('ultra')">Subscribe with Stripe ($29.99/mo)</button>
+        </article>
+      </div>
+
+      <p class="muted small">Payments are handled by Stripe. Cancel any time from the billing portal. <a href="/limits">How the limits work and what we keep</a>.</p>
+
+      <div class="card subcard callout-row">
+        <div>
+          <h3 class="subcard-title"><span data-icon="globe"></span>Prefer RapidAPI?</h3>
+          <p class="muted small">Prefer consolidated billing? Subscribe on RapidAPI instead. RapidAPI sets and enforces the plans there, so see each listing for its limits.</p>
+        </div>
+        <a href="https://rapidapi.com/user/JacobYancey-zSna1bjQ-" target="_blank" rel="noopener noreferrer" class="btn">
+          Open on RapidAPI<span data-icon="external-link"></span><span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </section>
+
     <!-- Sandbox navigation -->
     <div class="container">
       <div class="tabs" id="sandboxes" role="tablist" aria-label="Developer sandboxes">
@@ -196,16 +302,10 @@
           <span data-icon="zap"></span>API studio
         </button>
         <button type="button" class="tab" id="hubDataTypesBtn" role="tab" aria-selected="false" aria-controls="sectionDataTypes" tabindex="-1" onclick="window.switchDevSection('dataTypes')">
-          <span data-icon="code"></span>Data &amp; types
-        </button>
-        <button type="button" class="tab" id="hubSystemSimBtn" role="tab" aria-selected="false" aria-controls="sectionSystemSim" tabindex="-1" onclick="window.switchDevSection('systemSim')">
-          <span data-icon="server"></span>System sandbox
+          <span data-icon="code"></span>Schema converter
         </button>
         <button hidden data-feature="showcase" type="button" class="tab" id="hubShowcaseBtn" role="tab" aria-selected="false" aria-controls="showcase" tabindex="-1" onclick="window.switchDevSection('showcase')">
           <span data-icon="trophy"></span>Community showcase
-        </button>
-        <button type="button" class="tab" id="hubBillingBtn" role="tab" aria-selected="false" aria-controls="sectionBilling" tabindex="-1" onclick="window.switchDevSection('billing')">
-          <span data-icon="credit-card"></span>API plans &amp; keys
         </button>
       </div>
     </div>
@@ -270,39 +370,10 @@
         </div>
         <pre id="codeSnippetPre" class="code-block" tabindex="0" aria-label="Generated code snippet"><code># Select endpoint to generate live code</code></pre>
       </div>
-
-      <div class="card subcard">
-        <div class="subcard-head">
-          <div>
-            <h3 class="subcard-title">Webhook tester &amp; HMAC-SHA256 inspector</h3>
-            <p class="muted small">Compute the <code>X-Signature-SHA256</code> header for a sample webhook so you can check your own verification code.</p>
-          </div>
-          <button type="button" class="btn" onclick="window.generateWebhookSignature()">Recompute signature</button>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label class="label" for="webhookEventSelect">Webhook event</label>
-            <select id="webhookEventSelect" class="select" onchange="window.handleWebhookPreset(this.value)">
-              <option value="order_created">order.completed (e-commerce checkout)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="label" for="webhookSecretInput">Signing secret (shared key)</label>
-            <input type="text" id="webhookSecretInput" class="input mono" value="whsec_example_not_a_real_secret" oninput="window.generateWebhookSignature()" />
-          </div>
-        </div>
-
-        <div class="readout">
-          <div class="readout-label">Computed signature header (X-Signature-SHA256)</div>
-          <div id="webhookSigDisplay" class="readout-value mono">sha256=computing...</div>
-        </div>
-
-      </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 2: DATA & TYPES STUDIO (JSON-to-types, regex, JWT)
+         SECTION 2: SCHEMA CONVERTER (JSON-to-types)
          ====================================================================== -->
     <section id="sectionDataTypes" class="container panel-section" role="tabpanel" aria-labelledby="hubDataTypesBtn" hidden>
       <header class="section-head">
@@ -331,221 +402,11 @@
           <pre id="converterOutputPre" class="pane-output" tabindex="0" aria-label="Generated model">// Strongly-typed model will appear here in real time...</pre>
         </div>
       </div>
-
-      <div class="card subcard">
-        <h3 class="subcard-title">Regex test bench &amp; ReDoS vulnerability scanner</h3>
-        <p class="muted small">Test pattern matches and capture groups, and catch catastrophic backtracking patterns that cause denial of service.</p>
-
-        <div class="grid-regex">
-          <div class="field">
-            <label class="label" for="regexPatternInput">Regular expression pattern</label>
-            <input type="text" id="regexPatternInput" class="input mono" value="([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})" oninput="window.runRegexEvaluation()" />
-          </div>
-          <div class="field">
-            <label class="label" for="regexFlagsInput">Flags</label>
-            <input type="text" id="regexFlagsInput" class="input mono" value="g" oninput="window.runRegexEvaluation()" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="label" for="regexTestString">Test string</label>
-          <textarea id="regexTestString" class="textarea mono" rows="3" oninput="window.runRegexEvaluation()">Customer contact: alex@example.com and support@example.org.</textarea>
-        </div>
-
-        <div id="regexRedosAlert" class="callout is-ok" role="status">ReDoS check: safe linear matching complexity O(n).</div>
-
-        <div id="regexMatchesOutput" class="readout readout-scroll mono" tabindex="0" aria-label="Regex matches">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <div class="card subcard">
-        <div class="subcard-head">
-          <h3 class="subcard-title">JWT decoder &amp; expiry inspector</h3>
-          <button type="button" class="btn" onclick="window.loadSampleJwtToken()">Load sample auth token</button>
-        </div>
-        <label class="sr-only" for="jwtInputArea">JWT token</label>
-        <textarea id="jwtInputArea" class="textarea mono" rows="3" placeholder="Paste an Authorization: Bearer JWT token (header.payload.signature)..." oninput="window.runJwtDecode()"></textarea>
-        <div id="jwtColorDisplay" class="jwt-grid">
-          <!-- Decoded header, payload, and signature rendered here -->
-        </div>
-      </div>
     </section>
 
-    <!-- ======================================================================
-         SECTION 3: SYSTEM SANDBOX (rate limiting, CRON, HTTP matrix)
-         ====================================================================== -->
-    <section id="sectionSystemSim" class="container panel-section" role="tabpanel" aria-labelledby="hubSystemSimBtn" hidden>
-      <header class="section-head">
-        <h2 class="section-title">Distributed systems simulators &amp; networking tools</h2>
-        <p class="muted">Visual tools for rate limiting algorithms, background CRON scheduling and HTTP status codes.</p>
-      </header>
-
-      <div class="card subcard">
-        <div class="subcard-head">
-          <h3 class="subcard-title">Token bucket rate limiter</h3>
-          <span class="tag">Same algorithm our API uses</span>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label class="label" for="bucketCapRange">Capacity (max burst): <span id="bucketCapDisplay" class="ink">10 tokens</span></label>
-            <input type="range" id="bucketCapRange" class="range" min="5" max="25" value="10" oninput="window.handleBucketConfig()" />
-          </div>
-          <div class="field">
-            <label class="label" for="bucketRateRange">Refill rate: <span id="bucketRateDisplay" class="ink">2 tokens / sec</span></label>
-            <input type="range" id="bucketRateRange" class="range" min="1" max="10" value="2" oninput="window.handleBucketConfig()" />
-          </div>
-        </div>
-
-        <div class="bucket" data-viz>
-          <div id="bucketWaterFill" class="bucket-fill" style="height: 100%;"></div>
-          <div id="bucketWaterLabel" class="bucket-label mono">10 / 10 Tokens</div>
-        </div>
-
-        <div class="button-row">
-          <button type="button" class="btn" onclick="window.triggerBucketRequest(1)">Send 1 request</button>
-          <button type="button" class="btn" onclick="window.triggerBucketRequest(5)">Burst 5 requests</button>
-          <button type="button" class="btn btn-primary" onclick="window.triggerBucketRequest(15)">Spike 15 requests (trigger 429)</button>
-        </div>
-
-        <div id="bucketLogConsole" class="readout readout-scroll mono" tabindex="0" aria-label="Rate limiter activity log" aria-live="polite">
-          // Activity log initialized. Ready for traffic bursts...
-        </div>
-      </div>
-
-      <div class="card subcard">
-        <h3 class="subcard-title">CRON expression builder &amp; plain-English translator</h3>
-        <p class="muted small">Build cron schedules for background workers (BullMQ, Celery, Lambda) and see upcoming run times.</p>
-
-        <div class="cron-row">
-          <label class="sr-only" for="cronExpressionInput">CRON expression</label>
-          <input type="text" id="cronExpressionInput" class="input mono cron-input" value="*/15 * * * *" oninput="window.runCronTranslation()" />
-          <div class="button-row">
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('* * * * *')">Every min</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('*/15 * * * *')">Every 15m</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('0 0 * * *')">Midnight</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('0 9 * * 1-5')">Weekdays 9am</button>
-            <button type="button" class="btn btn-sm" onclick="window.setCronPreset('0 0 1 * *')">Monthly 1st</button>
-          </div>
-        </div>
-
-        <div class="readout readout-featured">
-          <div class="readout-label">Plain-English schedule</div>
-          <div id="cronEnglishDesc" class="readout-value" aria-live="polite">Runs every 15 minutes</div>
-        </div>
-
-        <div class="readout-label">Next 5 run times</div>
-        <ul id="cronNextRunsList" class="run-list mono">
-          <!-- Populated dynamically -->
-        </ul>
-      </div>
-
-      <div class="card subcard">
-        <h3 class="subcard-title">HTTP status code &amp; header matrix</h3>
-        <p class="muted small">Concrete guidelines for when to return each status code and how to configure CORS and caching headers.</p>
-        <div id="httpStatusGrid" class="http-grid">
-          <!-- Populated dynamically via systemSimulators.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION 5: API PLANS & KEY BILLING (Stripe & RapidAPI parity)
-         ====================================================================== -->
-    <section id="sectionBilling" class="container panel-section" role="tabpanel" aria-labelledby="hubBillingBtn" hidden>
-      <header class="section-head">
-        <h2 class="section-title">API keys and plans</h2>
-        <p class="muted">Get a free key, or subscribe for higher limits. The same plans are available on RapidAPI.</p>
-      </header>
-
-      <div class="card subcard">
-        <h3 class="subcard-title"><span data-icon="key-round"></span>Manage or generate your API key</h3>
-        <div class="key-row">
-          <label class="sr-only" for="devKeyEmailInput">Developer email</label>
-          <input type="email" id="devKeyEmailInput" class="input" placeholder="Developer email (e.g. dev@example.com)" autocomplete="email" />
-          <button type="button" id="generateFreeKeyBtn" class="btn btn-primary" onclick="window.handleGenerateFreeKey()">
-            <span data-icon="plus"></span>Generate free key
-          </button>
-        </div>
-
-        <div id="keyDisplayBox" class="key-box" style="display: none;">
-          <div class="key-box-head">
-            <span class="readout-label">Active API key</span>
-            <span id="activeKeyTierBadge" class="tag tier-free">FREE TIER</span>
-            <span class="button-row push-right">
-              <button type="button" class="btn btn-sm" onclick="window.copyActiveKey()"><span data-icon="copy"></span>Copy key</button>
-              <button type="button" class="btn btn-sm" onclick="window.openStripeCustomerPortal()" title="Manage invoices, receipts, and subscription tier in Stripe Portal">
-                <span data-icon="settings"></span>Billing portal
-              </button>
-            </span>
-          </div>
-          <code id="activeKeyString" class="key-string">dds_live_...</code>
-          <div class="key-meta muted small">
-            <span id="keyQuotaUsage">Usage: 0 / 100 requests this month</span>
-            <span id="keyRateLimit">Burst: 60 req/min</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="plans" id="plans">
-        <article class="card plan">
-          <div class="plan-head">
-            <h3 class="plan-name">Free</h3>
-          </div>
-          <div class="plan-price"><span class="metric">$0</span> <span class="muted">/ month</span></div>
-          <p class="muted small">For sandbox testing, prototyping and personal learning projects.</p>
-          <ul class="checklist">
-            <li><strong>100 requests</strong> / month</li>
-            <li>60 requests / minute rate limit</li>
-            <li>Every /v1 endpoint</li>
-            <li>No credit card required</li>
-          </ul>
-          <button type="button" class="btn plan-cta" disabled>Included by default</button>
-        </article>
-
-        <article class="card plan card-featured">
-          <div class="plan-head">
-            <h3 class="plan-name">Pro</h3>
-          </div>
-          <div class="plan-price"><span class="metric">$9.99</span> <span class="muted">/ month</span></div>
-          <p class="muted small">For bots and small production apps.</p>
-          <ul class="checklist">
-            <li><strong>5,000 requests</strong> / month</li>
-            <li>300 requests / minute burst</li>
-            <li>Commercial rights &amp; bot integration</li>
-            <li>Over the quota: refused until the 1st, never billed extra</li>
-          </ul>
-          <button type="button" class="btn btn-primary plan-cta" onclick="window.handleStripeCheckout('pro')">Subscribe with Stripe ($9.99/mo)</button>
-        </article>
-
-        <article class="card plan">
-          <div class="plan-head">
-            <h3 class="plan-name">Ultra</h3>
-          </div>
-          <div class="plan-price"><span class="metric">$29.99</span> <span class="muted">/ month</span></div>
-          <p class="muted small">For higher-volume and commercial use.</p>
-          <ul class="checklist">
-            <li><strong>25,000 requests</strong> / month</li>
-            <li>1,200 requests / minute burst</li>
-            <li>Over the quota: refused until the 1st, never billed extra</li>
-          </ul>
-          <button type="button" class="btn plan-cta" onclick="window.handleStripeCheckout('ultra')">Subscribe with Stripe ($29.99/mo)</button>
-        </article>
-      </div>
-
-      <p class="muted small">Payments are handled by Stripe. Cancel any time from the billing portal. <a href="/limits">How the limits work and what we keep</a>.</p>
-
-      <div class="card subcard callout-row">
-        <div>
-          <h3 class="subcard-title"><span data-icon="globe"></span>Prefer RapidAPI?</h3>
-          <p class="muted small">Prefer consolidated billing? Subscribe on RapidAPI instead. RapidAPI sets and enforces the plans there, so see each listing for its limits.</p>
-        </div>
-        <a href="https://rapidapi.com/user/JacobYancey-zSna1bjQ-" target="_blank" rel="noopener noreferrer" class="btn">
-          Open on RapidAPI<span data-icon="external-link"></span><span class="sr-only"> (opens in a new tab)</span>
-        </a>
-      </div>
-    </section>
+    <div class="container">
+      <p class="muted small"><a href="/tools" id="moreToolsLink">More developer tools →</a> — regex &amp; ReDoS tester, JWT decoder, webhook HMAC signer, token bucket simulator, cron builder and HTTP status matrix.</p>
+    </div>
 
     <!-- Community developer showcase -->
     <section id="showcase" class="container panel-section" role="tabpanel" aria-labelledby="hubShowcaseBtn" hidden data-feature="showcase">
@@ -655,6 +516,7 @@
         <a href="/pii-benchmark">PII redactor accuracy</a>
         <a href="/schema-benchmark">Schema benchmark</a>
         <a href="/limits">API limits</a>
+        <a href="/tools">Developer tools</a>
         <a href="https://stats.uptimerobot.com/tdl3EugDJc" target="_blank" rel="noopener noreferrer">Status<span class="sr-only"> (opens in a new tab)</span></a>
         <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>
         <a href="https://dangling-dice-studios.com/terms">Terms</a>
