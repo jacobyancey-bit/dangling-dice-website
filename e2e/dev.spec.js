@@ -11,9 +11,15 @@ test('the hero status line comes from a real health check', async ({ page, pageE
 });
 
 test('Redact PII sends a request and the response hides the demo email', async ({ page, pageErrors }) => {
+  await expect(page.locator('.hero-stats')).toContainText('220 / 220');
+  await expect(page.locator('.hero-stats')).not.toContainText('Documented endpoints');
+  await expect(page.locator('.console-meta')).toContainText('Round trip');
+  await expect(page.locator('.console-meta')).not.toContainText('Latency');
   await page.locator('[data-hero-preset="privacy_redact"]').click();
   await page.locator('#heroSendBtn').click();
   await expect(page.locator('#heroStatusCode')).toHaveText('200');
+  await expect(page.locator('#heroServerTimeWrap')).toBeVisible();
+  await expect(page.locator('#heroServerTimeWrap')).toContainText('Server time');
   const out = await page.locator('#heroResponse').innerText();
   expect(out).not.toMatch(/[a-z0-9._-]+@example\.com/i);
   expectNoErrors(pageErrors);
