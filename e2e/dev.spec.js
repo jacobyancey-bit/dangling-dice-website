@@ -102,7 +102,7 @@ test('the redactor card and hero console state that request bodies are not logge
   for (const selector of ['[data-data-handling-note="hero"]', '[data-data-handling-note="redactor"]']) {
     const note = page.locator(selector);
     await expect(note).toBeVisible();
-    await expect(note).toContainText(/not logged or stored/i);
+    await expect(note).toContainText(/Our API processes request bodies in memory and never logs or stores them/i);
     await expect(note.locator('a[href="https://dangling-dice-studios.com/privacy"]')).toBeVisible();
   }
   expectNoErrors(pageErrors);
