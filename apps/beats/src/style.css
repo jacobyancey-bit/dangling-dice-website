@@ -218,36 +218,6 @@
 .dds .drum-grid-step.active-hit { color: var(--dds-ink-on-accent); font-weight: 700; }
 .dds .drum-grid-step.current { outline: 2px solid var(--dds-ink); outline-offset: -2px; }
 
-.dds .piano-roll { display: grid; gap: 3px; max-height: 340px; overflow: auto; padding-right: var(--dds-space-1); }
-.dds .piano-roll-row { display: flex; align-items: center; gap: 4px; height: 22px; min-width: 600px; }
-.dds .piano-roll-key-label {
-  width: 64px;
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: var(--dds-radius-tag);
-  font-family: var(--dds-font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-.dds .piano-roll-key-label.white-key { background: var(--dds-surface-subtle); color: var(--dds-ink); border: var(--dds-border); }
-.dds .piano-roll-key-label.black-key { background: var(--dds-canvas); color: var(--dds-ink-muted); border: var(--dds-border); }
-.dds .piano-roll-steps { display: flex; flex: 1; gap: 3px; height: 100%; }
-.dds .piano-roll-cell {
-  flex: 1;
-  min-width: 24px;
-  height: 100%;
-  border: var(--dds-border);
-  border-radius: 3px;
-  background: var(--dds-canvas);
-  cursor: pointer;
-}
-.dds .piano-roll-cell:hover { border-color: var(--dds-border-control); }
-.dds .piano-roll-cell.beat-start { border-left: 2px solid var(--dds-border-control); }
-.dds .piano-roll-cell.active-note { background: var(--dds-viz-2); border-color: var(--dds-viz-2); }
-.dds .piano-roll-cell.current { outline: 2px solid var(--dds-ink); outline-offset: -2px; }
 
 /* ---------- Recorded Take Shelf ---------- */
 .dds .recorded-take-shelf {

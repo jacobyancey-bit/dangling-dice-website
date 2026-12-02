@@ -248,7 +248,11 @@
             <span class="field-label" id="editorViewLabel">Editor</span>
             <div class="segmented" role="group" aria-labelledby="editorViewLabel">
               <button id="editorViewDrumsBtn" type="button" class="segment active" aria-pressed="true" onclick="window.switchEditorView('drums')">16-step drum grid</button>
-              <button id="editorViewPianoBtn" type="button" class="segment" aria-pressed="false" onclick="window.switchEditorView('piano')">MIDI piano roll</button>
+              <button id="editorViewPianoBtn" type="button" class="segment" aria-pressed="false" onclick="window.switchEditorView('piano')">Piano roll</button>
+              <button id="editorViewArrangeBtn" type="button" class="segment" aria-pressed="false" onclick="window.switchEditorView('arrange')">Arrangement</button>
+              <button id="editorViewMixerBtn" type="button" class="segment" aria-pressed="false" onclick="window.switchEditorView('mixer')">Mixer</button>
+              <button id="editorViewAutomationBtn" type="button" class="segment" aria-pressed="false" onclick="window.switchEditorView('automation')">Automation</button>
+              <button id="editorViewExportBtn" type="button" class="segment" aria-pressed="false" onclick="window.switchEditorView('export')">Export</button>
             </div>
           </div>
 
@@ -280,12 +284,8 @@
           </div>
         </div>
 
-        <!-- 2. MIDI piano roll -->
-        <div id="pianoRollSection" style="display: none;">
-          <div id="pianoRollRows" class="piano-roll">
-            <!-- Dynamically populated via main.js -->
-          </div>
-        </div>
+        <!-- 2. The other views, loaded when one is opened (src/ui/studio.js) -->
+        <div id="studioViewSection" style="display: none;"></div>
 
         <div class="sequencer-foot small muted">
           <span><strong class="ink">Live and step sync:</strong> play <kbd>Z</kbd>–<kbd>V</kbd> and <kbd>A</kbd>–<kbd>F</kbd> or the pads to overdub drums, <kbd>T</kbd>–<kbd>]</kbd> to overdub piano. Click any step to toggle it.</span>

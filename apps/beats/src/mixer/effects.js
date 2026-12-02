@@ -14,6 +14,7 @@ function tanhCurve(amount) {
 
 const ramp = (param, value, time) => param.setTargetAtTime(value, time, 0.01);
 
+// `params`: the settings that are an AudioParam as they are, so automation can draw on them directly
 export const EFFECTS = {
   eq: {
     name: 'EQ',
@@ -27,6 +28,7 @@ export const EFFECTS = {
       low.connect(mid).connect(high);
       return {
         input: low, output: high,
+        params: { low: low.gain, mid: mid.gain, midFreq: mid.frequency, high: high.gain },
         set(p, t) {
           ramp(low.gain, p.low, t);
           ramp(mid.gain, p.mid, t);
@@ -46,6 +48,7 @@ export const EFFECTS = {
       hp.connect(lp);
       return {
         input: hp, output: lp,
+        params: { cutoff: lp.frequency, resonance: lp.Q, highpass: hp.frequency },
         set(p, t) {
           ramp(lp.frequency, p.cutoff, t);
           ramp(lp.Q, p.resonance, t);
@@ -65,6 +68,7 @@ export const EFFECTS = {
       comp.connect(out);
       return {
         input: comp, output: out,
+        params: { threshold: comp.threshold, ratio: comp.ratio },
         set(p, t) {
           ramp(comp.threshold, p.threshold, t);
           ramp(comp.ratio, p.ratio, t);
@@ -92,6 +96,7 @@ export const EFFECTS = {
       let amount = null;
       return {
         input, output,
+        params: { tone: tone.frequency },
         set(p, t) {
           if (p.amount !== amount) shaper.curve = tanhCurve(p.amount);
           amount = p.amount;
@@ -127,6 +132,7 @@ export const EFFECTS = {
       input.connect(dry).connect(output);
       return {
         input, output,
+        params: { rate: lfo.frequency },
         set(p, t) {
           ramp(lfo.frequency, p.rate, t);
           depths.forEach(({ depth, sign }) => ramp(depth.gain, sign * p.depth * 0.005, t));

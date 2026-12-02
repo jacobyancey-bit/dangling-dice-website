@@ -43,18 +43,20 @@ class Externals {
     this.listeners.forEach((fn) => fn(id, state));
   }
 
+  /** The instrument's processor and options for any context (an offline render's, say). */
+  async prepare(id, ctx) {
+    const prefix = PREFIX.exec(id)[1];
+    this.modules.set(prefix, await PROVIDERS[prefix]());
+    return this.modules.get(prefix).load(id, ctx);
+  }
+
   /** Loads what the instrument needs. A failure can be retried by asking again a little later. */
   load(id, ctx) {
     if (!ctx?.audioWorklet) return Promise.reject(new Error('this browser has no AudioWorklet'));
     if (!this.jobs.has(id)) {
       if (Date.now() < this.retryAt.get(id)) return Promise.reject(new Error('failed a moment ago'));
       this.set(id, 'loading');
-      const job = (async () => {
-        const prefix = PREFIX.exec(id)[1];
-        const module = await PROVIDERS[prefix]();
-        this.modules.set(prefix, module);
-        return module.load(id, ctx);
-      })();
+      const job = this.prepare(id, ctx);
       this.jobs.set(id, job);
       job.then(() => this.set(id, 'ready'), (e) => {
         console.warn(`[instruments] ${id}: ${e.message}`);

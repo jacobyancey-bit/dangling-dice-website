@@ -71,6 +71,10 @@ class PackManager {
     return PACKS[instId] || null;
   }
 
+  drumFolder(soundKey) {
+    return DRUM_FOLDER.get(soundKey) || null;
+  }
+
   /** True while a pack instrument's first samples are on their way: nothing else is fetched for it. */
   isLoading(instId) {
     return this.state(instId)?.status === 'loading';
