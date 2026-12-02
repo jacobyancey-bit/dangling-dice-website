@@ -3,18 +3,12 @@
  * Phase 2: Delay/Reverb Timing, Sample Pitch/Tempo Shift, and Room Acoustic Modes.
  */
 
-// Global AudioContext for calculator audition ticks and tones
-let calcAudioCtx = null;
+import { instrumentEngine } from './instrumentEngine.js';
 
+// Test tones play straight to the speakers, not through the master bus: they shouldn't be coloured by
+// the compressor or end up in takes.
 function getCalcAudioContext() {
-  if (!calcAudioCtx) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    calcAudioCtx = new AudioCtx();
-  }
-  if (calcAudioCtx.state === 'suspended') {
-    calcAudioCtx.resume();
-  }
-  return calcAudioCtx;
+  return instrumentEngine.getAudioContext();
 }
 
 // -------------------------------------------------------------
@@ -102,46 +96,37 @@ export function calculateReverbTimings(bpm = 120) {
 /**
  * Audition a delay rhythm using Web Audio oscillator click ping
  */
-let delayPreviewInterval = null;
+let delayPreviewEvents = []; // scheduler ids
 export function auditionDelayTick(ms, repetitions = 4) {
   stopAuditionDelay();
   const ctx = getCalcAudioContext();
-  let count = 0;
+  if (!ctx) return;
 
-  const playClick = (isFirst) => {
+  const playClick = (isFirst, t) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(isFirst ? 880 : 440, ctx.currentTime);
+    osc.frequency.setValueAtTime(isFirst ? 880 : 440, t);
 
-    gain.gain.setValueAtTime(isFirst ? 0.25 : 0.15, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(isFirst ? 0.25 : 0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
 
-    osc.start();
-    osc.stop(ctx.currentTime + 0.09);
+    osc.start(t);
+    osc.stop(t + 0.09);
   };
 
-  playClick(true);
-  count++;
-
-  delayPreviewInterval = setInterval(() => {
-    if (count >= repetitions) {
-      stopAuditionDelay();
-      return;
-    }
-    playClick(false);
-    count++;
-  }, ms);
+  const start = ctx.currentTime;
+  for (let i = 0; i < repetitions; i++) {
+    delayPreviewEvents.push(instrumentEngine.scheduler.at(start + (i * ms) / 1000, (t) => playClick(i === 0, t)));
+  }
 }
 
 export function stopAuditionDelay() {
-  if (delayPreviewInterval) {
-    clearInterval(delayPreviewInterval);
-    delayPreviewInterval = null;
-  }
+  delayPreviewEvents.forEach((id) => instrumentEngine.scheduler.cancel(id));
+  delayPreviewEvents = [];
 }
 
 // -------------------------------------------------------------

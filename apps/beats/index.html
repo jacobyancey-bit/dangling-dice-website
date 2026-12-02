@@ -176,22 +176,22 @@
           <label for="masterInstrumentSelect" class="label">Studio instrument</label>
           <select id="masterInstrumentSelect" class="select" onchange="window.handleGlobalInstrumentChange(this.value)">
             <optgroup label="Guitars &amp; strings">
-              <option value="classical_guitar">Classical guitar (nylon)</option>
+              <option value="classical_guitar">Nylon guitar</option>
               <option value="steel_acoustic">Steel acoustic guitar</option>
-              <option value="electric_clean">Clean electric (Strat)</option>
-              <option value="rock_overdrive">Rock overdrive guitar</option>
-              <option value="palm_mute">Palm-muted rock chug</option>
-              <option value="mandolin">Mandolin (double-course)</option>
-              <option value="electric_bass">Electric bass (finger/slap)</option>
+              <option value="electric_clean">Clean electric guitar</option>
+              <option value="rock_overdrive">Overdriven guitar</option>
+              <option value="palm_mute">Muted electric guitar</option>
+              <option value="mandolin">Banjo</option>
+              <option value="electric_bass">Electric bass (finger)</option>
             </optgroup>
             <optgroup label="Pianos &amp; keyboards">
-              <option value="grand_piano" selected>Concert grand piano</option>
-              <option value="upright_piano">Vintage upright / saloon</option>
-              <option value="rhodes_mark1">Fender Rhodes Mark I</option>
-              <option value="wurlitzer_200a">Wurlitzer 200A electric</option>
-              <option value="harpsichord">Baroque harpsichord</option>
-              <option value="toy_piano">Toy / lofi glass piano</option>
-              <option value="church_organ">Cathedral pipe organ</option>
+              <option value="grand_piano" selected>Grand piano</option>
+              <option value="upright_piano">Honky-tonk piano</option>
+              <option value="rhodes_mark1">FM electric piano</option>
+              <option value="wurlitzer_200a">Electric piano 2 (General MIDI)</option>
+              <option value="harpsichord">Harpsichord</option>
+              <option value="toy_piano">Music box</option>
+              <option value="church_organ">Church organ</option>
             </optgroup>
           </select>
         </div>
@@ -429,22 +429,22 @@
             <label class="theory-ctrl-label" for="theoryInstrumentSelect">Instrument:</label>
             <select id="theoryInstrumentSelect" class="theory-select" onchange="window.handleGlobalInstrumentChange(this.value)">
               <optgroup label="Guitars &amp; Strings">
-                <option value="classical_guitar">Classical Guitar (Nylon)</option>
+                <option value="classical_guitar">Nylon guitar</option>
                 <option value="steel_acoustic">Steel Acoustic Guitar</option>
-                <option value="electric_clean">Clean Electric (Strat)</option>
-                <option value="rock_overdrive">Rock Overdrive Guitar</option>
-                <option value="palm_mute">Palm-Muted Rock Chug</option>
-                <option value="mandolin">Mandolin (Double-Course)</option>
-                <option value="electric_bass">Electric Bass (Finger/Slap)</option>
+                <option value="electric_clean">Clean electric guitar</option>
+                <option value="rock_overdrive">Overdriven guitar</option>
+                <option value="palm_mute">Muted electric guitar</option>
+                <option value="mandolin">Banjo</option>
+                <option value="electric_bass">Electric bass (finger)</option>
               </optgroup>
               <optgroup label="Pianos &amp; Keyboards">
-                <option value="grand_piano" selected>Concert Grand Piano</option>
-                <option value="upright_piano">Vintage Upright / Saloon</option>
-                <option value="rhodes_mark1">Fender Rhodes Mark I</option>
-                <option value="wurlitzer_200a">Wurlitzer 200A Electric</option>
-                <option value="harpsichord">Baroque Harpsichord</option>
-                <option value="toy_piano">Toy / Lofi Glass Piano</option>
-                <option value="church_organ">Cathedral Pipe Organ</option>
+                <option value="grand_piano" selected>Grand piano</option>
+                <option value="upright_piano">Honky-tonk piano</option>
+                <option value="rhodes_mark1">FM electric piano</option>
+                <option value="wurlitzer_200a">Electric piano 2 (General MIDI)</option>
+                <option value="harpsichord">Harpsichord</option>
+                <option value="toy_piano">Music box</option>
+                <option value="church_organ">Church organ</option>
               </optgroup>
             </select>
           </div>
@@ -884,22 +884,22 @@
               <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 <label for="samplerPresetSelect" style="font-size: 0.8rem; font-weight: 600; color: var(--dds-ink);">Instrument Sample:</label>
                 <select id="samplerPresetSelect" class="theory-select" style="font-weight: 600; max-width: 250px;" onchange="window.loadSamplerPreset(this.value)">
-                  <optgroup label="Pianos &amp; Keys">
+                  <optgroup label="Pianos &amp; Keys (synthesized)">
                     <option value="grand-piano" selected>Concert Grand Piano (C4)</option>
                     <option value="upright-piano">Vintage Upright Piano (C4)</option>
-                    <option value="rhodes-bell">Rhodes Bell Electric (C4)</option>
-                    <option value="harpsichord">Baroque Harpsichord (C4)</option>
-                    <option value="church-organ">Cathedral Pipe Organ (C4)</option>
+                    <option value="rhodes-bell">Electric Piano Bell (C4)</option>
+                    <option value="harpsichord">Harpsichord (C4)</option>
+                    <option value="church-organ">Pipe Organ (C4)</option>
                     <option value="kalimba">Lofi Kalimba (C4)</option>
                   </optgroup>
-                  <optgroup label="Guitars &amp; Strings">
+                  <optgroup label="Guitars &amp; Strings (synthesized)">
                     <option value="classical-guitar">Classical Guitar Nylon (E3)</option>
                     <option value="steel-acoustic">Steel Acoustic Guitar (E3)</option>
                     <option value="rock-overdrive">Rock Overdrive Guitar (E3)</option>
-                    <option value="mandolin">Acoustic Mandolin (G4)</option>
+                    <option value="mandolin">Mandolin (G4)</option>
                     <option value="electric-bass">Slap Electric Bass (E1)</option>
                   </optgroup>
-                  <optgroup label="Vocals &amp; Synth">
+                  <optgroup label="Vocals &amp; Synth (synthesized)">
                     <option value="vocal-chop">Vocal Ooh Formant (F3)</option>
                     <option value="808-sub">808 Sub Boom Drop (C1)</option>
                   </optgroup>
@@ -1020,9 +1020,9 @@
         <p class="muted">Free for your own beats and videos. Not for resale as a sample pack.</p>
         <p class="muted small">
           Where the sounds come from: the free loop and one-shots below are synthesized by our own script, not taken from
-          other sample packs. In the browser, the piano and guitar play the FluidR3 GM SoundFont by Frank Wen
+          other sample packs. In the browser, the pianos, keys, guitars and bass play the FluidR3 GM SoundFont by Frank Wen
           (<a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener noreferrer">CC BY 3.0<span class="sr-only"> (opens in a new tab)</span></a>),
-          as converted by Benjamin Gleitzman's midi-js-soundfonts. Every drum sound, acoustic and electronic, is
+          as converted by Benjamin Gleitzman's midi-js-soundfonts. The FM electric piano and every drum sound, acoustic and electronic, are
           synthesized by our own code.
         </p>
       </div>

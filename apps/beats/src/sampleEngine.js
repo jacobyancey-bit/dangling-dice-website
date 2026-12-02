@@ -9,7 +9,29 @@
  * ============================================================================
  */
 
+import { BUNDLED_NOTES, bundledNoteUrl } from './sampleManifest.js';
+
 const SOUNDFONT_BASE_URL = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM';
+
+// After a note fails to load, wait this long before asking for it again
+const RETRY_AFTER_MS = 60000;
+
+const ANCHOR_NOTES = [
+  'C2', 'E2', 'G2', 'B2',
+  'C3', 'E3', 'G3', 'B3',
+  'C4', 'E4', 'G4', 'B4',
+  'C5', 'E5', 'G5', 'B5',
+  'C6',
+];
+
+/** Fetches one audio file and decodes it. Throws when it is missing, isn't audio or won't decode. */
+export async function fetchAudio(ctx, url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  const type = res.headers.get('content-type') || '';
+  if (!/^(audio\/|application\/(ogg|octet-stream))/i.test(type)) throw new Error(`${type || 'no content type'} for ${url}`);
+  return ctx.decodeAudioData(await res.arrayBuffer());
+}
 
 export const NOTE_NAMES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -33,12 +55,11 @@ export function noteNameToMidiFlat(name) {
 }
 
 export const INSTRUMENT_SOUNDFONT_MAP = {
-  // Pianos & Keyboards
+  // Pianos & Keyboards (rhodes_mark1 is the FM electric piano, synthesized in instrumentEngine.js)
   grand_piano: 'acoustic_grand_piano-mp3',
   acoustic_grand: 'acoustic_grand_piano-mp3',
   piano: 'acoustic_grand_piano-mp3',
   upright_piano: 'honkytonk_piano-mp3',
-  rhodes_mark1: 'electric_piano_1-mp3',
   wurlitzer_200a: 'electric_piano_2-mp3',
   harpsichord: 'harpsichord-mp3',
   toy_piano: 'music_box-mp3',
@@ -96,6 +117,7 @@ class MultiSampleEngine {
     this.ctx = null;
     this.sampleCache = new Map(); // key -> AudioBuffer
     this.loadingPromises = new Map(); // key -> Promise
+    this.retryAt = new Map(); // key -> time (ms) before which a failed load isn't retried
     this.useRealSamples = true; // User preference toggle
     this.instrumentStatus = new Map(); // instId -> 'idle' | 'loading' | 'ready'
     this.statusListeners = new Set();
@@ -157,14 +179,8 @@ class MultiSampleEngine {
     if (this.instrumentStatus.get(instId) === 'ready') return;
     this.notifyStatus(instId, 'loading');
 
-    // Key multi-sample anchor notes: C2 to C6
-    const anchorNotes = [
-      'C2', 'E2', 'G2', 'B2',
-      'C3', 'E3', 'G3', 'B3',
-      'C4', 'E4', 'G4', 'B4',
-      'C5', 'E5', 'G5', 'B5',
-      'C6',
-    ];
+    // Spread across the keyboard: what's bundled, or every major third from C2 to C6 from the CDN
+    const anchorNotes = BUNDLED_NOTES[soundfont]?.notes || ANCHOR_NOTES;
 
     try {
       await Promise.allSettled(
@@ -195,10 +211,7 @@ class MultiSampleEngine {
     const promise = (async () => {
       try {
         const ctx = this.getAudioContext();
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const arrayBuf = await res.arrayBuffer();
-        const audioBuf = await ctx.decodeAudioData(arrayBuf);
+        const audioBuf = await fetchAudio(ctx, url);
         this.sampleCache.set(cacheKey, audioBuf);
         return audioBuf;
       } catch (err) {
@@ -217,46 +230,27 @@ class MultiSampleEngine {
     const cacheKey = `${soundfont}/${noteName}`;
     if (this.sampleCache.has(cacheKey)) return this.sampleCache.get(cacheKey);
     if (this.loadingPromises.has(cacheKey)) return this.loadingPromises.get(cacheKey);
+    if (Date.now() < (this.retryAt.get(cacheKey) || 0)) return null;
 
     const promise = (async () => {
+      // Our own copy when there is one, then the SoundFont CDN
+      const urls = [bundledNoteUrl(soundfont, noteName), `${SOUNDFONT_BASE_URL}/${soundfont}/${noteName}.mp3`].filter(Boolean);
       try {
         const ctx = this.getAudioContext();
-        let arrayBuf = null;
-
-        // 1. Try bundled local studio samples (offline / zero-latency / CSP-safe)
-        let localPath = null;
-        if (soundfont === 'acoustic_grand_piano-mp3') {
-          localPath = `/samples/piano/${noteName}.mp3`;
-        } else if (soundfont === 'acoustic_guitar_steel-mp3') {
-          localPath = `/samples/guitar/${noteName}.mp3`;
-        }
-
-        if (localPath) {
+        if (!ctx) return null;
+        for (const url of urls) {
           try {
-            const localRes = await fetch(localPath);
-            if (localRes.ok) {
-              arrayBuf = await localRes.arrayBuffer();
-            }
-          } catch (e) {
-            // fallback to CDN
+            const audioBuf = await fetchAudio(ctx, url);
+            audioBuf.rootMidi = noteNameToMidiFlat(noteName);
+            audioBuf.noteName = noteName;
+            this.sampleCache.set(cacheKey, audioBuf);
+            this.retryAt.delete(cacheKey);
+            return audioBuf;
+          } catch (err) {
+            console.warn(`[MultiSampleEngine] Couldn't load ${noteName}:`, err.message);
           }
         }
-
-        // 2. Fallback to Soundfont CDN
-        if (!arrayBuf) {
-          const url = `${SOUNDFONT_BASE_URL}/${soundfont}/${noteName}.mp3`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          arrayBuf = await res.arrayBuffer();
-        }
-
-        const audioBuf = await ctx.decodeAudioData(arrayBuf);
-        audioBuf.rootMidi = noteNameToMidiFlat(noteName);
-        audioBuf.noteName = noteName;
-        this.sampleCache.set(cacheKey, audioBuf);
-        return audioBuf;
-      } catch (err) {
-        console.warn(`[MultiSampleEngine] Note fetch notice for ${soundfont} ${noteName}:`, err.message);
+        this.retryAt.set(cacheKey, Date.now() + RETRY_AFTER_MS);
         return null;
       } finally {
         this.loadingPromises.delete(cacheKey);
