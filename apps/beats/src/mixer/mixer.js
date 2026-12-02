@@ -6,6 +6,7 @@
  */
 import { EFFECTS, effectParams } from './effects.js';
 import { isAudible } from '../project/model.js';
+import { automationValue } from '../project/timeline.js';
 
 /** Stereo impulse response: decaying noise, the same every time for a given length. */
 export function makeImpulse(ctx, seconds) {
@@ -84,16 +85,25 @@ class Strip {
       if (this.fresh) param.value = value;
       else param.setTargetAtTime(value, t, 0.01);
     };
-    this.chain(track.inserts).forEach((e, i) => this.inserts[i].node.set(effectParams(e), t));
-    set(this.fader.gain, audible ? track.volume : 0);
-    if (this.pan) set(this.pan.pan, track.pan);
-    set(this.reverb.gain, track.sends.reverb);
-    set(this.delay.gain, track.sends.delay);
+    // While it plays, automation owns what it draws on
+    const drawn = new Set(this.mixer.playing ? track.automation.filter((a) => a.points.length).map((a) => a.target) : []);
+    this.chain(track.inserts).forEach((e, i) => {
+      const { node } = this.inserts[i];
+      const params = effectParams(e);
+      for (const name of Object.keys(node.params || {})) if (drawn.has(`fx:${e.id}:${name}`)) params[name] = node.params[name].value;
+      node.set(params, t);
+    });
+    if (!drawn.has('volume') || !audible) set(this.fader.gain, audible ? track.volume : 0);
+    if (this.pan && !drawn.has('pan')) set(this.pan.pan, track.pan);
+    if (!drawn.has('reverb')) set(this.reverb.gain, track.sends.reverb);
+    if (!drawn.has('delay')) set(this.delay.gain, track.sends.delay);
     this.fresh = false;
   }
 
-  /** The parameter an automation target names: volume, pan, reverb, delay. */
+  /** The parameter an automation target names: volume, pan, reverb, delay, or fx:<insert id>:<setting>. */
   param(target) {
+    const [kind, id, name] = target.split(':');
+    if (kind === 'fx') return this.inserts.find((x) => x.key.startsWith(`${id}:`))?.node.params?.[name] || null;
     return { volume: this.fader.gain, pan: this.pan?.pan, reverb: this.reverb.gain, delay: this.delay.gain }[target] || null;
   }
 
@@ -108,6 +118,7 @@ export class Mixer {
   constructor(ctx, output) {
     this.ctx = ctx;
     this.output = output;
+    this.playing = false;
     this.strips = new Map(); // track id -> Strip
 
     this.reverbIn = ctx.createGain();
@@ -130,6 +141,26 @@ export class Mixer {
   strip(id) {
     if (!this.strips.has(id)) this.strips.set(id, new Strip(this));
     return this.strips.get(id);
+  }
+
+  /** Playback starting or stopping: afterwards the automated parameters go back to the faders. */
+  setPlaying(playing, project) {
+    this.playing = playing;
+    if (playing) return;
+    for (const track of project.tracks) {
+      for (const lane of track.automation) this.strip(track.id).param(lane.target)?.cancelScheduledValues(this.ctx.currentTime);
+    }
+    this.sync(project);
+  }
+
+  /** Draws each track's automation over one sixteenth that starts at `time`. */
+  automate(track, step, time, seconds) {
+    for (const lane of track.automation) {
+      const param = lane.points.length ? this.strip(track.id).param(lane.target) : null;
+      if (!param) continue;
+      param.setValueAtTime(automationValue(lane.points, step), time);
+      param.linearRampToValueAtTime(automationValue(lane.points, step + 1), time + seconds);
+    }
   }
 
   sync(project) {

@@ -171,7 +171,7 @@ describe('Euclidean rhythms (apps/beats/src/euclidean.js)', () => {
 
 describe('Beats project MIDI: every drum keeps its identity', () => {
   const tracksOf = (drums, piano = []) => parseMidi(buildProjectMidi({
-    bpm: 120, totalSteps: 64,
+    bpm: 120, loopBars: 4, song: { enabled: false }, swing: 0,
     tracks: [{ name: 'Piano', kind: 'instrument', notes: piano }, { name: 'Drums', kind: 'drums', notes: drums }],
   }));
 

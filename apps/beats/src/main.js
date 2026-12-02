@@ -2775,22 +2775,6 @@ const DRUM_GRID_ROWS = [
   { key: 'clap', name: 'Clap / Perc (V)', color: 'var(--dds-viz-5)' },
 ];
 
-const PIANO_ROLL_NOTES = [
-  { midi: 72, name: 'C5', isBlack: false },
-  { midi: 71, name: 'B4', isBlack: false },
-  { midi: 70, name: 'A#4', isBlack: true },
-  { midi: 69, name: 'A4', isBlack: false },
-  { midi: 68, name: 'G#4', isBlack: true },
-  { midi: 67, name: 'G4', isBlack: false },
-  { midi: 66, name: 'F#4', isBlack: true },
-  { midi: 65, name: 'F4', isBlack: false },
-  { midi: 64, name: 'E4', isBlack: false },
-  { midi: 63, name: 'D#4', isBlack: true },
-  { midi: 62, name: 'D4', isBlack: false },
-  { midi: 61, name: 'C#4', isBlack: true },
-  { midi: 60, name: 'C4', isBlack: false },
-];
-
 function renderDrumGrid() {
   const container = document.getElementById('drumGridRows');
   if (!container) return;
@@ -2840,68 +2824,22 @@ function toggleDrumGridStep(soundKey, stepIdx) {
 }
 window.toggleDrumGridStep = toggleDrumGridStep;
 
-function renderPianoRoll() {
-  const container = document.getElementById('pianoRollRows');
-  if (!container) return;
-
-  const barStartStep = editorActiveBar * 16;
-  let html = '';
-
-  PIANO_ROLL_NOTES.forEach((p) => {
-    html += `<div class="piano-roll-row">
-      <div class="piano-roll-key-label ${p.isBlack ? 'black-key' : 'white-key'}">
-        <span>${p.name}</span>
-        <span style="font-size: 0.6rem; opacity: 0.6;">${p.midi}</span>
-      </div>
-      <div class="piano-roll-steps">`;
-
-    for (let i = 0; i < 16; i++) {
-      const stepIdx = barStartStep + i;
-      const isNote = projectTransport.hasPianoNote(stepIdx, p.midi);
-      const isBeatStart = i % 4 === 0;
-
-      html += `<div 
-        class="piano-roll-cell ${isBeatStart ? 'beat-start' : ''} ${isNote ? 'active-note' : ''}" 
-        data-step="${stepIdx}" 
-        data-midi="${p.midi}"
-        onclick="window.togglePianoRollNote(${stepIdx}, ${p.midi})"
-        title="${p.name} (MIDI ${p.midi}) - Step ${i + 1}"
-      ></div>`;
-    }
-
-    html += `</div></div>`;
-  });
-
-  container.innerHTML = html;
-  updateActiveTrackEventCount();
-}
-
-function togglePianoRollNote(stepIdx, midi) {
-  projectTransport.togglePianoNote(stepIdx, midi);
-  renderPianoRoll();
-}
-window.togglePianoRollNote = togglePianoRollNote;
-
 function switchEditorView(view) {
   editorCurrentView = view;
-  const drumSec = document.getElementById('drumGridSection');
-  const pianoSec = document.getElementById('pianoRollSection');
-  const drumBtn = document.getElementById('editorViewDrumsBtn');
-  const pianoBtn = document.getElementById('editorViewPianoBtn');
-
-  if (view === 'drums') {
-    if (drumSec) drumSec.style.display = 'block';
-    if (pianoSec) pianoSec.style.display = 'none';
-    setPressed(drumBtn, true);
-    setPressed(pianoBtn, false);
-    renderDrumGrid();
-  } else {
-    if (drumSec) drumSec.style.display = 'none';
-    if (pianoSec) pianoSec.style.display = 'block';
-    setPressed(pianoBtn, true);
-    setPressed(drumBtn, false);
-    renderPianoRoll();
+  const drums = view === 'drums';
+  const section = document.getElementById('studioViewSection');
+  document.getElementById('drumGridSection').style.display = drums ? 'block' : 'none';
+  document.getElementById('editorBarSelectorWrap').style.display = drums ? '' : 'none';
+  section.style.display = drums ? 'none' : 'block';
+  for (const name of ['Drums', 'Piano', 'Arrange', 'Mixer', 'Automation', 'Export']) {
+    setPressed(document.getElementById(`editorView${name}Btn`), name.toLowerCase() === view);
   }
+  if (drums) renderDrumGrid();
+  import('./ui/studio.js')
+    .then((m) => {
+      if (editorCurrentView === view) m.show(drums ? null : view, section);
+    })
+    .catch(() => showToast("This view couldn't be loaded", 'error'));
   updateActiveTrackEventCount();
 }
 window.switchEditorView = switchEditorView;
@@ -2912,11 +2850,7 @@ function setEditorActiveBar(barIdx) {
     setPressed(btn, Number(btn.getAttribute('data-bar')) === editorActiveBar);
   });
 
-  if (editorCurrentView === 'drums') {
-    renderDrumGrid();
-  } else {
-    renderPianoRoll();
-  }
+  renderDrumGrid();
 }
 window.setEditorActiveBar = setEditorActiveBar;
 
@@ -2955,16 +2889,14 @@ window.toggleTrackMute = toggleTrackMute;
 
 function quantizeCurrentTrack() {
   projectTransport.quantizeTrack(projectTransport.armedTrack);
-  if (editorCurrentView === 'drums') renderDrumGrid();
-  else renderPianoRoll();
+  renderDrumGrid();
   showToast(`Quantized ${projectTransport.armedTrack} track to 1/16th grid`, 'success');
 }
 window.quantizeCurrentTrack = quantizeCurrentTrack;
 
 function clearCurrentTrack() {
   projectTransport.clearTrack(projectTransport.armedTrack);
-  if (editorCurrentView === 'drums') renderDrumGrid();
-  else renderPianoRoll();
+  renderDrumGrid();
   showToast(`Cleared ${projectTransport.armedTrack} track`, 'info');
 }
 window.clearCurrentTrack = clearCurrentTrack;
@@ -2996,8 +2928,6 @@ function initProjectTransportWireup() {
         document.querySelectorAll('.drum-grid-step.current').forEach((el) => el.classList.remove('current'));
         document.querySelectorAll(`.drum-grid-step[data-step="${stepIdx}"]`).forEach((el) => el.classList.add('current'));
 
-        document.querySelectorAll('.piano-roll-cell.current').forEach((el) => el.classList.remove('current'));
-        document.querySelectorAll(`.piano-roll-cell[data-step="${stepIdx}"]`).forEach((el) => el.classList.add('current'));
       }
     } else if (event === 'playState') {
       const playBtn = document.getElementById('projectPlayBtn');
@@ -3009,7 +2939,7 @@ function initProjectTransportWireup() {
           playBtn.innerHTML = `${icon('pause')}Pause`;
         } else {
           playBtn.innerHTML = `${icon('play')}Play`;
-          document.querySelectorAll('.drum-grid-step.current, .piano-roll-cell.current').forEach((el) => el.classList.remove('current'));
+          document.querySelectorAll('.drum-grid-step.current').forEach((el) => el.classList.remove('current'));
         }
       }
       if (recBtn && !data.isRecording) setPressed(recBtn, false);
@@ -3026,12 +2956,11 @@ function initProjectTransportWireup() {
       if (loopSelect) loopSelect.value = String(projectTransport.loopBars);
       updateBarSelectorButtons();
       renderDrumGrid();
-      renderPianoRoll();
     } else if (event === 'armedTrack') {
       const pianoBtn = document.getElementById('armPianoTrackBtn');
       const drumsBtn = document.getElementById('armDrumsTrackBtn');
       setPressed(pianoBtn, data.armedTrack === 'piano');
-      setPressed(drumsBtn, data.armedTrack !== 'piano');
+      setPressed(drumsBtn, data.armedTrack === 'drums');
     } else if (event === 'metronome') {
       const metroLabel = document.getElementById('projectMetroLabel');
       const metroBtn = document.getElementById('projectMetroBtn');
@@ -3054,7 +2983,6 @@ function initProjectTransportWireup() {
       }
     } else if (event === 'trackUpdated') {
       if (editorCurrentView === 'drums') renderDrumGrid();
-      else renderPianoRoll();
       updateActiveTrackEventCount();
     } else if (event === 'projectLoaded') {
       showSelectedInstrument(instrumentEngine.activeInstrumentId);
@@ -3066,7 +2994,6 @@ function initProjectTransportWireup() {
   });
 
   renderDrumGrid();
-  renderPianoRoll();
   updateBarSelectorButtons();
   updateActiveTrackEventCount();
 }
