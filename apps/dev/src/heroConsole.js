@@ -37,6 +37,8 @@ export function initHeroConsole() {
   const requestLine = document.getElementById('heroRequestLine');
   const codeEl = document.getElementById('heroStatusCode');
   const latencyEl = document.getElementById('heroLatency');
+  const serverTimeWrap = document.getElementById('heroServerTimeWrap');
+  const serverTimeEl = document.getElementById('heroServerTime');
   const output = document.getElementById('heroResponse');
   const sendBtn = document.getElementById('heroSendBtn');
   const presetBtns = [...document.querySelectorAll('[data-hero-preset]')];
@@ -53,6 +55,8 @@ export function initHeroConsole() {
     requestLine.textContent = `${preset.method} ${preset.path}`;
     codeEl.textContent = '—';
     latencyEl.textContent = '—';
+    if (serverTimeWrap) serverTimeWrap.hidden = true;
+    if (serverTimeEl) serverTimeEl.textContent = '—';
     setState(codeEl, null);
     output.textContent = preset.payload ? `// Request body\n${JSON.stringify(preset.payload, null, 2)}` : '// No request body (GET)';
   };
@@ -73,15 +77,30 @@ export function initHeroConsole() {
       const ms = Math.round(performance.now() - t0);
       const text = await res.text();
       let pretty = text;
-      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch { /* non-JSON body */ }
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+        pretty = JSON.stringify(parsed, null, 2);
+      } catch { /* non-JSON body */ }
       codeEl.textContent = String(res.status);
       setState(codeEl, res.ok ? 'is-ok' : 'is-error');
       latencyEl.textContent = `${ms} ms`;
+      if (serverTimeWrap && serverTimeEl) {
+        if (typeof parsed?.latencyMs === 'number') {
+          serverTimeEl.textContent = `${parsed.latencyMs} ms`;
+          serverTimeWrap.hidden = false;
+        } else {
+          serverTimeEl.textContent = '—';
+          serverTimeWrap.hidden = true;
+        }
+      }
       output.textContent = truncate(pretty); // textContent: response is data, never HTML
     } catch (err) {
       codeEl.textContent = 'ERR';
       setState(codeEl, 'is-error');
       latencyEl.textContent = `${Math.round(performance.now() - t0)} ms`;
+      if (serverTimeWrap) serverTimeWrap.hidden = true;
+      if (serverTimeEl) serverTimeEl.textContent = '—';
       output.textContent = `// Network or CORS error: ${err.message}`;
     } finally {
       inFlight = false;

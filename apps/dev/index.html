@@ -104,7 +104,7 @@
           <a class="btn" href="/openapi.json" target="_blank" rel="noopener noreferrer"><span data-icon="book-open"></span>OpenAPI spec<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
         <dl class="hero-stats">
-          <div class="hero-stat"><dt>Documented endpoints</dt><dd class="metric">%DDS_ENDPOINT_COUNT%</dd></div>
+          <div class="hero-stat"><dt><a href="/schema-benchmark">Schema benchmark</a></dt><dd class="metric">220 / 220</dd></div>
           <div class="hero-stat"><dt>Main APIs</dt><dd class="metric">2</dd></div>
           <div class="hero-stat"><dt>Free tier</dt><dd class="metric">100 req/mo</dd></div>
         </dl>
@@ -122,7 +122,8 @@
         <div class="console-request mono" id="heroRequestLine">POST /v1/privacy/redact</div>
         <div class="console-meta">
           <span>Status <strong id="heroStatusCode" class="mono">—</strong></span>
-          <span>Latency <strong id="heroLatency" class="mono">—</strong></span>
+          <span>Round trip <strong id="heroLatency" class="mono">—</strong></span>
+          <span id="heroServerTimeWrap" hidden>Server time <strong id="heroServerTime" class="mono">—</strong></span>
         </div>
         <pre id="heroResponse" class="console-output" tabindex="0" aria-label="Response body">// Pick a preset and send a request.</pre>
         <div class="console-actions">
