@@ -60,7 +60,6 @@ function switchDevSection(sectionId) {
     dataTypes: document.getElementById('sectionDataTypes'),
     systemSim: document.getElementById('sectionSystemSim'),
     showcase: SHOWCASE_ENABLED ? document.getElementById('showcase') : null,
-    billing: document.getElementById('sectionBilling'),
   };
 
   const buttons = {
@@ -68,7 +67,6 @@ function switchDevSection(sectionId) {
     dataTypes: document.getElementById('hubDataTypesBtn'),
     systemSim: document.getElementById('hubSystemSimBtn'),
     showcase: document.getElementById('hubShowcaseBtn'),
-    billing: document.getElementById('hubBillingBtn'),
   };
 
   Object.entries(sections).forEach(([key, el]) => {
@@ -768,15 +766,6 @@ async function initBillingStudio() {
 
   // Handle post-checkout redirect return: #billingSuccess?session_id=...&key=...
   const hash = window.location.hash || '';
-  // Links to /#plans (e.g. from /limits) open the billing tab, which is hidden by default, both on
-  // page load and when the hash changes on this page
-  const openPlansFromHash = () => {
-    if (window.location.hash !== '#plans') return;
-    window.switchDevSection('billing');
-    document.getElementById('plans')?.scrollIntoView();
-  };
-  openPlansFromHash();
-  window.addEventListener('hashchange', openPlansFromHash);
   if (hash.includes('billingSuccess')) {
     showToast('Stripe payment confirmed. Your API key quota has been upgraded.');
     const params = new URLSearchParams(hash.split('?')[1] || '');
@@ -784,7 +773,7 @@ async function initBillingStudio() {
     if (upgradedKey) {
       localStorage.setItem('dds_developer_key', upgradedKey);
     }
-    window.switchDevSection('billing');
+    document.getElementById('pricing')?.scrollIntoView();
   }
 
   const keyToLookup = savedKey || (new URLSearchParams(window.location.search)).get('key');

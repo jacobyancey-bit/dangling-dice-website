@@ -98,10 +98,18 @@ test('the redactor card and hero console state that request bodies are not logge
   expectNoErrors(pageErrors);
 });
 
-test('a link to /#plans opens the billing tab and shows the plans', async ({ page, pageErrors }) => {
-  await page.goto(SITES.dev + '/#plans');
-  await expect(page.locator('#sectionBilling')).toBeVisible();
-  await expect(page.locator('#plans')).toBeInViewport();
+test('pricing renders outside the tabs with #pricing anchor and Test live is primary on both API cards', async ({ page, pageErrors }) => {
+  await expect(page.locator('#hubBillingBtn')).toHaveCount(0);
+  await expect(page.locator('#pricing')).toBeVisible();
+  await expect(page.locator('#plans')).toBeVisible();
   await expect(page.locator('#plans')).not.toContainText('overage');
+  const cards = page.locator('#rapidapi .engine-card');
+  await expect(cards).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    await expect(cards.nth(i).getByRole('button', { name: /Test live/i })).toHaveClass(/btn-primary/);
+    await expect(cards.nth(i).getByRole('link', { name: /View on RapidAPI/i })).not.toHaveClass(/btn-primary/);
+  }
+  await page.goto(SITES.dev + '/#plans');
+  await expect(page.locator('#plans')).toBeInViewport();
   expectNoErrors(pageErrors);
 });
