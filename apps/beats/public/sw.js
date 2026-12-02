@@ -30,6 +30,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  // Instrument packs from the sounds host: src/engine/loader.js keeps its own copies
+  if (url.origin !== self.location.origin && url.pathname.startsWith('/packs/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(() => caches.match(request).then((hit) => hit || Response.error())));

@@ -176,14 +176,12 @@ class SamplerEngine {
       voice.gainNode.gain.setValueAtTime(voice.gainNode.gain.value, t);
       voice.gainNode.gain.exponentialRampToValueAtTime(0.0001, t + this.release);
 
-      setTimeout(() => {
-        try {
-          voice.source.stop();
-          voice.source.disconnect();
-          voice.filter.disconnect();
-          voice.gainNode.disconnect();
-        } catch (_) {}
-      }, (this.release + 0.05) * 1000);
+      voice.source.onended = () => {
+        voice.source.disconnect();
+        voice.filter.disconnect();
+        voice.gainNode.disconnect();
+      };
+      voice.source.stop(t + this.release + 0.05);
     } catch (_) {}
   }
 

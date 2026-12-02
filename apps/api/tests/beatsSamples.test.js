@@ -80,7 +80,7 @@ describe('Beats service worker', () => {
       match: async (req) => stored.get(req.url),
       put: async (req, res) => void stored.set(req.url, res),
     };
-    const self = { addEventListener: (type, fn) => (handlers[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } };
+    const self = { addEventListener: (type, fn) => (handlers[type] = fn), skipWaiting() {}, location: { origin: 'https://beats.example' }, clients: { claim: async () => {} } };
     const caches = {
       open: async () => cache,
       keys: async () => names,
@@ -128,5 +128,11 @@ describe('Beats service worker', () => {
     assert.equal(fetched, 1);
     await sw.get(pack);
     assert.equal(fetched, 1);
+  });
+
+  it('SW-04: leaves packs on the sounds host to the pack loader', async () => {
+    const sw = load({ response: mp3 });
+    await sw.get('https://sounds.example/packs/salamander/v1/opus/C4.ogg');
+    assert.equal(sw.stored.size, 0);
   });
 });
