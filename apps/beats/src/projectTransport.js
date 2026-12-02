@@ -171,6 +171,7 @@ class ProjectTransport {
   setBpm(newBpm) {
     const safe = Math.max(40, Math.min(260, Math.round(Number(newBpm) || 90)));
     this.bpm = safe;
+    this.syncMixer(); // the delay follows the tempo
     this.notify('bpm', { bpm: safe });
   }
 

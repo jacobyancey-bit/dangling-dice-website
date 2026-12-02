@@ -109,6 +109,8 @@
    page sideways on phones */
 .dds .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--dds-space-4); }
 
+/* Room for the project bar, which loads after the page (src/ui/) */
+.dds .project-bar { min-height: 44px; margin-bottom: var(--dds-space-3); }
 .dds .rack {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
