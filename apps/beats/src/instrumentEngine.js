@@ -394,6 +394,7 @@ export class InstrumentVoice {
     this.oscillators.forEach((osc) => {
       try { osc.stop(end); } catch (e) {}
     });
+    if (this.engine.isOffline) return; // the context goes as a whole
     // Frees the nodes once they're silent; a late timer changes nothing you can hear
     setTimeout(() => this.cleanup(), (end - this.ctx.currentTime) * 1000);
   }
@@ -1282,6 +1283,35 @@ class InstrumentEngine {
     this.masterOut.curve = softLimitCurve();
 
     this.masterGain.connect(this.compressor).connect(quarter).connect(this.masterOut).connect(ctx.destination);
+  }
+
+  /**
+   * This engine on an offline context: same instruments, samples and settings, its own voices. Notes are
+   * all scheduled before rendering starts, so releases are scheduled at once. Without `master`, it
+   * plays straight out.
+   */
+  offline(ctx, { master = true } = {}) {
+    const e = Object.create(this);
+    Object.assign(e, {
+      ctx, isOffline: true, masterGain: null, drumOutput: null, activeVoices: new Map(), choked: new Map(), targets: new Set(),
+      settings: { ...this.settings, sustainPedal: false },
+      scheduler: { at: (t, fn) => fn(t), cancel() {} },
+      getAudioContext: () => ctx,
+      admitVoice() {},
+      removeActiveVoice() {},
+      startVoice: (target, midiNote, velocity, t) => {
+        const id = e.instrumentOf(target);
+        if (!externals.is(id)) return new InstrumentVoice(ctx, midiNote, id, velocity, target.output, e.settings, e, t);
+        target.externalEvents ||= [];
+        return new ExternalVoice(e, { port: { postMessage: (m) => target.externalEvents.push(m) } }, midiNote, velocity, t);
+      },
+    });
+    e.setupMasterBus();
+    if (!master) {
+      e.masterGain.disconnect();
+      e.masterGain.connect(ctx.destination);
+    }
+    return e;
   }
 
   get drumOut() {

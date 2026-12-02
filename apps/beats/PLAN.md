@@ -1,6 +1,6 @@
 # Dangling Beats Studio: upgrade plan
 
-Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 in PR #34, Phase 2 in PR #35, Phase 2.5 in PR #36, Phase 5a in PR #37, Phase 3 in PR #38, Phase 4 in the next PR. Facts checked 2026-12-02 against the code, the live site and the source repositories.
+Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 in PR #34, Phase 2 in PR #35, Phase 2.5 in PR #36, Phase 5a in PR #37, Phase 3 in PR #38, Phase 4 in PR #39, Phase 5b–f in the next PR. Facts checked 2026-12-02 against the code, the live site and the source repositories.
 **Measured** = I ran it. **Read** = from the code. **Estimate** = not yet tested.
 
 ## 1. How it works today
