@@ -43,6 +43,23 @@ PHOTOS = [
     ("P12", "T197", ["lim       x² − 9", "x→3     ———————", "             x − 3"]),
     ("P13", "T083", ["Solve:  √(2x − 1) = x − 2"]),
     ("P14", "T017", [("frac", "1", "2", "2 ", "  +  "), ("frac", "2", "3", "3 ", "  =  ?")]),
+    # Expanded set (P15-P30): broader coverage across all 14 topics and edge cases
+    ("P15", "T014", [("frac", "7", "8", "", "  -  "), ("frac", "1", "3", "", "  =  ?")]),
+    ("P16", "T034", ["Solve for x:", "2x/3 + 5 = 11"]),
+    ("P17", "T052", ["Solve the inequality:", "−2x + 5 ≤ 13"]),
+    ("P18", "T060", ["Solve the system:", "x + y = 10", "x − y = 4"]),
+    ("P19", "T074", ["Simplify:", "√50 + √18"]),
+    ("P20", "T075", ["Evaluate:", "27^(2/3)"]),
+    ("P21", "T088", ["Multiply:", "(2x − 1)²"]),
+    ("P22", "T089", ["Factor:", "x² + 7x + 12"]),
+    ("P23", "T101", ["Solve:", "2x² − 5x − 3 = 0"]),
+    ("P24", "T116", ["Solve:", "(x + 1) / (x − 2) = 4"]),
+    ("P25", "T117", ["Solve:", "x/(x − 3) = 3/(x − 3) + 2"]),
+    ("P26", "T123", ["Solve:", "3^(x + 1) = 81"]),
+    ("P27", "T131", ["If f(x) = 3x² − 2x + 1,", "find f(−2)."]),
+    ("P28", "T132", ["Find the slope of the line", "through (2, 5) and (6, −3)."]),
+    ("P29", "T165", ["Maria is 4 years older than twice", "her brother's age. Their ages add", "up to 31. How old is Maria?"]),
+    ("P30", "T184", ["Find the derivative:", "f(x) = 4x³ − 5x² + 7x − 2"]),
 ]
 
 
@@ -105,8 +122,8 @@ def main():
     out = []
     for i, (pid, base, lines) in enumerate(PHOTOS):
         font = HAND[i % len(HAND)]
-        if any("√" in l for l in lines if isinstance(l, str)):
-            font = "comic.ttf"  # the only one of the three with a square root glyph
+        if any(any(ch in l for ch in "√≤≥³∫") for l in lines if isinstance(l, str)):
+            font = "comic.ttf"  # has square root, inequality, cube, and integral glyphs
         img = draw_photo(lines, font, rng)
         path = OUT / f"{pid}.jpg"
         img.save(path, "JPEG", quality=72)
@@ -120,8 +137,8 @@ def main():
             "font": font.rsplit(".", 1)[0],
             "route": "server-vision",
         })
-    meta = {"name": "Tutor Math Solver photo set", "version": 1, "count": len(out),
-            "note": "Handwriting-style renders of problems from problems.json; answers from its key."}
+    meta = {"name": "Tutor Calculator photo set", "version": 2, "count": len(out),
+            "note": "Handwriting-style renders of 30 problems from problems.json; answers from its key."}
     (HERE / "photos.json").write_text(json.dumps({"meta": meta, "problems": out}, indent=2, ensure_ascii=False) + "\n",
                                      encoding="utf-8")
     print(f"Wrote {len(out)} photos to {OUT} and photos.json")

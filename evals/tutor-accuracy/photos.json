@@ -1,9 +1,9 @@
 {
   "meta": {
-    "name": "Tutor Math Solver photo set",
-    "version": 1,
-    "count": 14,
-    "note": "Handwriting-style renders of problems from problems.json; answers from its key."
+    "name": "Tutor Calculator photo set",
+    "version": 2,
+    "count": 30,
+    "note": "Handwriting-style renders of 30 problems from problems.json; answers from its key."
   },
   "problems": [
     {
@@ -209,7 +209,7 @@
       "base_id": "T192",
       "prompt": "[photo of] Find the indefinite integral of 3x^2 + 4x - 5",
       "image": "photos/P11.jpg",
-      "font": "segoepr",
+      "font": "comic",
       "route": "server-vision"
     },
     {
@@ -268,6 +268,308 @@
       "prompt": "[photo of] What is 2 1/2 + 3 2/3? Give the answer as a mixed number.",
       "image": "photos/P14.jpg",
       "font": "segoepr",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Fractions, decimals & percents",
+      "source": "OpenStax Prealgebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "13/24",
+        "decimal": 0.5416666666666666
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P15",
+      "base_id": "T014",
+      "prompt": "[photo of] Subtract: 7/8 - 1/3",
+      "image": "photos/P15.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Linear equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "9",
+        "decimal": 9.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P16",
+      "base_id": "T034",
+      "prompt": "[photo of] Solve for x: 2x/3 + 5 = 11",
+      "image": "photos/P16.jpg",
+      "font": "Inkfree",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Linear inequalities",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "interval",
+      "answer": {
+        "sympy": "Interval(-4, oo)"
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P17",
+      "base_id": "T052",
+      "prompt": "[photo of] Solve the inequality -2x + 5 ≤ 13",
+      "image": "photos/P17.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Systems of equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "pair",
+      "answer": {
+        "sympy": [
+          "7",
+          "3"
+        ],
+        "decimal": [
+          7.0,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P18",
+      "base_id": "T060",
+      "prompt": "[photo of] Solve the system: x + y = 10 and x - y = 4",
+      "image": "photos/P18.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "8*sqrt(2)",
+        "decimal": 11.313708498984761
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P19",
+      "base_id": "T074",
+      "prompt": "[photo of] Simplify sqrt(50) + sqrt(18)",
+      "image": "photos/P19.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Exponents & radicals",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "9",
+        "decimal": 9.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P20",
+      "base_id": "T075",
+      "prompt": "[photo of] Evaluate 27^(2/3)",
+      "image": "photos/P20.jpg",
+      "font": "segoepr",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "expr",
+      "answer": {
+        "sympy": "4*x**2 - 4*x + 1"
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P21",
+      "base_id": "T088",
+      "prompt": "[photo of] Multiply (2x - 1)^2",
+      "image": "photos/P21.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Polynomials",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "factored",
+      "answer": {
+        "sympy": "(x + 3)*(x + 4)"
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P22",
+      "base_id": "T089",
+      "prompt": "[photo of] Factor x^2 + 7x + 12",
+      "image": "photos/P22.jpg",
+      "font": "Inkfree",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Quadratic equations",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "set",
+      "answer": {
+        "sympy": [
+          "-1/2",
+          "3"
+        ],
+        "decimal": [
+          -0.5,
+          3.0
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P23",
+      "base_id": "T101",
+      "prompt": "[photo of] Solve 2x^2 - 5x - 3 = 0",
+      "image": "photos/P23.jpg",
+      "font": "segoepr",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "3",
+        "decimal": 3.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P24",
+      "base_id": "T116",
+      "prompt": "[photo of] Solve (x + 1)/(x - 2) = 4",
+      "image": "photos/P24.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Rational equations",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "kind": "text",
+      "answer": {
+        "accept": [
+          "no solution",
+          "extraneous",
+          "empty set",
+          "∅",
+          "\\emptyset",
+          "\\varnothing"
+        ]
+      },
+      "tol": null,
+      "units": null,
+      "note": "x = 3 is excluded",
+      "id": "P25",
+      "base_id": "T117",
+      "prompt": "[photo of] Solve x/(x - 3) = 3/(x - 3) + 2",
+      "image": "photos/P25.jpg",
+      "font": "Inkfree",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Exponents & logarithms",
+      "source": "OpenStax Intermediate Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "3",
+        "decimal": 3.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P26",
+      "base_id": "T123",
+      "prompt": "[photo of] Solve 3^(x + 1) = 81",
+      "image": "photos/P26.jpg",
+      "font": "segoepr",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "17",
+        "decimal": 17.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P27",
+      "base_id": "T131",
+      "prompt": "[photo of] If f(x) = 3x^2 - 2x + 1, find f(-2).",
+      "image": "photos/P27.jpg",
+      "font": "comic",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Functions & lines",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "-2",
+        "decimal": -2.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P28",
+      "base_id": "T132",
+      "prompt": "[photo of] Find the slope of the line through (2, 5) and (6, -3).",
+      "image": "photos/P28.jpg",
+      "font": "Inkfree",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Word problems",
+      "source": "OpenStax Elementary Algebra 2e",
+      "kind": "number",
+      "answer": {
+        "sympy": "22",
+        "decimal": 22.0
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P29",
+      "base_id": "T165",
+      "prompt": "[photo of] Maria is 4 years older than twice her brother's age. Their ages add up to 31. How old is Maria?",
+      "image": "photos/P29.jpg",
+      "font": "segoepr",
+      "route": "server-vision"
+    },
+    {
+      "topic": "Calculus",
+      "source": "OpenStax Calculus Volume 1",
+      "kind": "expr",
+      "answer": {
+        "sympy": "12*x**2 - 10*x + 7"
+      },
+      "tol": null,
+      "units": null,
+      "note": null,
+      "id": "P30",
+      "base_id": "T184",
+      "prompt": "[photo of] Find the derivative of f(x) = 4x^3 - 5x^2 + 7x - 2",
+      "image": "photos/P30.jpg",
+      "font": "comic",
       "route": "server-vision"
     }
   ]
