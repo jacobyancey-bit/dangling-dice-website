@@ -7,6 +7,7 @@
 const PROVIDERS = {
   gm: () => import('./soundfont.js'),
   sf: () => import('./soundfont.js'),
+  syn: () => import('./synths.js'),
 };
 const PREFIX = /^([a-z]+):[\w-]{1,60}$/;
 let noteId = 1;

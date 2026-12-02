@@ -1,5 +1,6 @@
 /** "More instruments": the General MIDI bank, modelled synths, and presets from a visitor's own SoundFont file. */
 import { button, el } from './dom.js';
+import { list as synthList } from '../engine/synths.js';
 import { addPreset, listPresets, readFile } from '../engine/soundfont.js';
 import './studio.css';
 
@@ -23,17 +24,19 @@ function render(groups) {
   if (!ui.list.childElementCount) ui.list.append(el('p', { class: 'muted small' }, 'No instruments match.'));
 }
 
-let groups = [];
+const modelled = ['Modelled instruments', synthList().map(({ id, name }) => ({ name, detail: 'no download', choose: () => pick(id) }))];
+let groups = [modelled];
 
 async function load() {
   ui.status.textContent = 'Loading the list…';
+  render(groups);
   try {
     const byGroup = new Map();
     for (const p of await listPresets()) {
       if (!byGroup.has(p.group)) byGroup.set(p.group, []);
       byGroup.get(p.group).push({ name: p.name, detail: `${Math.max(1, Math.round(p.bytes / 1024))} KB`, choose: () => pick(`gm:${p.id}`) });
     }
-    groups = [...byGroup];
+    groups = [modelled, ...byGroup];
     ui.status.textContent = 'General MIDI sounds: MuseScore_General (MIT). Each one downloads when you pick it.';
   } catch {
     ui.status.textContent = "The General MIDI list couldn't be loaded. Try again later, or open a SoundFont file.";
@@ -86,5 +89,5 @@ export function pickInstrument(callback) {
   if (!dialog) build();
   done = callback;
   dialog.showModal();
-  if (!groups.length) load();
+  if (groups.length === 1) load();
 }
