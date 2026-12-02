@@ -1,6 +1,6 @@
 # Dangling Beats Studio: upgrade plan
 
-Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 in PR #34, Phase 2 in PR #35, Phase 2.5 in PR #36, Phase 5a in PR #37, Phase 3 in PR #38, Phase 4 in PR #39, Phase 5b–f in the next PR. Facts checked 2026-12-02 against the code, the live site and the source repositories.
+Status: approved 2026-12-02; Phase 0 in PR #33, Phase 1 in PR #34, Phase 2 in PR #35, Phase 2.5 in PR #36, Phase 5a in PR #37, Phase 3 in PR #38, Phase 4 in PR #39, Phase 5b–f in PR #40, Phase 6 waiting for an owner decision (section 3, WAM rows). Facts checked 2026-12-02 against the code, the live site and the source repositories.
 **Measured** = I ran it. **Read** = from the code. **Estimate** = not yet tested.
 
 ## 1. How it works today
@@ -50,7 +50,8 @@ First load, gzipped (**measured**): JS 84 KB, CSS 10 KB, HTML 17 KB. Then up to 
 | GeneralUser GS 2.0.3 | Free for software, but its author can't confirm every sample's origin and warns about commercial use | Not the default |
 | MuseScore_General 0.2 | MIT (`MuseScore_General_License.md`, read in full). Its piano is the Splendid Grand below; its trumpet and Synth Bass 2 samples name no author | Use, without those presets |
 | spessasynth_core 4.4.15 | Apache-2.0 | Use, in our own worklet: spessasynth_lib starts notes only at 128-sample block edges |
-| WAM sdk / api | sdk declares MIT in package.json, api declares nothing; neither repo has a LICENSE file. Ask or check before use | Phase 6 |
+| WAM sdk 0.0.12 / api 2.0.0-alpha.6 | Both declare MIT in package.json; neither repo has a LICENSE file. sdk also contains `RingBuffer.js` with an MPL-2.0 licence file | Phase 6: owner decides |
+| wam-examples (plugins) | Repo LICENSE is MIT, but livegain, pingpongdelay and quadrafuzz say UNLICENSED and csoundPitchShifter says LGPL. synth101 says MIT | Phase 6: owner decides, plugin by plugin |
 | WAM-Studio | MIT | Reference |
 | faustwasm | LGPL-2.1 | Not needed: Phase 4 is plain worklets |
 
