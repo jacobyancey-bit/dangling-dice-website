@@ -36,7 +36,7 @@ const PARTNER_DIRECTORY = {
     featured: true,
   },
   calculator: {
-    name: 'Tutor Math Solver on Google Play',
+    name: 'Tutor Calculator on Google Play',
     targetUrl: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator',
     category: 'Mobile Apps',
     description: 'Smart Android math solver with step-by-step explanations, graphing, and camera OCR scanning.',

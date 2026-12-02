@@ -76,7 +76,7 @@ export function renderShell(site, { landmark = false } = {}) {
     </nav>
     <div class="dds-shell-actions">
       <span id="ddsShellStaffSlot" class="dds-shell-staff-slot"></span>
-      <a class="dds-shell-cta" href="${esc(current.cta.href)}"${ext(current.cta)}>${esc(current.cta.label)}${current.cta.external ? '<span class="dds-sr-only">: Tutor Math Solver on Google Play (opens in a new tab)</span>' : ''}</a>
+      <a class="dds-shell-cta" href="${esc(current.cta.href)}"${ext(current.cta)}>${esc(current.cta.label)}${current.cta.external ? '<span class="dds-sr-only">: Tutor Calculator on Google Play (opens in a new tab)</span>' : ''}</a>
       <button type="button" class="dds-shell-icon-btn dds-shell-menu-btn" aria-expanded="false" aria-controls="ddsShellMobileMenu" aria-label="Open menu">${icon('menu')}</button>
     </div>
   </div>

@@ -17,7 +17,7 @@
     "dev:dev": "npm run dev --workspace=apps/dev",
     "dev:games": "npm run dev --workspace=apps/games",
     "seed": "npm run seed --workspace=apps/api",
-    "test": "npm run test --workspace=apps/api && node scripts/lint-copy.js && node scripts/lint-design.js && node scripts/build-shell.js --check && node scripts/build-headphone-pages.js --check && node scripts/build-math-pages.js --check",
+    "test": "npm run test --workspace=apps/api && node scripts/lint-copy.js && node scripts/lint-design.js && node scripts/build-shell.js --check && node scripts/build-headphone-pages.js --check && node scripts/build-math-pages.js --check && node scripts/build-play-rating.js --check",
     "test:smoke": "node apps/api/tests/smokescreen.test.js",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:run": "playwright test",
@@ -37,7 +37,8 @@
     "build:icons": "node scripts/build-icons.js",
     "build:shell": "node scripts/build-shell.js",
     "build:headphones": "node scripts/build-headphone-pages.js",
-    "build:math": "node scripts/build-math-pages.js"
+    "build:math": "node scripts/build-math-pages.js",
+    "build:rating": "node scripts/build-play-rating.js"
   },
   "keywords": [
     "dangling-dice-studios",
