@@ -170,7 +170,10 @@ describe('Euclidean rhythms (apps/beats/src/euclidean.js)', () => {
 });
 
 describe('Beats project MIDI: every drum keeps its identity', () => {
-  const tracksOf = (drums, piano = []) => parseMidi(buildProjectMidi({ bpm: 120, totalSteps: 64, drums, piano }));
+  const tracksOf = (drums, piano = []) => parseMidi(buildProjectMidi({
+    bpm: 120, totalSteps: 64,
+    tracks: [{ name: 'Piano', kind: 'instrument', notes: piano }, { name: 'Drums', kind: 'drums', notes: drums }],
+  }));
 
   it('MIDI-07: every pad of every kit, and every sampled drum, is in the General MIDI map', () => {
     const sounds = Object.values(DRUM_KITS).flatMap((kit) => Object.values(kit.pads).map((p) => p.sound));

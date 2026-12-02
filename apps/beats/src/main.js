@@ -3069,7 +3069,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
-    instrumentEngine.setInstrument(instrumentEngine.activeInstrumentId); // loads its samples
+    instrumentEngine.unlocked = true;
+    instrumentEngine.preload(instrumentEngine.activeInstrumentId);
+    projectTransport.syncMixer(); // loads the tracks' own instruments
     sampleEngine.preloadAcousticDrums();
   };
   window.addEventListener('click', unlockAudio, { once: true });
