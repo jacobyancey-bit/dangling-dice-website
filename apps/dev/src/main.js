@@ -48,17 +48,18 @@ function showToast(message) {
   }, 3000);
 }
 
-// Community showcase is hidden unless the build sets SHOWCASE_ENABLED=true (see vite.config.js)
-const SHOWCASE_ENABLED = typeof __SHOWCASE_ENABLED__ !== 'undefined' && __SHOWCASE_ENABLED__;
+// Community showcase is hidden until it has at least SHOWCASE_MIN_ENTRIES published entries
+const SHOWCASE_MIN_ENTRIES = 3;
+let showcaseVisible = false;
 
 function switchDevSection(sectionId) {
-  if (sectionId === 'showcase' && !SHOWCASE_ENABLED) return;
+  if (sectionId === 'showcase' && !showcaseVisible) return;
   currentSection = sectionId;
 
   const sections = {
     apiStudio: document.getElementById('sectionApiStudio'),
     dataTypes: document.getElementById('sectionDataTypes'),
-    showcase: SHOWCASE_ENABLED ? document.getElementById('showcase') : null,
+    showcase: showcaseVisible ? document.getElementById('showcase') : null,
   };
 
   const buttons = {
@@ -536,12 +537,32 @@ function renderHttpStatusMatrix() {
 // ============================================================================
 async function loadShowcase() {
   const grid = document.getElementById('showcaseGrid');
+  const tabBtn = document.getElementById('hubShowcaseBtn');
+  const section = document.getElementById('showcase');
   if (!grid) return;
+
+  const hideShowcase = () => {
+    showcaseVisible = false;
+    if (tabBtn) tabBtn.hidden = true;
+    if (section) section.hidden = true;
+    if (currentSection === 'showcase') switchDevSection('apiStudio');
+  };
 
   try {
     const res = await fetch('/api/showcase');
-    const apps = await res.json();
-    if (!Array.isArray(apps) || apps.length === 0) return;
+    if (!res.ok) {
+      hideShowcase();
+      return;
+    }
+    const payload = await res.json();
+    const apps = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
+    if (apps.length < SHOWCASE_MIN_ENTRIES) {
+      hideShowcase();
+      return;
+    }
+
+    showcaseVisible = true;
+    if (tabBtn) tabBtn.hidden = false;
 
     grid.innerHTML = apps
       .map(
@@ -561,7 +582,9 @@ async function loadShowcase() {
       `
       )
       .join('');
-  } catch (err) {}
+  } catch (err) {
+    hideShowcase();
+  }
 }
 
 // Only http(s) links from API data may become hrefs (blocks javascript: URLs in community submissions)
@@ -843,8 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDataTypesStudio();
   initSystemSandbox();
   initBillingStudio();
-  if (SHOWCASE_ENABLED) {
-    document.querySelector('#hubShowcaseBtn')?.removeAttribute('hidden');
+  if (document.getElementById('showcaseGrid')) {
     loadShowcase();
     setupModal();
   }
