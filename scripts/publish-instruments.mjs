@@ -55,7 +55,7 @@ for (const id of fs.readdirSync(OUT).filter((d) => !wanted.length || wanted.incl
     const dir = path.join(OUT, id, version);
     const prefix = `packs/${id}/${version}`;
     const files = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
-      .map((d) => path.relative(dir, path.join(d.parentPath, d.name)).replaceAll('\', '/'));
+      .map((d) => path.relative(dir, path.join(d.parentPath, d.name)).replaceAll('\\', '/'));
     const manifest = files.includes('manifest.json') ? fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8') : null;
     if (manifest) {
       try {
