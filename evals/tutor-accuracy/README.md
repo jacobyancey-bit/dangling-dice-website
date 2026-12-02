@@ -10,7 +10,7 @@ This directory holds 200 math problems with a computed answer key, a runner that
 | `score.py` | Grades a run, prints the summary, and writes `<run>.scored.json` plus `<run>.review.csv` |
 | `mock_server.py` | A fake Tutor that answers from the key, for checking the harness. A dry run must score 100% |
 | `test_score.py` | Unit tests for the scorer, using realistic right and wrong answers, including formats the Tutor actually produced |
-| `build_photos.py` / `photos/` / `photos.json` | 14 problems from the set drawn as handwritten photos, for the Tutor's photo path. Each reuses its text problem's answer key |
+| `build_photos.py` / `photos/` / `photos.json` | 30 problems from the set drawn as handwritten photos, for the Tutor's photo path. Each reuses its text problem's answer key |
 
 ## The problems
 
