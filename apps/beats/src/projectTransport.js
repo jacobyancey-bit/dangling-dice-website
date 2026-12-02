@@ -10,6 +10,7 @@ import { instrumentEngine } from './instrumentEngine.js';
 import { downloadMidiFile } from './theoryEngine.js';
 import { buildProjectMidi } from './projectMidi.js';
 import { createProject, createTrack, isAudible, normalizeProject, swingOffset, MAX_NOTES, MAX_TRACKS } from './project/model.js';
+import { patternStep, playSteps } from './project/timeline.js';
 import { Mixer } from './mixer/mixer.js';
 
 class ProjectTransport {
@@ -24,6 +25,7 @@ class ProjectTransport {
 
     this.project = createProject();
     this.mixer = null; // built with the audio context
+    this.startStep = 0; // where playback begins
     this.voices = new Map(); // track id -> its engine target
 
     // High-precision Web Audio Lookahead Scheduling state
@@ -73,7 +75,7 @@ class ProjectTransport {
   /** Replaces the whole project (a load, or an undo). */
   loadProject(data) {
     this.project = normalizeProject(data);
-    if (this.current16thStep >= this.totalSteps) this.current16thStep = 0;
+    if (this.current16thStep >= this.playSteps) this.current16thStep = 0;
     instrumentEngine.setInstrument(this.project.instrument);
     this.syncMixer();
     this.notify('bpm', { bpm: this.bpm });
@@ -147,6 +149,11 @@ class ProjectTransport {
     return this.loopBars * 16;
   }
 
+  /** Steps until playback starts over: the loop, or the song. */
+  get playSteps() {
+    return playSteps(this.project);
+  }
+
   get secondsPer16th() {
     return 60.0 / this.bpm / 4.0;
   }
@@ -181,7 +188,7 @@ class ProjectTransport {
     const valid = [1, 2, 4, 8, 16].includes(Number(bars)) ? Number(bars) : 4;
     this.loopBars = valid;
     // Constrain steps within new loop boundary
-    if (this.current16thStep >= this.totalSteps) {
+    if (this.current16thStep >= this.playSteps) {
       this.current16thStep = 0;
     }
     this.notify('loopBars', { loopBars: valid, totalSteps: this.totalSteps });
@@ -226,7 +233,8 @@ class ProjectTransport {
       this.isCountIn = false;
     }
 
-    this.current16thStep = 0;
+    this.current16thStep = this.startStep < this.playSteps ? this.startStep : 0;
+    this.mixer.setPlaying(true, this.project);
     this.next16thNoteTime = ctx.currentTime + 0.05;
 
     this.schedulerTimer = setInterval(() => this.schedulerLoop(), this.lookaheadMs);
@@ -248,6 +256,7 @@ class ProjectTransport {
     }
     this.current16thStep = 0;
     this.countInStep = 0;
+    this.mixer?.setPlaying(false, this.project);
     this.notify('playState', { isPlaying: false, isRecording: false, isCountIn: false, currentStep: 0 });
   }
 
@@ -299,14 +308,14 @@ class ProjectTransport {
     // 1 bar count-in = 16 sixteenths
     if (this.countInStep >= this.countInBars * 16) {
       this.isCountIn = false;
-      this.current16thStep = 0;
+      this.current16thStep = this.startStep < this.playSteps ? this.startStep : 0;
       this.notify('countInFinished', {});
     }
   }
 
   advance16th() {
     this.next16thNoteTime += this.secondsPer16th;
-    this.current16thStep = (this.current16thStep + 1) % this.totalSteps;
+    this.current16thStep = (this.current16thStep + 1) % this.playSteps;
   }
 
   scheduleCountInStep(time, stepIdx) {
@@ -331,9 +340,12 @@ class ProjectTransport {
     // 2. Every track's events in this sixteenth, at their exact place in it
     for (const track of this.project.tracks) {
       if (!isAudible(track, this.project.tracks)) continue;
+      this.mixer.automate(track, stepIdx, time, this.secondsPer16th);
+      const pattern = patternStep(this.project, track, stepIdx);
+      if (pattern < 0) continue;
       for (const ev of track.notes) {
-        if (Math.floor(ev.step) !== stepIdx) continue;
-        const at = time + (ev.step - stepIdx) * this.secondsPer16th + swingOffset(ev.step, this.project.swing, this.secondsPer16th);
+        if (Math.floor(ev.step) !== pattern) continue;
+        const at = time + (ev.step - pattern) * this.secondsPer16th + swingOffset(ev.step, this.project.swing, this.secondsPer16th);
         this.playEvent(track, ev, at);
       }
     }
@@ -343,7 +355,8 @@ class ProjectTransport {
     setTimeout(() => {
       if (this.isPlaying && !this.isCountIn) {
         this.notify('step', {
-          step: stepIdx,
+          step: stepIdx % this.totalSteps, // in the pattern
+          songStep: stepIdx,
           bar: Math.floor(stepIdx / 16) + 1,
           beat: Math.floor((stepIdx % 16) / 4) + 1,
           totalSteps: this.totalSteps,
@@ -390,7 +403,8 @@ class ProjectTransport {
     if (!target) return;
 
     // Quantize to nearest sixteenth step
-    const currentStep = this.current16thStep;
+    const heard = patternStep(this.project, target, this.current16thStep);
+    const currentStep = heard < 0 ? this.current16thStep % this.totalSteps : heard;
 
     if (target.kind === 'drums') {
       const type = data.type || data.padId || 'kick';
@@ -496,12 +510,7 @@ class ProjectTransport {
   }
 
   exportProjectMidi(filename = `Dangling_Beats_Project_${this.bpm}BPM.mid`) {
-    const midiBytes = buildProjectMidi({
-      bpm: this.bpm,
-      totalSteps: this.totalSteps,
-      tracks: this.project.tracks,
-      swing: this.project.swing,
-    });
+    const midiBytes = buildProjectMidi(this.project);
     downloadMidiFile(midiBytes, filename);
   }
 

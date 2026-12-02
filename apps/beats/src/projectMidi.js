@@ -5,6 +5,7 @@
 import { encodeMidiFile, DRUM_CHANNEL } from './midiFile.js';
 import { drumNote } from './drumMap.js';
 import { swingOffset } from './project/model.js';
+import { flatten, playSteps } from './project/timeline.js';
 
 const TICKS_PER_16TH = 120; // 480 ticks per beat
 
@@ -12,13 +13,17 @@ const TICKS_PER_16TH = 120; // 480 ticks per beat
  * One MIDI track per project track, so a DAW can separate them: instruments on their own channels with
  * each note's real length, and drums on channel 10 (General MIDI percussion) so they play as drums,
  * not low piano notes.
- * @param {{ bpm: number, totalSteps: number, tracks: object[], swing?: number }} project
+ * In song mode the arrangement is written out in full.
  */
-export function buildProjectMidi({ bpm, totalSteps, tracks, swing = 0 }) {
+export function buildProjectMidi(project) {
+  return encode({ bpm: project.bpm, totalSteps: playSteps(project), tracks: flatten(project), swing: project.swing });
+}
+
+function encode({ bpm, totalSteps, tracks, swing = 0 }) {
   const inLoop = (ev) => ev.step >= 0 && ev.step < totalSteps;
   const tickOf = (step) => Math.round((step + swingOffset(step, swing, 1)) * TICKS_PER_16TH);
   const lengthTicks = totalSteps * TICKS_PER_16TH;
-  const channels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
+  const channels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15]; // not 9, the drums'
   let next = 0;
 
   const out = tracks.map((track) => {

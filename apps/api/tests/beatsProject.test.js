@@ -79,7 +79,7 @@ describe('Beats project model', () => {
 
   it('PROJ-08: 16 tracks export as 16 MIDI tracks, drums on channel 10 and no instrument there', () => {
     const tracks = Array.from({ length: 16 }, (_, i) => createTrack({ name: `T${i}`, kind: i === 3 ? 'drums' : 'instrument', notes: i === 3 ? [{ step: 0, type: 'kick' }] : [{ step: 0, note: 60 }] }));
-    const bytes = buildProjectMidi({ bpm: 120, totalSteps: 64, tracks });
+    const bytes = buildProjectMidi({ bpm: 120, loopBars: 4, song: { enabled: false }, swing: 0, tracks });
     assert.equal((bytes[10] << 8) | bytes[11], 16);
     const channels = [];
     for (let i = 0; i < bytes.length - 3; i++) if (bytes[i] === 0 && (bytes[i + 1] & 0xf0) === 0x90 && bytes[i + 3] > 0) channels.push(bytes[i + 1] & 0xf);
