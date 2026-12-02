@@ -30,7 +30,16 @@ export function supportsOpus(ctx) {
 /** Phones and tablets get a smaller cap: decoded audio is far bigger than its files. */
 export function memoryCapBytes(nav = globalThis.navigator) {
   const touch = /iPhone|iPad|iPod|Android/i.test(nav?.userAgent || '') || (nav?.maxTouchPoints > 1 && /Mac/.test(nav?.platform || ''));
-  return (touch ? 96 : 384) * 1024 * 1024;
+  return (touch ? 128 : 512) * 1024 * 1024;
+}
+
+/**
+ * AAC files start with 1024 samples of encoder delay. Some decoders remove it and some don't; a buffer
+ * at least that much longer than the recording still has it.
+ */
+export function paddingOf(buffer, seconds, codec) {
+  const delay = 1024 / 48000;
+  return codec === 'aac' && buffer.duration - seconds >= delay - 0.0005 ? delay : 0;
 }
 
 const bytesOf = (buf) => buf.length * buf.numberOfChannels * 4;
@@ -66,9 +75,15 @@ export class Pack {
     return new URL(`${this.set.dir}/${id}.${this.set.ext}`, this.url).href;
   }
 
-  /** Seconds of codec padding to skip at the start of a sample. */
+  /** Seconds of codec padding at the start of a sample, to skip. */
   offset(id) {
-    return this.manifest.samples[id].trim?.[this.set.codec] || 0;
+    return paddingOf(this.buffers.get(id), this.manifest.samples[id].seconds, this.set.codec);
+  }
+
+  /** Loop points in seconds, or null. They move with the padding. */
+  loop(id) {
+    const loop = this.manifest.samples[id].loop;
+    return loop ? loop.map((t) => t + this.offset(id)) : null;
   }
 
   get(id) {
@@ -109,6 +124,12 @@ export class Pack {
     const ids = new Set();
     for (const z of this.manifest.zones) if ((z.tier || 0) <= tier) z.samples.forEach((id) => ids.add(id));
     return [...ids];
+  }
+
+  /** Decoded size in bytes of the samples `tier` adds (stereo floats at the context's rate). */
+  tierBytes(tier) {
+    const rate = this.store.ctx()?.sampleRate || 48000;
+    return this.idsUpTo(tier).filter((id) => !this.buffers.has(id)).reduce((s, id) => s + this.manifest.samples[id].seconds * rate * 8, 0);
   }
 
   get tiers() {
@@ -187,8 +208,8 @@ export class PackStore {
     }
   }
 
-  /** Whether another tier may load without going over the cap. */
-  hasRoom() {
-    return this.bytes < this.capBytes * 0.8;
+  /** Whether that many more bytes of decoded audio fit under the cap. */
+  hasRoom(bytes) {
+    return this.bytes + bytes <= this.capBytes;
   }
 }

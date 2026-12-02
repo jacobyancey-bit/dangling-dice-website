@@ -85,15 +85,15 @@ export const INSTRUMENT_CATALOG = {
     name: 'Grand Piano',
     category: 'piano',
     icon: '',
-    desc: 'General MIDI grand piano (FluidR3 samples).',
+    desc: 'Salamander Grand Piano by Alexander Holm: five velocity layers and key-release sounds.',
     defaultDuration: 2.5,
   },
   upright_piano: {
     id: 'upright_piano',
-    name: 'Honky-Tonk Piano',
+    name: 'Upright Piano',
     category: 'piano',
     icon: '',
-    desc: 'General MIDI honky-tonk piano (FluidR3 samples, loaded on demand).',
+    desc: 'Knight upright piano, two velocity layers (Versilian Community Sample Library).',
     defaultDuration: 2.0,
   },
   rhodes_mark1: {
@@ -106,10 +106,10 @@ export const INSTRUMENT_CATALOG = {
   },
   wurlitzer_200a: {
     id: 'wurlitzer_200a',
-    name: 'Electric Piano 2 (General MIDI)',
+    name: 'FM Piano (sampled)',
     category: 'piano',
     icon: '',
-    desc: 'General MIDI electric piano 2 (FluidR3 samples, loaded on demand).',
+    desc: 'A four-operator FM synthesizer, sampled in three velocity layers (Versilian Community Sample Library).',
     defaultDuration: 2.2,
   },
   harpsichord: {
@@ -117,7 +117,7 @@ export const INSTRUMENT_CATALOG = {
     name: 'Harpsichord',
     category: 'piano',
     icon: '',
-    desc: 'General MIDI harpsichord (FluidR3 samples, loaded on demand).',
+    desc: 'English-style harpsichord with its release sounds (Versilian Community Sample Library).',
     defaultDuration: 1.5,
   },
   toy_piano: {
@@ -130,12 +130,32 @@ export const INSTRUMENT_CATALOG = {
   },
   church_organ: {
     id: 'church_organ',
-    name: 'Church Organ',
+    name: 'Pipe Organ',
     category: 'piano',
     icon: '',
-    desc: 'General MIDI church organ (FluidR3 samples, loaded on demand).',
+    desc: 'Pipe organ, full manual (Versilian Community Sample Library, recorded by Ivy Audio).',
     defaultDuration: 3.0,
   },
+
+  // --- ORCHESTRA & MALLETS ---
+  violins: { id: 'violins', name: 'Violin Section', category: 'orchestra', icon: '', desc: 'Violins with vibrato, two layers (VS Chamber Orchestra).', defaultDuration: 2.0 },
+  violas: { id: 'violas', name: 'Viola Section', category: 'orchestra', icon: '', desc: 'Violas with vibrato, two layers (VS Chamber Orchestra).', defaultDuration: 2.0 },
+  cellos: { id: 'cellos', name: 'Cello Section', category: 'orchestra', icon: '', desc: 'Cellos with vibrato, two layers (VS Chamber Orchestra).', defaultDuration: 2.0 },
+  contrabass: { id: 'contrabass', name: 'Double Bass (Bowed)', category: 'orchestra', icon: '', desc: 'Solo bowed double bass, two layers (VS Chamber Orchestra).', defaultDuration: 2.0 },
+  concert_harp: { id: 'concert_harp', name: 'Concert Harp', category: 'orchestra', icon: '', desc: 'Concert harp, two layers (Versilian Community Sample Library).', defaultDuration: 2.5 },
+  flute: { id: 'flute', name: 'Flute', category: 'orchestra', icon: '', desc: 'Flute with vibrato (VS Chamber Orchestra).', defaultDuration: 1.6 },
+  oboe: { id: 'oboe', name: 'Oboe', category: 'orchestra', icon: '', desc: 'Oboe with vibrato, two layers (VS Chamber Orchestra).', defaultDuration: 1.6 },
+  clarinet: { id: 'clarinet', name: 'Clarinet', category: 'orchestra', icon: '', desc: 'Clarinet, three layers (VS Chamber Orchestra).', defaultDuration: 1.6 },
+  bassoon: { id: 'bassoon', name: 'Bassoon', category: 'orchestra', icon: '', desc: 'Bassoon, two layers (VS Chamber Orchestra).', defaultDuration: 1.6 },
+  tenor_sax: { id: 'tenor_sax', name: 'Tenor Sax', category: 'orchestra', icon: '', desc: 'Tenor saxophone with vibrato (Versilian Community Sample Library).', defaultDuration: 1.6 },
+  french_horn: { id: 'french_horn', name: 'French Horn', category: 'orchestra', icon: '', desc: 'French horn, three layers (VS Chamber Orchestra).', defaultDuration: 1.8 },
+  trumpet: { id: 'trumpet', name: 'Trumpet', category: 'orchestra', icon: '', desc: 'Trumpet, two layers (VS Chamber Orchestra).', defaultDuration: 1.6 },
+  trombone: { id: 'trombone', name: 'Trombone', category: 'orchestra', icon: '', desc: 'Tenor trombone, three layers (VS Chamber Orchestra).', defaultDuration: 1.8 },
+  tuba: { id: 'tuba', name: 'Tuba', category: 'orchestra', icon: '', desc: 'Tuba, three layers (VS Chamber Orchestra).', defaultDuration: 1.8 },
+  vibraphone: { id: 'vibraphone', name: 'Vibraphone', category: 'orchestra', icon: '', desc: 'Vibraphone with soft mallets, two layers (Versilian Community Sample Library).', defaultDuration: 2.5 },
+  marimba: { id: 'marimba', name: 'Marimba', category: 'orchestra', icon: '', desc: 'Marimba, three layers (Versilian Community Sample Library).', defaultDuration: 1.5 },
+  glockenspiel: { id: 'glockenspiel', name: 'Glockenspiel', category: 'orchestra', icon: '', desc: 'Glockenspiel, three layers (Versilian Community Sample Library).', defaultDuration: 2.0 },
+  thumb_piano: { id: 'thumb_piano', name: 'Thumb Piano', category: 'orchestra', icon: '', desc: 'Kenyan thumb piano (Versilian Community Sample Library).', defaultDuration: 1.6 },
 };
 
 // ============================================================================
@@ -430,6 +450,10 @@ export class InstrumentVoice {
       src.buffer = p.buffer;
       src.playbackRate.setValueAtTime(p.rate, t);
       src._rootMidi = p.root;
+      if (p.loop) {
+        src.loop = true;
+        [src.loopStart, src.loopEnd] = p.loop;
+      }
       gain.gain.value = p.gain;
       src.connect(gain);
       gain.connect(tone);
@@ -474,7 +498,7 @@ export class InstrumentVoice {
     const packSampler = sampleEngine.useRealSamples && packs.samplerFor(this.instId);
     if (packSampler && this.initPackVoice(packSampler)) return;
 
-    const sample = sampleEngine.getSampleForNote(this.instId, this.midiNote);
+    const sample = packs.isLoading(this.instId) ? null : sampleEngine.getSampleForNote(this.instId, this.midiNote);
     if (sample && sample.buffer) {
       this.isSampledVoice = true;
       const source = ctx.createBufferSource();
@@ -1178,6 +1202,11 @@ class InstrumentEngine {
     this.limiter = new VoiceLimiter(VOICE_LIMIT);
     this.choked = new Map(); // choke group -> the gain of its last hit
     packs.getContext = () => this.getAudioContext();
+    // No pack (offline, blocked): the General MIDI samples take over
+    packs.onChange((folder, { status }) => {
+      const id = this.activeInstrumentId;
+      if (status === 'failed' && packs.folderFor(id) === folder) sampleEngine.preloadInstrument(id);
+    });
 
     // Studio Instrument Performance & Articulation Settings
     this.settings = {
@@ -1513,10 +1542,10 @@ class InstrumentEngine {
   /** Plays a drum from the kit's pack. False when the pack doesn't have it, or not yet. */
   playPackDrum(soundKey, t, velocity) {
     if (!sampleEngine.useRealSamples) return false;
-    const sampler = packs.drumSamplerFor('studio_acoustic');
-    const alias = { kick: 'kick_acoustic', kick_punchy: 'kick_acoustic', acoustic_kick: 'kick_acoustic', snare: 'snare_acoustic', acoustic_snare: 'snare_acoustic' };
-    const key = (soundKey || '').toLowerCase();
-    const note = sampler?.pack.manifest.drums?.[alias[key] || key];
+    const alias = { snare: 'snare_acoustic', acoustic_snare: 'snare_acoustic' };
+    const key = alias[(soundKey || '').toLowerCase()] || (soundKey || '').toLowerCase();
+    const sampler = packs.drumSamplerFor(key);
+    const note = sampler?.pack.manifest.drums?.[key];
     if (note === undefined) return false;
     const parts = sampler.select(note, velocity);
     if (!parts) return false;
