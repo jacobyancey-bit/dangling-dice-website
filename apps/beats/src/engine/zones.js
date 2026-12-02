@@ -34,6 +34,17 @@ export function validateManifest(m) {
   return m;
 }
 
+/**
+ * The manifest without the layers past `maxTier`, and without samples nothing uses any more. The layers
+ * left at either end also play the velocities beyond them (selectLayers).
+ */
+export function upToTier(manifest, maxTier) {
+  const zones = manifest.zones.filter((z) => (z.tier || 0) <= maxTier);
+  if (zones.length === 0 || zones.length === manifest.zones.length) return manifest;
+  const used = new Set(zones.flatMap((z) => z.samples));
+  return { ...manifest, zones, samples: Object.fromEntries(Object.entries(manifest.samples).filter(([id]) => used.has(id))) };
+}
+
 const triggerOf = (z) => z.trigger || 'attack';
 
 /** The zones covering a key, quietest layer first. */

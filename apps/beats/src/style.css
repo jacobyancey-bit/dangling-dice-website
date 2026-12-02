@@ -923,6 +923,41 @@
 .dds .cinema-foot { margin-top: var(--dds-space-3); }
 @media (max-width: 720px) {
   .dds .catalog-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .dds .works-in-table { min-width: 520px; }
+  .dds .drum-grid { padding-bottom: var(--dds-space-2); }
+  .dds .drum-grid-label {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 112px;
+    background: var(--dds-surface);
+  }
+  .dds .key-owner-chip { display: none; }
+}
+
+@media (max-width: 640px) {
+  /* Reclaim horizontal room lost to nested card padding on phones (375–430px) */
+  .dds { --dds-container-gutter: var(--dds-space-3); }
+  .dds .card { padding: var(--dds-space-3); }
+  .dds .settings-rack-card,
+  .dds .ctrl-editor-drawer,
+  .dds .qwerty-hud-group,
+  .dds .recorded-take-shelf { padding: var(--dds-space-3); }
+  .dds .mpc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dds-space-2);
+  }
+  .dds .mpc-pad {
+    aspect-ratio: auto;
+    min-height: 76px;
+    padding: var(--dds-space-2) var(--dds-space-3);
+  }
+  .dds .mpc-pad-name { font-size: var(--dds-text-sm); }
+  .dds .resource-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .dds .key-owner-chip { display: none; }
 }
 
 /* ---------- Keyboard owner chip (keyboardOwner.js) ---------- */

@@ -48,3 +48,6 @@ evals/schema-benchmark/node_modules/
 
 # Beats instrument packs: downloaded sources and built packs (published to R2)
 .cache/
+
+# Beats listening-test renders (local only)
+evals/beats/renders/

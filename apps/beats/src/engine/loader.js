@@ -3,11 +3,12 @@
  * are kept in the Cache API (their URLs are versioned, so they never go stale); decoded audio is held
  * in memory up to a cap, and the packs used longest ago are dropped first.
  */
-import { validateManifest } from './zones.js';
+import { upToTier, validateManifest } from './zones.js';
 
 export const PACK_CACHE = 'dds-packs-v1'; // not dds-beats-*: the service worker clears those
 const CONCURRENCY = 6;
 const RETRY_AFTER_MS = 60000;
+const LITE_TIER = 2; // the starter layer and one either side
 
 // 60 ms of silence as Ogg Opus, to ask this browser whether it can decode it
 const OPUS_PROBE = 'T2dnUwACAAAAAAAAAAAAAAAAAAAAAAIotXIBE09wdXNIZWFkAQE4AYC7AAAAAABPZ2dTAAAAAAAAAAAAAAAAAAABAAAASZW+VAEuT3B1c1RhZ3MGAAAAZmZtcGVnAQAAABQAAABlbmNvZGVyPUxhdmMgbGlib3B1c09nZ1MABHgMAAAAAAAAAAAAAAIAAAAU6RciBAcGBgYIC+Y7I6tgCAissw7GCAissw7GCAissw7G';
@@ -27,11 +28,13 @@ export function supportsOpus(ctx) {
   return opusSupport;
 }
 
+const isMobile = (nav) => /iPhone|iPad|iPod|Android/i.test(nav?.userAgent || '') || (nav?.maxTouchPoints > 1 && /Mac/.test(nav?.platform || ''));
+
 /** Phones and tablets get a smaller cap: decoded audio is far bigger than its files. */
-export function memoryCapBytes(nav = globalThis.navigator) {
-  const touch = /iPhone|iPad|iPod|Android/i.test(nav?.userAgent || '') || (nav?.maxTouchPoints > 1 && /Mac/.test(nav?.platform || ''));
-  return (touch ? 128 : 512) * 1024 * 1024;
-}
+export const memoryCapBytes = (nav = globalThis.navigator) => (isMobile(nav) ? 128 : 512) * 1024 * 1024;
+
+/** Fewer layers on phones and tablets, and for anyone who asked their browser to save data. */
+export const wantsLite = (nav = globalThis.navigator) => isMobile(nav) || nav?.connection?.saveData === true;
 
 /**
  * AAC files start with 1024 samples of encoder delay. Some decoders remove it and some don't; a buffer
@@ -69,6 +72,30 @@ export class Pack {
     this.retryAt = new Map();
     this.usedAt = 0;
     this.listeners = new Set();
+    this.range = null; // [lowest, highest] key being played: its samples come first
+    this.wanted = new Set(); // asked for by a note: before everything else
+    this.places = new Map(); // sample id -> [tier, root]
+    for (const z of manifest.zones) for (const id of z.samples) if (!this.places.has(id)) this.places.set(id, [z.tier || 0, z.root]);
+  }
+
+  /** Where a sample stands in the queue, lowest first: notes just played, then by tier, then by distance from the played keys. */
+  rank(id) {
+    if (this.wanted.has(id)) return -1;
+    const [tier, root] = this.places.get(id) || [0, 60];
+    const [lo, hi] = this.range || [48, 72];
+    return tier * 1000 + Math.max(0, lo - root, root - hi);
+  }
+
+  /** A note asked for this sample. */
+  want(id) {
+    this.wanted.add(id);
+    return this.load(id);
+  }
+
+  /** Widens the played range to include a key. */
+  played(midi) {
+    const [lo, hi] = this.range || [midi, midi];
+    this.range = [Math.min(lo, midi), Math.max(hi, midi)];
   }
 
   sampleUrl(id) {
@@ -107,9 +134,10 @@ export class Pack {
         return null;
       } finally {
         this.pending.delete(id);
+        this.wanted.delete(id);
         this.notify();
       }
-    });
+    }, () => this.rank(id));
     this.pending.set(id, job);
     return job;
   }
@@ -153,9 +181,10 @@ export class Pack {
 
 export class PackStore {
   /** getContext: () => AudioContext */
-  constructor(getContext, { capBytes = memoryCapBytes() } = {}) {
+  constructor(getContext, { capBytes = memoryCapBytes(), lite = wantsLite() } = {}) {
     this.ctx = getContext;
     this.capBytes = capBytes;
+    this.lite = lite;
     this.bytes = 0;
     this.packs = new Map(); // url -> Promise<Pack>
     this.queue = [];
@@ -166,7 +195,8 @@ export class PackStore {
     if (!this.packs.has(manifestUrl)) {
       const job = (async () => {
         const res = await cachedFetch(manifestUrl);
-        const manifest = validateManifest(await res.json());
+        let manifest = validateManifest(await res.json());
+        if (this.lite) manifest = upToTier(manifest, LITE_TIER);
         const opus = await supportsOpus(this.ctx());
         const set = manifest.sets.find((s) => s.codec === (opus ? 'opus' : 'aac')) || manifest.sets[0];
         return new Pack(manifestUrl, manifest, set, this);
@@ -177,9 +207,10 @@ export class PackStore {
     return this.packs.get(manifestUrl);
   }
 
-  enqueue(task) {
+  /** rank() is asked each time a place comes free, so what is played meanwhile can move up. */
+  enqueue(task, rank = () => 0) {
     return new Promise((resolve, reject) => {
-      this.queue.push(() => task().then(resolve, reject));
+      this.queue.push({ rank, run: () => task().then(resolve, reject) });
       this.pump();
     });
   }
@@ -187,7 +218,9 @@ export class PackStore {
   pump() {
     while (this.active < CONCURRENCY && this.queue.length) {
       this.active++;
-      this.queue.shift()().finally(() => {
+      const ranks = this.queue.map((job) => job.rank());
+      const [job] = this.queue.splice(ranks.indexOf(Math.min(...ranks)), 1);
+      job.run().finally(() => {
         this.active--;
         this.pump();
       });

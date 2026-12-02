@@ -35,6 +35,7 @@ const Z = 'Chordophones/Zithers/';
  * Melodic recipes: dir, match (group 1 = note name), layers [{ test, vlo, vhi }] quietest first,
  * octave: what to add to the note name's octave so that C4 = 60 (checked against detected pitch),
  * every: keep every nth recorded note, max: [seconds at the lowest note, at the highest],
+ * gain: a correction at playback, note: replaces the source's note,
  * loop: sustaining sounds, starter: which layer loads first, starterEvery: thin the starter tier.
  */
 export const MELODIC = {
@@ -46,6 +47,13 @@ export const MELODIC = {
     ],
     xfade: 12, dynamics: 0.5, max: [11, 3], starter: 2, starterEvery: 2, every: 1, release: 0.25,
     rel: { dir: 'Samples', match: /^rel(\d+)\.flac$/, midiOf: (n) => Number(n) + 20, every: 3, gainDb: -32 },
+  },
+  // For phones and Save-Data (packs.js LITE): about 70 MiB decoded, under their 128 MiB cap
+  'salamander-lite': {
+    version: 1, source: 'salamander', name: 'Grand Piano', dir: 'Samples', match: re('NOTEv(?:3|9|15)'), octave: 0,
+    note: 'Adapted: three of the sixteen velocity layers and every other recorded note, trimmed, level-matched and converted to Opus and AAC.',
+    layers: [{ test: /v3\./, vlo: 1, vhi: 46 }, { test: /v9\./, vlo: 47, vhi: 92 }, { test: /v15\./, vlo: 93, vhi: 127 }],
+    xfade: 16, dynamics: 0.5, max: [6, 2.5], starter: 1, every: 2, release: 0.25, gain: 0.715, // the full pack's level
   },
   'knight-upright': {
     version: 1, source: 'vcsl', name: 'Upright Piano', dir: Z + 'Upright Piano, Knight/Sustains', octave: 1,

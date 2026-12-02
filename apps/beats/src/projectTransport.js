@@ -12,6 +12,7 @@ import { buildProjectMidi } from './projectMidi.js';
 import { createProject, createTrack, isAudible, normalizeProject, swingOffset, MAX_NOTES, MAX_TRACKS } from './project/model.js';
 import { patternStep, playSteps } from './project/timeline.js';
 import { Mixer } from './mixer/mixer.js';
+import { packs } from './engine/packs.js';
 
 class ProjectTransport {
   constructor() {
@@ -26,11 +27,20 @@ class ProjectTransport {
     this.project = createProject();
     this.mixer = null; // built with the audio context
     this.startStep = 0; // where playback begins
+    packs.getRange = (folder) => {
+      const keys = this.project.tracks.filter((t) => t.kind !== 'drums' && packs.folderFor(t.instrument || instrumentEngine.activeInstrumentId) === folder)
+        .flatMap((t) => t.notes.map((n) => n.note));
+      return keys.length ? [Math.min(...keys), Math.max(...keys)] : null;
+    };
     this.voices = new Map(); // track id -> its engine target
 
     // High-precision Web Audio Lookahead Scheduling state
     this.lookaheadMs = 25.0; // Interval for check timer (ms)
-    this.scheduleAheadTime = 0.1; // Window to schedule events into future (seconds)
+    // How far ahead notes are handed to Web Audio: a main thread busy for less than this makes none late.
+    // What is handed over and hasn't started yet is in `upcoming`, so that stopping takes it back.
+    this.scheduleAheadTime = 0.25;
+    this.upcoming = []; // { time, cancel }
+    this.firstStepTime = 0; // when step one of this run sounds, after any count-in
     this.schedulerTimer = null;
     this.next16thNoteTime = 0.0;
     this.current16thStep = 0; // 0 to (loopBars * 16 - 1)
@@ -236,6 +246,7 @@ class ProjectTransport {
     this.current16thStep = this.startStep < this.playSteps ? this.startStep : 0;
     this.mixer.setPlaying(true, this.project);
     this.next16thNoteTime = ctx.currentTime + 0.05;
+    this.firstStepTime = this.next16thNoteTime;
 
     this.schedulerTimer = setInterval(() => this.schedulerLoop(), this.lookaheadMs);
     this.notify('playState', {
@@ -254,6 +265,9 @@ class ProjectTransport {
       clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
     }
+    const now = instrumentEngine.getAudioContext()?.currentTime ?? 0;
+    this.upcoming.forEach((x) => x.time > now && x.cancel());
+    this.upcoming = [];
     this.current16thStep = 0;
     this.countInStep = 0;
     this.mixer?.setPlaying(false, this.project);
@@ -284,6 +298,7 @@ class ProjectTransport {
 
   schedulerLoop() {
     const ctx = instrumentEngine.getAudioContext();
+    this.upcoming = this.upcoming.filter((x) => x.time > ctx.currentTime);
     // Catch-up safeguard: if tab was throttled/minimized and clock drifted > 250ms, fast-forward to now
     if (ctx.currentTime - this.next16thNoteTime > 0.25) {
       this.next16thNoteTime = ctx.currentTime;
@@ -309,6 +324,7 @@ class ProjectTransport {
     if (this.countInStep >= this.countInBars * 16) {
       this.isCountIn = false;
       this.current16thStep = this.startStep < this.playSteps ? this.startStep : 0;
+      this.firstStepTime = this.next16thNoteTime;
       this.notify('countInFinished', {});
     }
   }
@@ -382,16 +398,29 @@ class ProjectTransport {
 
     osc.start(time);
     osc.stop(time + 0.05);
+    this.upcoming.push({ time, cancel: () => gain.disconnect() });
   }
 
   /** Plays one event of a track at an audio-clock time, through the track's mixer strip. */
   playEvent(track, ev, time) {
     if (track.kind === 'drums') {
-      instrumentEngine.playDrumSoundScheduled(ev.type || ev.note, time, ev.velocity || 0.85, this.mixer.strip(track.id).input);
+      const gate = instrumentEngine.ctx.createGain(); // drums are many nodes: this one takes a hit back
+      gate.connect(this.mixer.strip(track.id).input);
+      instrumentEngine.playDrumSoundScheduled(ev.type || ev.note, time, ev.velocity || 0.85, gate);
+      this.upcoming.push({ time, cancel: () => gate.disconnect() });
     } else {
       const seconds = (ev.durationSteps || 2) * this.secondsPer16th * 0.95;
-      instrumentEngine.playNoteScheduled(ev.note, time, seconds, ev.velocity || 0.85, this.voices.get(track.id));
+      const voice = instrumentEngine.playNoteScheduled(ev.note, time, seconds, ev.velocity || 0.85, this.voices.get(track.id));
+      if (voice?.startTime === time) this.upcoming.push({ time, cancel: () => instrumentEngine.cancelVoice(voice) });
     }
+  }
+
+  /** The sixteenth nearest to what is sounding now (the scheduler is further on), or -1 before the first. */
+  heardStep() {
+    const now = instrumentEngine.getAudioContext().currentTime;
+    if (now < this.firstStepTime - this.secondsPer16th / 2) return -1;
+    const behind = Math.round((this.next16thNoteTime - now) / this.secondsPer16th);
+    return (((this.current16thStep - behind) % this.playSteps) + this.playSteps) % this.playSteps;
   }
 
   // Real-time Event Recording methods
@@ -403,8 +432,10 @@ class ProjectTransport {
     if (!target) return;
 
     // Quantize to nearest sixteenth step
-    const heard = patternStep(this.project, target, this.current16thStep);
-    const currentStep = heard < 0 ? this.current16thStep % this.totalSteps : heard;
+    const played = this.heardStep();
+    if (played < 0) return; // still counting in
+    const heard = patternStep(this.project, target, played);
+    const currentStep = heard < 0 ? played % this.totalSteps : heard;
 
     if (target.kind === 'drums') {
       const type = data.type || data.padId || 'kick';

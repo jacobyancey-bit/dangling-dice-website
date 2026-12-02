@@ -762,7 +762,8 @@ function sampleStatusText(inst) {
   if (!sampleEngine.useRealSamples) return 'Synthesis';
   const pack = packs.state(inst.id);
   if (pack && pack.status !== 'failed') {
-    if (pack.status === 'loading' || pack.more) return pack.total ? `Loading samples: ${pack.loaded} of ${pack.total}` : 'Loading samples...';
+    if (pack.status === 'loading') return pack.total ? `Loading samples: ${pack.loaded} of ${pack.total}` : 'Loading samples...';
+    if (pack.more) return `Ready to play; loading more detail: ${pack.loaded} of ${pack.total}`;
     return 'Samples ready';
   }
   return sampleEngine.getInstrumentStatus(inst.id) === 'loading' ? 'Loading samples...' : 'Samples ready';
@@ -3028,20 +3029,33 @@ document.addEventListener("DOMContentLoaded", () => {
   const projectBar = document.getElementById('projectBar');
   if (projectBar) import('./ui/projectBar.js').then((m) => m.initProjectBar(projectBar)).catch((e) => console.error('Project bar failed to load', e));
 
-  // Instant Audio Unlock on first user gesture
+  // Instant Audio Unlock on first user gesture (iOS Safari needs touchend/click, not touchstart,
+  // and audioSession.type = 'playback' lets Web Audio play even when the iPhone Silent switch is on).
+  let preloadedOnUnlock = false;
   const unlockAudio = () => {
+    if (typeof navigator !== 'undefined' && navigator.audioSession) {
+      try { navigator.audioSession.type = 'playback'; } catch {}
+    }
     const ctx = instrumentEngine.getAudioContext();
-    if (ctx && ctx.state === 'suspended') {
+    if (ctx && ctx.state !== 'running') {
       ctx.resume().catch(() => {});
     }
     instrumentEngine.unlocked = true;
-    instrumentEngine.preload(instrumentEngine.activeInstrumentId);
-    projectTransport.syncMixer(); // loads the tracks' own instruments
-    sampleEngine.preloadAcousticDrums();
+    if (!preloadedOnUnlock) {
+      preloadedOnUnlock = true;
+      instrumentEngine.preload(instrumentEngine.activeInstrumentId);
+      projectTransport.syncMixer(); // loads the tracks' own instruments
+      sampleEngine.preloadAcousticDrums();
+    }
+    if (ctx && ctx.state === 'running') {
+      window.removeEventListener('click', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener('touchend', unlockAudio);
+    }
   };
-  window.addEventListener('click', unlockAudio, { once: true });
-  window.addEventListener('keydown', unlockAudio, { once: true });
-  window.addEventListener('touchstart', unlockAudio, { once: true });
+  window.addEventListener('click', unlockAudio);
+  window.addEventListener('keydown', unlockAudio);
+  window.addEventListener('touchend', unlockAudio);
 
   // The audio context exists from the start, so the first gesture only has to resume it. Samples
   // wait for that gesture.
