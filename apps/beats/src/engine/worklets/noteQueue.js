@@ -2,7 +2,8 @@
  * Shared by the instrument worklets: notes arrive ahead of time with an audio-clock time, and each block
  * is rendered in pieces so that every note starts on its exact sample. Tested in Node.
  *
- * Messages: ['on', time, note, velocity 0-1, id], ['off', time, note, id]. An off only ends the note that
+ * Messages: ['on', time, note, velocity 0-1, id], ['off', time, note, id], and ['cancel', 0, note, id] to take
+ * back a note that hasn't started. An off only ends the note that
  * its id started, so a late one can't cut a newer note on the same key.
  */
 export class NoteQueue {
@@ -15,6 +16,10 @@ export class NoteQueue {
   /** Keeps events in time order; at equal times, offs come before ons. */
   add(e) {
     const { events } = this;
+    if (e[0] === 'cancel') {
+      if (this.held.get(e[2]) !== e[3]) this.events = events.filter((x) => (x[0] === 'on' ? x[4] : x[3]) !== e[3]);
+      return;
+    }
     let i = events.length;
     while (i > 0 && (events[i - 1][1] > e[1] || (events[i - 1][1] === e[1] && e[0] === 'off' && events[i - 1][0] === 'on'))) i--;
     events.splice(i, 0, e);

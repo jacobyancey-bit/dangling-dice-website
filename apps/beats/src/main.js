@@ -762,7 +762,8 @@ function sampleStatusText(inst) {
   if (!sampleEngine.useRealSamples) return 'Synthesis';
   const pack = packs.state(inst.id);
   if (pack && pack.status !== 'failed') {
-    if (pack.status === 'loading' || pack.more) return pack.total ? `Loading samples: ${pack.loaded} of ${pack.total}` : 'Loading samples...';
+    if (pack.status === 'loading') return pack.total ? `Loading samples: ${pack.loaded} of ${pack.total}` : 'Loading samples...';
+    if (pack.more) return `Ready to play; loading more detail: ${pack.loaded} of ${pack.total}`;
     return 'Samples ready';
   }
   return sampleEngine.getInstrumentStatus(inst.id) === 'loading' ? 'Loading samples...' : 'Samples ready';
