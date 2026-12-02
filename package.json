@@ -32,6 +32,7 @@
     "lint:links": "node scripts/audit-links.js",
     "lint:openapi": "spectral lint \"apps/api/public/openapi*.json\" --ruleset .spectral.yaml --fail-severity warn && node scripts/openapi-examples.mjs --check",
     "openapi:examples": "node scripts/openapi-examples.mjs",
+    "lint:size": "node scripts/check-beats-size.js",
     "lint:design": "node scripts/lint-design.js",
     "lint:design:update": "node scripts/lint-design.js --update",
     "build:icons": "node scripts/build-icons.js",

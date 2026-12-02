@@ -25,9 +25,11 @@ export { calculateEuclideanPattern } from './euclidean.js';
 /**
  * Realtime Drum Synthesis for Euclidean Tracks
  */
-export function playSynthesizedDrum(type = 'kick', timeOffset = 0) {
+export function playSynthesizedDrum(type = 'kick', when = undefined) {
   const ctx = getSynthAudioContext();
-  const t = ctx.currentTime + timeOffset;
+  if (!ctx) return;
+  const out = instrumentEngine.getOutput();
+  const t = Math.max(when ?? ctx.currentTime, ctx.currentTime);
 
   if (type === 'kick') {
     const osc = ctx.createOscillator();
@@ -39,7 +41,7 @@ export function playSynthesizedDrum(type = 'kick', timeOffset = 0) {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     osc.start(t);
     osc.stop(t + 0.3);
   } else if (type === 'snare') {
@@ -51,7 +53,7 @@ export function playSynthesizedDrum(type = 'kick', timeOffset = 0) {
     oscGain.gain.setValueAtTime(0.5, t);
     oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
     osc.connect(oscGain);
-    oscGain.connect(ctx.destination);
+    oscGain.connect(out);
     osc.start(t);
     osc.stop(t + 0.16);
 
@@ -67,7 +69,7 @@ export function playSynthesizedDrum(type = 'kick', timeOffset = 0) {
     noiseGain.gain.setValueAtTime(0.4, t);
     noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
     noise.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    noiseGain.connect(out);
     noise.start(t);
   } else if (type === 'hat') {
     const bufferSize = ctx.sampleRate * 0.05;
@@ -88,7 +90,7 @@ export function playSynthesizedDrum(type = 'kick', timeOffset = 0) {
 
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     noise.start(t);
   } else if (type === 'perc') {
     const osc = ctx.createOscillator();
@@ -101,7 +103,7 @@ export function playSynthesizedDrum(type = 'kick', timeOffset = 0) {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     osc.start(t);
     osc.stop(t + 0.09);
   }
@@ -206,6 +208,8 @@ let active808Nodes = [];
 export function play808Sub(params) {
   stop808Sub();
   const ctx = getSynthAudioContext();
+  if (!ctx) return;
+  const out = instrumentEngine.getOutput();
   const p = normalize808Params(params);
   const t = ctx.currentTime;
 
@@ -237,7 +241,7 @@ export function play808Sub(params) {
     clickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
 
     clickOsc.connect(clickGain);
-    clickGain.connect(ctx.destination);
+    clickGain.connect(out);
     clickOsc.start(t);
     clickOsc.stop(t + 0.025);
     active808Nodes.push(clickOsc);
@@ -245,7 +249,7 @@ export function play808Sub(params) {
 
   osc.connect(shaper);
   shaper.connect(ampGain);
-  ampGain.connect(ctx.destination);
+  ampGain.connect(out);
 
   osc.start(t);
   const totalDuration = p.attackSec + p.decaySec + 0.05;

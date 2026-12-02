@@ -36,7 +36,7 @@ export const GENRES_CATALOG = [
   { id: 'funk', name: 'Funk', icon: '', desc: 'Syncopated 16th clavs, breakbeat chops, muted scratches' },
   { id: 'jazz', name: 'Jazz & Neo-Soul', icon: '', desc: 'Lush 9th/11th chords, swing ride chops, bebop runs' },
   { id: 'metal', name: 'Metal & Rock', icon: '', desc: 'Palm-muted chugs, double-bass blasts, high-gain riffs' },
-  { id: 'lofi', name: 'Lofi & Chillhop', icon: '', desc: 'Dusty vinyl Rhodes, boom-bap chops, mellow nylon plucks' },
+  { id: 'lofi', name: 'Lofi & Chillhop', icon: '', desc: 'Dusty vinyl electric piano, boom-bap chops, mellow nylon plucks' },
   { id: 'trap', name: 'Trap & Drill', icon: '', desc: '808 slides, fast hi-hat rolls, dark acoustic stabs' },
   { id: 'blues', name: 'Blues & Soul', icon: '', desc: '12-bar turnarounds, shuffle swing chops, pentatonic bends' },
 ];
@@ -1287,7 +1287,7 @@ export const GENRE_SLICES = {
   },
   lofi: {
     piano: [
-      { id: 'lp_1', name: 'Detuned Vinyl Rhodes', pattern: [48, 55, 59, 62], dur: 0.6, type: 'rhodes' },
+      { id: 'lp_1', name: 'Detuned Vinyl Keys', pattern: [48, 55, 59, 62], dur: 0.6, type: 'rhodes' },
       { id: 'lp_2', name: 'Mellow Min9 Chord', pattern: [50, 53, 57, 60, 64], dur: 0.55, type: 'rhodes' },
       { id: 'lp_3', name: 'Dusty High Pentatonic', pattern: [67, 72, 74], dur: 0.4, type: 'piano' },
       { id: 'lp_4', name: 'Rainy Day Maj7', pattern: [53, 57, 60, 64], dur: 0.65, type: 'rhodes' },
@@ -1722,7 +1722,7 @@ class TouchControllerEngine {
     this.selectedDrumKit = 'studio_acoustic';
     this.drumSwing = 0;              // 0, 0.08, 0.16
     this.rollDensity = '16th';       // '8th', '16th', '32nd'
-    this.activeSliceTimeouts = [];
+    this.activeSliceEvents = []; // scheduler ids
     
     // Drum Fills & Main Parts arrangement state
     this.drumGrooveCategory = 'fill_1m'; // 'main' | 'fill_1m' | 'fill_4m'
@@ -1822,9 +1822,9 @@ class TouchControllerEngine {
   }
 
   stopActiveSlice() {
-    if (this.activeSliceTimeouts && this.activeSliceTimeouts.length > 0) {
-      this.activeSliceTimeouts.forEach(id => clearTimeout(id));
-      this.activeSliceTimeouts = [];
+    if (this.activeSliceEvents.length > 0) {
+      this.activeSliceEvents.forEach(id => instrumentEngine.scheduler.cancel(id));
+      this.activeSliceEvents = [];
     }
   }
 
@@ -1842,12 +1842,7 @@ class TouchControllerEngine {
     
     const events = beatEvents(120, steps);
     this.stopActiveSlice();
-    events.forEach(evt => {
-      const tId = setTimeout(() => {
-        instrumentEngine.playDrumSound(evt.sound, evt.vel);
-      }, evt.time * 1000);
-      this.activeSliceTimeouts.push(tId);
-    });
+    this.activeSliceEvents.push(...instrumentEngine.playDrumEvents(events));
   }
 
   /**
@@ -1864,12 +1859,7 @@ class TouchControllerEngine {
       this.setInstrument('piano');
       // Authentic Concert Grand Piano Arpeggio (C Major 9)
       const pianoNotes = [48, 55, 60, 62, 64, 71, 72]; // C3, G3, C4, D4, E4, B4, C5
-      pianoNotes.forEach((midi, idx) => {
-        const tId = setTimeout(() => {
-          instrumentEngine.playNote(midi, 2.2, 0.95);
-        }, idx * 170);
-        this.activeSliceTimeouts.push(tId);
-      });
+      this.activeSliceEvents.push(...instrumentEngine.playStrum(pianoNotes, 2.2, 0.17, () => 0.95));
     } else if (instId === 'drums') {
       this.setInstrument('drums');
       // Authentic Acoustic Drum Kit Sequence (Kick, Snare, Hats, Toms & Ride)
@@ -1884,22 +1874,12 @@ class TouchControllerEngine {
         { sound: 'snare_rim', time: 1.10, vel: 0.95 },
         { sound: 'ride_acoustic', time: 1.25, vel: 1.0 },
       ];
-      drumSequence.forEach(evt => {
-        const tId = setTimeout(() => {
-          instrumentEngine.playDrumSound(evt.sound, evt.vel);
-        }, evt.time * 1000);
-        this.activeSliceTimeouts.push(tId);
-      });
+      this.activeSliceEvents.push(...instrumentEngine.playDrumEvents(drumSequence));
     } else if (instId === 'guitar') {
       this.setInstrument('guitar');
       // Authentic Steel-String Acoustic Guitar Strum (Em9 / G)
       const guitarNotes = [40, 47, 52, 55, 59, 62]; // E2, B2, E3, G3, B3, D4
-      guitarNotes.forEach((midi, idx) => {
-        const tId = setTimeout(() => {
-          instrumentEngine.playNote(midi, 2.4, 0.92);
-        }, idx * 35);
-        this.activeSliceTimeouts.push(tId);
-      });
+      this.activeSliceEvents.push(...instrumentEngine.playStrum(guitarNotes, 2.4, 0.035, () => 0.92));
     }
   }
 
@@ -1908,8 +1888,7 @@ class TouchControllerEngine {
   // ==========================================================================
 
   playSingleNote(midi, velocity = 0.95) {
-    instrumentEngine.noteOn(midi, velocity);
-    setTimeout(() => instrumentEngine.noteOff(midi), 400);
+    instrumentEngine.playNote(midi, 0.4, velocity);
   }
 
   playDrumHit(padNum, velocity = 0.95) {
@@ -1921,11 +1900,7 @@ class TouchControllerEngine {
     const dur = 1.8;
     const strum = isGuitarStrum ? this.chordStrumSpeed : 0.012;
     
-    midis.forEach((midi, i) => {
-      setTimeout(() => {
-        instrumentEngine.playNote(midi, dur, velocity * (0.92 + Math.random() * 0.1));
-      }, i * strum * 1000);
-    });
+    instrumentEngine.playStrum(midis, dur, strum, () => velocity * (0.92 + Math.random() * 0.1));
   }
 
   // Play Dynamic Drum Grooves, 1-Measure Fills, & 4-Measure Buildups
@@ -1934,12 +1909,8 @@ class TouchControllerEngine {
     this.stopActiveSlice();
     
     if (grooveItem.events && grooveItem.events.length > 0) {
-      grooveItem.events.forEach((evt) => {
-        const timeoutId = setTimeout(() => {
-          instrumentEngine.playDrumSound(evt.sound, evt.vel || 0.95);
-        }, evt.time * 1000);
-        this.activeSliceTimeouts.push(timeoutId);
-      });
+      const start = instrumentEngine.getAudioContext()?.currentTime;
+      this.activeSliceEvents.push(...instrumentEngine.playDrumEvents(grooveItem.events, start));
 
       // Seamless Auto-Drop into Target Main Part when Fill Completes
       const isFill = grooveItem.category === 'fill_1m' || grooveItem.category === 'fill_4m' || this.drumGrooveCategory.startsWith('fill');
@@ -1950,23 +1921,14 @@ class TouchControllerEngine {
           const bpm = grooveItem.bpm || 120;
           const fillDuration = measures * ((60 / bpm) * 4);
           
-          mainPart.events.forEach((evt) => {
-            const timeoutId = setTimeout(() => {
-              instrumentEngine.playDrumSound(evt.sound, evt.vel || 0.95);
-            }, (fillDuration + evt.time) * 1000);
-            this.activeSliceTimeouts.push(timeoutId);
-          });
+          this.activeSliceEvents.push(...instrumentEngine.playDrumEvents(mainPart.events, start + fillDuration));
         }
       }
       return;
     }
     
     if (grooveItem.sounds) {
-      grooveItem.sounds.forEach((soundName, i) => {
-        setTimeout(() => {
-          instrumentEngine.playDrumSound(soundName, 0.95);
-        }, i * 20);
-      });
+      instrumentEngine.playDrumEvents(grooveItem.sounds.map((sound, i) => ({ sound, time: i * 0.02, vel: 0.95 })));
     }
   }
 
@@ -2034,12 +1996,7 @@ class TouchControllerEngine {
       // DRUM SLICE: Play fully sequenced genre breakbeats!
       this.stopActiveSlice();
       if (slice.events && slice.events.length > 0) {
-        slice.events.forEach((evt) => {
-          const timeoutId = setTimeout(() => {
-            instrumentEngine.playDrumSound(evt.sound, evt.vel || 0.95);
-          }, (evt.time * 1000) / speedMult);
-          this.activeSliceTimeouts.push(timeoutId);
-        });
+        this.activeSliceEvents.push(...instrumentEngine.playDrumEvents(slice.events, undefined, speedMult));
         return;
       }
       
@@ -2055,11 +2012,7 @@ class TouchControllerEngine {
     if (notes.length === 1) {
       instrumentEngine.playNote(notes[0], baseDuration, 0.95);
     } else {
-      notes.forEach((midi, i) => {
-        setTimeout(() => {
-          instrumentEngine.playNote(midi, baseDuration, 0.92);
-        }, i * (25 / speedMult));
-      });
+      instrumentEngine.playStrum(notes, baseDuration, 0.025 / speedMult, () => 0.92);
     }
   }
 

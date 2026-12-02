@@ -1,13 +1,13 @@
 // Records a 120 BPM take with Beats' own take recorder and saves the WAV, for evals/beats/tempo_drift.py.
 //
-//   node e2e/tools/record-tempo-take.mjs http://127.0.0.1:3002 out.wav [bpm] [bars] [passes]
+//   node e2e/tools/record-tempo-take.mjs http://127.0.0.1:3002 out.wav [bpm] [bars] [passes] [kick|piano]
 //
-// Programs a kick on every quarter note, starts the studio recorder and the transport, plays the loop
+// Programs a kick (or a piano C4) on every quarter note, starts the studio recorder and the transport, plays the loop
 // `passes` times, stops both, and captures the WAV blob the recorder hands to the take shelf.
 import fs from 'node:fs';
 import { chromium } from 'playwright';
 
-const [base = 'http://127.0.0.1:3002', out = 'take.wav', bpmArg = '120', barsArg = '4', passesArg = '2'] = process.argv.slice(2);
+const [base = 'http://127.0.0.1:3002', out = 'take.wav', bpmArg = '120', barsArg = '4', passesArg = '2', part = 'kick'] = process.argv.slice(2);
 const bpm = Number(bpmArg);
 const bars = Number(barsArg);
 const passes = Number(passesArg);
@@ -30,14 +30,17 @@ await page.addInitScript(() => {
 await page.goto(base + '/');
 await page.locator('#heroTitle').click(); // unlock audio with a real click
 
-const info = await page.evaluate(async ({ bpm, bars, playSeconds }) => {
+const info = await page.evaluate(async ({ bpm, bars, playSeconds, part }) => {
   const pt = window.projectTransport;
   pt.clearAll();
   pt.setBpm(bpm);
   pt.setLoopBars(bars);
   if (pt.metronomeEnabled) pt.toggleMetronome();
-  for (let s = 0; s < pt.totalSteps; s += 4) pt.toggleDrumStep('kick', s);
-  const hits = pt.tracks.drums.length;
+  for (let s = 0; s < pt.totalSteps; s += 4) {
+    if (part === 'piano') pt.tracks.piano.push({ step: s, note: 60, durationSteps: 1, velocity: 0.9 });
+    else pt.toggleDrumStep('kick', s);
+  }
+  const hits = pt.tracks.drums.length + pt.tracks.piano.length;
   window.toggleStudioRecording();
   await new Promise((r) => setTimeout(r, 300));
   pt.start();
@@ -51,7 +54,7 @@ const info = await page.evaluate(async ({ bpm, bars, playSeconds }) => {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return { b64: btoa(bin), hits, steps: pt.totalSteps, bpm: pt.bpm, sampleRate: (pt.ctx || {}).sampleRate };
-}, { bpm, bars, playSeconds });
+}, { bpm, bars, playSeconds, part });
 
 await browser.close();
 if (info.error) {
@@ -59,4 +62,4 @@ if (info.error) {
   process.exit(1);
 }
 fs.writeFileSync(out, Buffer.from(info.b64, 'base64'));
-console.log(`saved ${out}: ${bpm} BPM, ${bars} bars x ${passes} passes, ${info.hits} kicks per loop, ${info.steps} steps`);
+console.log(`saved ${out}: ${bpm} BPM, ${bars} bars x ${passes} passes, ${info.hits} ${part} notes per loop, ${info.steps} steps`);

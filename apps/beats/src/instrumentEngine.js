@@ -6,125 +6,128 @@
 
 import { midiToFreq, NOTE_NAMES } from './theoryEngine.js';
 import { sampleEngine } from './sampleEngine.js';
+import { NoteScheduler } from './noteScheduler.js';
 
 // ============================================================================
 // INSTRUMENT CATALOG & DEFINITIONS
+// Some ids are older than the sounds they play (mandolin, rhodes_mark1...). They stay as they are
+// because the rest of the app uses them; the names are what people see.
 // ============================================================================
 
 export const INSTRUMENT_CATALOG = {
   // --- GUITARS & PLUCKED STRINGS ---
   classical_guitar: {
     id: 'classical_guitar',
-    name: 'Classical Guitar (Nylon)',
+    name: 'Nylon Guitar',
     category: 'guitar',
     icon: '',
-    desc: 'Warm nylon string pluck with acoustic soundboard resonance and gentle high-frequency damping.',
+    desc: 'General MIDI nylon guitar (FluidR3 samples, loaded on demand).',
     defaultDuration: 1.8,
   },
   steel_acoustic: {
     id: 'steel_acoustic',
-    name: 'Steel-String Acoustic Guitar',
+    name: 'Steel Acoustic Guitar',
     category: 'guitar',
     icon: '',
-    desc: 'Crisp metallic attack with rich acoustic body bloom and shimmering high-frequency string harmonics.',
+    desc: 'General MIDI steel-string guitar (FluidR3 samples).',
     defaultDuration: 2.2,
   },
   electric_clean: {
     id: 'electric_clean',
-    name: 'Clean Electric Guitar (Strat)',
+    name: 'Clean Electric Guitar',
     category: 'guitar',
     icon: '',
-    desc: 'Single-coil chime, scooped mid-range, bell-like clarity, and warm analog pickup tone.',
+    desc: 'General MIDI clean electric guitar (FluidR3 samples, loaded on demand).',
     defaultDuration: 2.0,
   },
   rock_overdrive: {
     id: 'rock_overdrive',
-    name: 'Rock Overdrive Guitar',
+    name: 'Overdriven Guitar',
     category: 'guitar',
     icon: '',
-    desc: 'High-gain harmonic distortion, soft-clipped power tube saturation, and 4x12 speaker cabinet emulation.',
+    desc: 'General MIDI overdriven guitar (FluidR3 samples, loaded on demand).',
     defaultDuration: 2.2,
   },
   palm_mute: {
     id: 'palm_mute',
-    name: 'Palm-Muted Rock Chug',
+    name: 'Muted Electric Guitar',
     category: 'guitar',
     icon: '',
-    desc: 'Thumpy percussive string transient with tight decaying fundamental and compressed bite.',
+    desc: 'General MIDI muted electric guitar (FluidR3 samples, loaded on demand).',
     defaultDuration: 0.6,
   },
   mandolin: {
     id: 'mandolin',
-    name: 'Mandolin (Double-Course)',
+    name: 'Banjo',
     category: 'guitar',
     icon: '',
-    desc: 'Dual-string pairs with subtle unison detuning, rapid wooden soundboard attack, and bright sparkle.',
+    desc: 'General MIDI banjo (FluidR3 samples, loaded on demand).',
     defaultDuration: 1.4,
   },
   electric_bass: {
     id: 'electric_bass',
-    name: 'Electric Bass (Finger/Slap)',
+    name: 'Electric Bass (Finger)',
     category: 'guitar',
     icon: '',
-    desc: 'Deep fundamental sub, punchy fret-snap transient, and growling low-mid harmonic bite.',
+    desc: 'General MIDI fingered bass (FluidR3 samples, loaded on demand).',
     defaultDuration: 1.6,
   },
 
   // --- PIANOS & KEYBOARDS ---
   grand_piano: {
     id: 'grand_piano',
-    name: 'Concert Grand Piano',
+    name: 'Grand Piano',
     category: 'piano',
     icon: '',
-    desc: 'Inharmonic string stiffness, felt hammer knock strike transient, and multi-harmonic acoustic bloom.',
+    desc: 'General MIDI grand piano (FluidR3 samples).',
     defaultDuration: 2.5,
   },
   upright_piano: {
     id: 'upright_piano',
-    name: 'Vintage Upright / Saloon Piano',
+    name: 'Honky-Tonk Piano',
     category: 'piano',
     icon: '',
-    desc: 'Warm wooden character with slightly detuned dual-string unisons and felt damper release.',
+    desc: 'General MIDI honky-tonk piano (FluidR3 samples, loaded on demand).',
     defaultDuration: 2.0,
   },
   rhodes_mark1: {
     id: 'rhodes_mark1',
-    name: 'Fender Rhodes Mark I',
+    name: 'FM Electric Piano',
     category: 'piano',
     icon: '',
-    desc: 'Bell-like metallic tine strike transient, magnetic pickup warmth, and gentle stereophonic chorus.',
+    desc: 'Two-operator FM synthesis; it gets brighter the harder you play.',
     defaultDuration: 2.4,
   },
   wurlitzer_200a: {
     id: 'wurlitzer_200a',
-    name: 'Wurlitzer 200A Electric Piano',
+    name: 'Electric Piano 2 (General MIDI)',
     category: 'piano',
     icon: '',
-    desc: 'Vibrating steel reed with dynamic mid-range bark, aggressive bite, and vintage warmth.',
+    desc: 'General MIDI electric piano 2 (FluidR3 samples, loaded on demand).',
     defaultDuration: 2.2,
   },
   harpsichord: {
     id: 'harpsichord',
-    name: 'Baroque Harpsichord',
+    name: 'Harpsichord',
     category: 'piano',
     icon: '',
-    desc: 'Quill plectrum pluck on brass strings with instant zero-attack, high harmonic buzz, and vintage brightness.',
+    desc: 'General MIDI harpsichord (FluidR3 samples, loaded on demand).',
     defaultDuration: 1.5,
   },
   toy_piano: {
     id: 'toy_piano',
-    name: 'Toy / Lofi Glass Piano',
+    name: 'Music Box',
     category: 'piano',
     icon: '',
-    desc: 'Crystalline inharmonic steel rods, chime-like bell harmonics, and playful lofi character.',
+    desc: 'General MIDI music box (FluidR3 samples, loaded on demand).',
     defaultDuration: 1.8,
   },
   church_organ: {
     id: 'church_organ',
-    name: 'Cathedral Pipe Organ',
+    name: 'Church Organ',
     category: 'piano',
     icon: '',
-    desc: 'Multi-rank additive pipe stops (16’ Bourdon, 8’ Principal, 4’ Octave, 2’ Flute) with atmospheric acoustic hall sustain.',
+    desc: 'General MIDI church organ (FluidR3 samples, loaded on demand).',
     defaultDuration: 3.0,
   },
 };
@@ -262,7 +265,8 @@ export const DRUM_KITS = {
  * ============================================================================
  */
 export class InstrumentVoice {
-  constructor(ctx, midiNote, instId, velocity, destination, settings, engine) {
+  /** startTime: audio-clock time the note begins (now, or ahead for sequenced notes). */
+  constructor(ctx, midiNote, instId, velocity, destination, settings, engine, startTime = ctx.currentTime) {
     this.ctx = ctx;
     this.midiNote = midiNote;
     this.instId = instId;
@@ -270,13 +274,18 @@ export class InstrumentVoice {
     this.destination = destination;
     this.settings = settings;
     this.engine = engine;
+    this.startTime = Math.max(startTime, ctx.currentTime);
 
     this.f0 = midiToFreq(midiNote);
     this.oscillators = [];
     this.filters = [];
     this.nodesToDisconnect = [];
     this.gainNode = ctx.createGain();
-    this.gainNode.connect(destination);
+    // The release has its own gain, so it can be scheduled ahead without knowing where the envelope
+    // will be by then
+    this.releaseNode = ctx.createGain();
+    this.gainNode.connect(this.releaseNode);
+    this.releaseNode.connect(destination);
 
     this.isReleased = false;
     this.sustainedByPedal = false;
@@ -286,8 +295,11 @@ export class InstrumentVoice {
     this.initVoice();
   }
 
-  glideTo(newMidi, glideTime = 0.05) {
-    const now = this.ctx.currentTime;
+  glideTo(newMidi, glideTime = 0.05, when = this.ctx.currentTime) {
+    const now = Math.max(when, this.ctx.currentTime);
+    const ahead = now > this.ctx.currentTime; // a parameter's value is only known for the present
+    const oldFreq = this.f0;
+    const oldMidi = this.midiNote;
     const newFreq = midiToFreq(newMidi);
     this.midiNote = newMidi;
     this.f0 = newFreq;
@@ -299,7 +311,7 @@ export class InstrumentVoice {
       const rootMidi = this.sampleSource._rootMidi;
       const targetRate = Math.pow(2, (newMidi - rootMidi) / 12);
       this.sampleSource.playbackRate.cancelScheduledValues(now);
-      this.sampleSource.playbackRate.setValueAtTime(this.sampleSource.playbackRate.value, now);
+      this.sampleSource.playbackRate.setValueAtTime(ahead ? Math.pow(2, (oldMidi - rootMidi) / 12) : this.sampleSource.playbackRate.value, now);
       this.sampleSource.playbackRate.exponentialRampToValueAtTime(Math.max(0.05, targetRate), now + glide);
       return;
     }
@@ -308,7 +320,7 @@ export class InstrumentVoice {
       if (osc.frequency) {
         const ratio = osc._ratio || 1.0;
         osc.frequency.cancelScheduledValues(now);
-        osc.frequency.setValueAtTime(osc.frequency.value, now);
+        osc.frequency.setValueAtTime(ahead ? oldFreq * ratio : osc.frequency.value, now);
         osc.frequency.exponentialRampToValueAtTime(Math.max(10, newFreq * ratio), now + glide);
       }
     });
@@ -316,13 +328,14 @@ export class InstrumentVoice {
     this.filters.forEach((flt) => {
       if (flt._trackRatio) {
         flt.frequency.cancelScheduledValues(now);
-        flt.frequency.setValueAtTime(flt.frequency.value, now);
+        flt.frequency.setValueAtTime(ahead ? Math.max(50, oldFreq * flt._trackRatio) : flt.frequency.value, now);
         flt.frequency.exponentialRampToValueAtTime(Math.max(50, newFreq * flt._trackRatio), now + glide);
       }
     });
   }
 
-  release(releaseTime = null) {
+  /** when: audio-clock time of the release (now, or ahead for sequenced notes). */
+  release(releaseTime = null, when = this.ctx.currentTime) {
     this.keyHeld = false;
     if (this.isReleased) return;
 
@@ -332,25 +345,26 @@ export class InstrumentVoice {
       return;
     }
 
-    this.performRelease(releaseTime);
+    this.performRelease(releaseTime, when);
   }
 
-  performRelease(releaseTime = null) {
+  performRelease(releaseTime = null, when = this.ctx.currentTime) {
     if (this.isReleased) return;
     this.isReleased = true;
     this.sustainedByPedal = false;
 
-    const now = this.ctx.currentTime;
+    const now = Math.max(when, this.ctx.currentTime);
     const rel = releaseTime || this.customReleaseTime || this.engine.settings.releaseTime || 0.22;
 
-    this.gainNode.gain.cancelScheduledValues(now);
-    this.gainNode.gain.setValueAtTime(Math.max(0.0001, this.gainNode.gain.value), now);
-    this.gainNode.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+    this.releaseNode.gain.setValueAtTime(1, now);
+    this.releaseNode.gain.exponentialRampToValueAtTime(0.0001, now + rel);
 
-    const cleanupDelayMs = (rel + 0.06) * 1000;
-    setTimeout(() => {
-      this.cleanup();
-    }, cleanupDelayMs);
+    const end = now + rel + 0.06;
+    this.oscillators.forEach((osc) => {
+      try { osc.stop(end); } catch (e) {}
+    });
+    // Frees the nodes once they're silent; a late timer changes nothing you can hear
+    setTimeout(() => this.cleanup(), (end - this.ctx.currentTime) * 1000);
   }
 
   cleanup() {
@@ -362,12 +376,13 @@ export class InstrumentVoice {
       try { n.disconnect(); } catch (e) {}
     });
     try { this.gainNode.disconnect(); } catch (e) {}
+    try { this.releaseNode.disconnect(); } catch (e) {}
     this.engine.removeActiveVoice(this.midiNote, this);
   }
 
   initVoice() {
     const ctx = this.ctx;
-    const t = ctx.currentTime;
+    const t = this.startTime;
     const f0 = this.f0;
     const vel = this.velocity;
     const gain = this.gainNode;
@@ -528,7 +543,7 @@ export class InstrumentVoice {
         break;
       }
 
-      // 3. CLEAN ELECTRIC GUITAR (Fender Strat Style)
+      // 3. CLEAN ELECTRIC GUITAR
       case 'electric_clean': {
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -659,7 +674,7 @@ export class InstrumentVoice {
         break;
       }
 
-      // 6. MANDOLIN (Double-course strings + wooden teardrop bowl)
+      // 6. BANJO stand-in (id is still 'mandolin'): detuned string pair + body
       case 'mandolin': {
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -813,7 +828,7 @@ export class InstrumentVoice {
         break;
       }
 
-      // 9. VINTAGE UPRIGHT / SALOON PIANO
+      // 9. HONKY-TONK PIANO
       case 'upright_piano': {
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -853,49 +868,46 @@ export class InstrumentVoice {
         break;
       }
 
-      // 10. FENDER RHODES MARK I
+      // 10. FM ELECTRIC PIANO: two carrier/modulator pairs, brighter the harder it's played
       case 'rhodes_mark1': {
-        const oscFund = ctx.createOscillator();
-        const oscTine = ctx.createOscillator();
-        const tineGain = ctx.createGain();
-        const tremolo = ctx.createGain();
+        const pair = (carrierRatio, modRatio, index, indexDecay, level) => {
+          const carrier = ctx.createOscillator();
+          const mod = ctx.createOscillator();
+          const modDepth = ctx.createGain();
+          const out = ctx.createGain();
 
-        oscFund.type = 'sine';
-        oscFund.frequency.setValueAtTime(f0, t);
-        oscFund._ratio = 1.0;
+          carrier.frequency.setValueAtTime(f0 * carrierRatio, t);
+          carrier._ratio = carrierRatio;
+          mod.frequency.setValueAtTime(f0 * modRatio, t);
+          mod._ratio = modRatio;
+          modDepth.gain.setValueAtTime(Math.max(0.001, f0 * modRatio * index), t);
+          modDepth.gain.exponentialRampToValueAtTime(0.001, t + indexDecay);
+          out.gain.setValueAtTime(level, t);
 
-        oscTine.type = 'sine';
-        oscTine.frequency.setValueAtTime(f0 * 3.98, t);
-        oscTine._ratio = 3.98;
-
-        tineGain.gain.setValueAtTime(0.35 * vel, t);
-        tineGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
-
-        tremolo.gain.setValueAtTime(1.0, t);
+          mod.connect(modDepth);
+          modDepth.connect(carrier.frequency);
+          carrier.connect(out);
+          out.connect(gain);
+          carrier.start(t);
+          mod.start(t);
+          this.oscillators.push(carrier, mod);
+          this.nodesToDisconnect.push(modDepth, out);
+        };
+        pair(1, 1, 0.3 + 1.6 * vel * vel, 2.5, 0.85); // body and bark
+        pair(1, 14, 0.12 * vel, 0.35, 0.3); // tine strike
 
         const peakGain = 0.42 * vel;
-        const sustainGain = peakGain * 0.40;
         const holdDecay = this.settings.sustainDecay || 5.5;
 
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(peakGain, t + 0.008);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, sustainGain), t + 0.35);
+        gain.gain.linearRampToValueAtTime(peakGain, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain * 0.4), t + 0.35);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + holdDecay);
-
-        oscFund.connect(tremolo);
-        oscTine.connect(tineGain);
-        tineGain.connect(tremolo);
-        tremolo.connect(gain);
-
-        oscFund.start(t);
-        oscTine.start(t);
-        this.oscillators.push(oscFund, oscTine);
-        this.nodesToDisconnect.push(tineGain, tremolo);
         this.customReleaseTime = 0.25;
         break;
       }
 
-      // 11. WURLITZER 200A ELECTRIC PIANO
+      // 11. ELECTRIC PIANO 2
       case 'wurlitzer_200a': {
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -934,7 +946,7 @@ export class InstrumentVoice {
         break;
       }
 
-      // 12. BAROQUE HARPSICHORD
+      // 12. HARPSICHORD
       case 'harpsichord': {
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -972,7 +984,7 @@ export class InstrumentVoice {
         break;
       }
 
-      // 13. TOY / GLASS PIANO
+      // 13. MUSIC BOX
       case 'toy_piano': {
         const osc1 = ctx.createOscillator();
         const osc2 = ctx.createOscillator();
@@ -1011,7 +1023,7 @@ export class InstrumentVoice {
         break;
       }
 
-      // 14. CATHEDRAL PIPE ORGAN (Continuous, endless air column sustain)
+      // 14. CHURCH ORGAN (Continuous, endless air column sustain)
       case 'church_organ': {
         const ranks = [
           { mult: 1.0, gain: 0.35 },
@@ -1072,7 +1084,10 @@ class InstrumentEngine {
     this.distortionCurve = this.makeDistortionCurve(50);
 
     // Active voice tracking for polyphonic sustain & legato portamento
-    this.activeVoices = new Map(); // midiNote -> InstrumentVoice
+    this.activeVoices = new Map(); // midiNote -> InstrumentVoice (keys held live)
+    this.sequencedVoices = new Map(); // midiNote -> InstrumentVoice (timed notes)
+    this.lastSequencedVoice = null; // for legato glides between timed notes
+    this.scheduler = new NoteScheduler(() => (this.ctx ? this.ctx.currentTime : 0));
     this.lastPlayedMidi = null;
 
     // Studio Instrument Performance & Articulation Settings
@@ -1141,6 +1156,12 @@ class InstrumentEngine {
     this.compressor.connect(ctx.destination);
   }
 
+  /** Where every instrument and tool plays to, so takes hear all of it. */
+  getOutput() {
+    const ctx = this.getAudioContext();
+    return ctx ? this.masterGain : null;
+  }
+
   setInstrument(id) {
     const aliasMap = {
       piano: 'grand_piano',
@@ -1196,11 +1217,11 @@ class InstrumentEngine {
     this.settings.sustainPedal = !!val;
     if (!this.settings.sustainPedal) {
       // Damper pedal lifted: immediately release any voices whose keys are no longer held
-      this.activeVoices.forEach((voice) => {
-        if (!voice.keyHeld && !voice.isReleased) {
-          voice.performRelease();
-        }
-      });
+      const liftPedal = (voice) => {
+        if (!voice.keyHeld && !voice.isReleased) voice.performRelease();
+      };
+      this.activeVoices.forEach(liftPedal);
+      this.sequencedVoices.forEach(liftPedal);
     }
   }
 
@@ -1222,6 +1243,10 @@ class InstrumentEngine {
     if (this.activeVoices.get(midiNote) === voice) {
       this.activeVoices.delete(midiNote);
     }
+    this.sequencedVoices.forEach((v, note) => {
+      if (v === voice) this.sequencedVoices.delete(note);
+    });
+    if (this.lastSequencedVoice === voice) this.lastSequencedVoice = null;
   }
 
   // -------------------------------------------------------------
@@ -1270,42 +1295,31 @@ class InstrumentEngine {
   }
 
   /**
-   * Plays a note for a set duration (convenience wrapper for sequencer / preview)
+   * Plays a note for a set duration, starting now
    */
   playNote(midiNote, duration = null, velocity = 0.85) {
-    const voice = this.noteOn(midiNote, velocity);
-    const dur = duration || this.getInstrument().defaultDuration;
-    setTimeout(() => {
-      if (voice && !voice.isReleased && voice.keyHeld) {
-        voice.release();
-      }
-    }, dur * 1000);
-  }
-
-  playChord(midiNotes, duration = null, velocity = 0.85) {
-    const inst = this.getInstrument();
-    const dur = duration || inst.defaultDuration;
-    const isGuitar = inst.category === 'guitar';
-    const strumSpeed = isGuitar ? 0.024 : 0.012;
-
-    midiNotes.forEach((midi, i) => {
-      const delay = i * strumSpeed;
-      setTimeout(() => {
-        this.playNote(midi, dur, velocity * (0.9 + Math.random() * 0.15));
-      }, delay * 1000);
-    });
-  }
-
-  synthesizeInstrumentNote(instId, midiNote, duration = 2.0, velocity = 0.85) {
     const ctx = this.getAudioContext();
     if (!ctx) return null;
-    const voice = new InstrumentVoice(ctx, midiNote, instId, velocity, this.masterGain, this.settings, this);
-    setTimeout(() => {
-      if (voice && !voice.isReleased) {
-        voice.performRelease();
-      }
-    }, duration * 1000);
-    return voice;
+    return this.playNoteScheduled(midiNote, ctx.currentTime, duration || this.getInstrument().defaultDuration, velocity);
+  }
+
+  playChord(midiNotes, duration = null, velocity = 0.85, when = undefined) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return;
+    const inst = this.getInstrument();
+    const dur = duration || inst.defaultDuration;
+    const strumSpeed = inst.category === 'guitar' ? 0.024 : 0.012;
+    this.playStrum(midiNotes, dur, strumSpeed, () => velocity * (0.9 + Math.random() * 0.15), when);
+  }
+
+  /** Notes `gap` seconds apart from `when` (default now). Returns scheduler ids for scheduler.cancel(). */
+  playStrum(midiNotes, duration, gap, velocityOf, when = undefined) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return [];
+    const t0 = Math.max(when ?? ctx.currentTime, ctx.currentTime);
+    return midiNotes.map((midi, i) =>
+      this.scheduler.at(t0 + i * gap, (t) => this.playNoteScheduled(midi, t, duration, velocityOf(i)))
+    );
   }
 
   // -------------------------------------------------------------
@@ -1355,14 +1369,48 @@ class InstrumentEngine {
     this.playDrumSoundAtTime(key, t, vel);
   }
 
+  /**
+   * Schedules a note on the audio clock: it starts at scheduledTime and releases `duration` later
+   * (or when the sustain pedal lifts, if it is down at that point).
+   */
   playNoteScheduled(midiNote, scheduledTime, duration = 0.4, velocity = 0.85) {
     const ctx = this.getAudioContext();
     if (!ctx) return null;
-    const t = scheduledTime !== undefined ? scheduledTime : ctx.currentTime;
-    const delayFromNow = Math.max(0, (t - ctx.currentTime) * 1000);
-    setTimeout(() => {
-      this.playNote(midiNote, duration, velocity);
-    }, delayFromNow);
+    const t = Math.max(scheduledTime ?? ctx.currentTime, ctx.currentTime);
+
+    // Mono legato: slide the note that's still sounding instead of starting another
+    const last = this.lastSequencedVoice;
+    if (this.settings.playMode === 'legato' && last && !last.isReleased) {
+      last.glideTo(midiNote, this.settings.glideTime, t);
+      this.sequencedVoices.forEach((v, note) => {
+        if (v === last) this.sequencedVoices.delete(note);
+      });
+      this.sequencedVoices.set(midiNote, last);
+      last.keyHeld = true;
+      this.scheduler.cancel(last.releaseId);
+      last.releaseId = this.scheduler.at(t + duration, (at) => last.release(null, at));
+      return last;
+    }
+
+    const sounding = this.sequencedVoices.get(midiNote);
+    if (sounding) sounding.performRelease(0.04, t);
+
+    const voice = new InstrumentVoice(ctx, midiNote, this.getInstrument().id, velocity, this.masterGain, this.settings, this, t);
+    this.sequencedVoices.set(midiNote, voice);
+    this.lastSequencedVoice = voice;
+    this.lastPlayedMidi = midiNote;
+    voice.releaseId = this.scheduler.at(t + duration, (at) => voice.release(null, at));
+    return voice;
+  }
+
+  /** Plays drum events ({ sound, time, vel }, seconds from `when`). Returns scheduler ids. */
+  playDrumEvents(events, when = undefined, speed = 1) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return [];
+    const t0 = when ?? ctx.currentTime;
+    return events.map((e) =>
+      this.scheduler.at(t0 + e.time / speed, (t) => this.playDrumSoundAtTime(e.sound, Math.max(t, ctx.currentTime), e.vel || 0.95))
+    );
   }
 
   playDrumSound(soundKey, velocity = 0.9) {

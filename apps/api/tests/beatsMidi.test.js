@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { encodeMidiFile, encodeStandardMidiFile, DRUM_CHANNEL, TICKS_PER_BEAT } from '../../beats/src/midiFile.js';
+import { buildProjectMidi } from '../../beats/src/projectMidi.js';
+import { GM_DRUM_NOTES, drumNote } from '../../beats/src/drumMap.js';
+import { DRUM_KITS } from '../../beats/src/instrumentEngine.js';
+import { ACOUSTIC_DRUM_SAMPLE_MAP } from '../../beats/src/sampleEngine.js';
 import { calculateEuclideanPattern } from '../../beats/src/euclidean.js';
 import { buildExampleMidi, EXAMPLE_FILE } from '../../../scripts/generate-example-midi.js';
 import fs from 'node:fs';
@@ -162,5 +166,53 @@ describe('Euclidean rhythms (apps/beats/src/euclidean.js)', () => {
     assert.equal(str(16, 0), '.'.repeat(16));
     assert.equal(str(12, 12), 'x'.repeat(12));
     assert.equal(calculateEuclideanPattern(99, 3).length, 64, 'steps are capped at 64');
+  });
+});
+
+describe('Beats project MIDI: every drum keeps its identity', () => {
+  const tracksOf = (drums, piano = []) => parseMidi(buildProjectMidi({ bpm: 120, totalSteps: 64, drums, piano }));
+
+  it('MIDI-07: every pad of every kit, and every sampled drum, is in the General MIDI map', () => {
+    const sounds = Object.values(DRUM_KITS).flatMap((kit) => Object.values(kit.pads).map((p) => p.sound));
+    for (const s of [...sounds, ...Object.keys(ACOUSTIC_DRUM_SAMPLE_MAP)]) {
+      assert.ok(Object.hasOwn(GM_DRUM_NOTES, s), `${s} has no General MIDI note`);
+      assert.ok(GM_DRUM_NOTES[s] >= 35 && GM_DRUM_NOTES[s] <= 81, `${s} is outside the GM percussion range`);
+    }
+  });
+
+  it('MIDI-08: round trip: each kit exports and reads back as the same sounds', () => {
+    for (const kit of Object.values(DRUM_KITS)) {
+      const pads = Object.values(kit.pads).map((p) => p.sound);
+      // As the recorder stores pad hits: the sound, with a placeholder note of 36
+      const drums = pads.map((type, i) => ({ step: i * 2, type, note: 36, velocity: 0.8 }));
+      const { tracks } = tracksOf(drums);
+      const notes = [...tracks[1].notes].sort((a, b) => a.tick - b.tick);
+      assert.equal(notes.length, pads.length, kit.id);
+      notes.forEach((n, i) => {
+        assert.equal(n.tick, i * 2 * 120);
+        // Back from the note to the kit's sounds: only the conga slap and mute may share one
+        const back = pads.filter((p) => GM_DRUM_NOTES[p] === n.pitch);
+        assert.ok(back.includes(pads[i]), `${kit.id}: ${pads[i]} came back as ${back}`);
+        const shared = back.filter((p) => !/^conga_(slap|mute)$/.test(p));
+        assert.ok(shared.length <= 1, `${kit.id}: ${back} share note ${n.pitch}`);
+      });
+    }
+  });
+
+  it('MIDI-09: toms, cymbals and 808 hits are their General MIDI notes, not kicks', () => {
+    const expected = { tom_floor: 41, tom_mid: 47, tom_high: 50, ride_acoustic: 51, crash_acoustic: 49, '808_snare': 38, '808_hat_open': 46, '909_clap': 39, conga_low: 64 };
+    for (const [sound, note] of Object.entries(expected)) assert.equal(drumNote(sound, 36), note, sound);
+    assert.equal(drumNote('not_a_sound', 60), 60);
+    assert.equal(drumNote('constructor'), 37);
+  });
+
+  it('MIDI-10: two sounds on one note and step export once, and steps outside the loop are dropped', () => {
+    const { tracks } = tracksOf(
+      [{ step: 0, type: 'kick', velocity: 0.4 }, { step: 0, type: 'kick_acoustic', velocity: 0.9 }, { step: 64, type: 'kick' }],
+      [{ step: 4, note: 60, durationSteps: 3, velocity: 0.5 }],
+    );
+    assert.equal(tracks[1].notes.length, 1);
+    assert.equal(tracks[0].notes.length, 1);
+    assert.equal(tracks[0].notes[0].pitch, 60);
   });
 });
