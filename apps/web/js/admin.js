@@ -768,10 +768,10 @@ const OMNIPOST_PRESETS = {
     question: 'What repetitive utility or script do you wish you did not have to write from scratch every project?'
   },
   calculator: {
-    title: 'Tutor Math Solver on Google Play — Camera Math Solver & Step-by-Step Arithmetic',
+    title: 'Tutor Calculator on Google Play — Camera Math Solver & Step-by-Step Arithmetic',
     link: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator',
     category: 'Mobile Apps',
-    desc: 'Published our standalone Tutor Math Solver on Google Play. Snap a photo of handwritten homework or complex equations to get step-by-step arithmetic and algebra explanations instantly.',
+    desc: 'Published our standalone Tutor Calculator on Google Play. Snap a photo of handwritten homework or complex equations to get step-by-step arithmetic and algebra explanations instantly.',
     question: 'What math topic or formula gives you the biggest headache to solve?'
   },
   gear_jbl: {
