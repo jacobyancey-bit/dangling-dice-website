@@ -10,6 +10,7 @@ import { NoteScheduler } from './noteScheduler.js';
 import { packs } from './engine/packs.js';
 import { VoiceLimiter } from './engine/voices.js';
 import { velocityGain } from './engine/zones.js';
+import { softLimitCurve } from './mixer/mixer.js';
 
 // Phones get fewer voices: every one is a decoded buffer, a filter and two gains
 const VOICE_LIMIT = /iPhone|iPad|iPod|Android/i.test(globalThis.navigator?.userAgent || '') ? 32 : 96;
@@ -1195,8 +1196,11 @@ class InstrumentEngine {
 
     // Active voice tracking for polyphonic sustain & legato portamento
     this.activeVoices = new Map(); // midiNote -> InstrumentVoice (keys held live)
-    this.sequencedVoices = new Map(); // midiNote -> InstrumentVoice (timed notes)
-    this.lastSequencedVoice = null; // for legato glides between timed notes
+    // Timed notes that aren't on a mixer track: which are sounding, and the last one for legato glides
+    this.live = { sequenced: new Map(), last: null };
+    this.targets = new Set([this.live]); // every set of timed voices, so the pedal reaches them all
+    this.unlocked = false; // set by the first gesture
+    this.drumOutput = null; // where drums go while a track plays them
     this.scheduler = new NoteScheduler(() => (this.ctx ? this.ctx.currentTime : 0));
     this.lastPlayedMidi = null;
     this.limiter = new VoiceLimiter(VOICE_LIMIT);
@@ -1270,8 +1274,29 @@ class InstrumentEngine {
     this.compressor.attack.setValueAtTime(0.003, ctx.currentTime);
     this.compressor.release.setValueAtTime(0.2, ctx.currentTime);
 
-    this.masterGain.connect(this.compressor);
-    this.compressor.connect(ctx.destination);
+    // Keeps overs from clipping harshly, with no added delay. The shaper takes -1 to 1, so a quarter in
+    const quarter = ctx.createGain();
+    quarter.gain.value = 0.25;
+    this.masterOut = ctx.createWaveShaper();
+    this.masterOut.curve = softLimitCurve();
+
+    this.masterGain.connect(this.compressor).connect(quarter).connect(this.masterOut).connect(ctx.destination);
+  }
+
+  get drumOut() {
+    return this.drumOutput || this.masterGain;
+  }
+
+  /** A track's own set of timed voices. Pass it to playNoteScheduled; dispose() when the track goes. */
+  createTarget(output, instId = null) {
+    const target = { sequenced: new Map(), last: null, output, instId };
+    this.targets.add(target);
+    return target;
+  }
+
+  disposeTarget(target) {
+    target.sequenced.forEach((v) => v.performRelease(0.05));
+    this.targets.delete(target);
   }
 
   /** Where every instrument and tool plays to, so takes hear all of it. */
@@ -1294,11 +1319,21 @@ class InstrumentEngine {
     const targetId = aliasMap[id] || id;
     if (INSTRUMENT_CATALOG[targetId]) {
       this.activeInstrumentId = targetId;
-      if (packs.folderFor(targetId)) packs.samplerFor(targetId);
-      else sampleEngine.preloadInstrument(targetId);
+      this.preload(targetId);
       return true;
     }
     return false;
+  }
+
+  /** Starts loading an instrument's sounds. Nothing loads before the first gesture. */
+  preload(id) {
+    if (!this.unlocked) return;
+    if (packs.folderFor(id)) packs.samplerFor(id);
+    else sampleEngine.preloadInstrument(id);
+  }
+
+  setMasterVolume(volume) {
+    this.masterGain?.gain.setTargetAtTime(0.75 * volume, this.ctx.currentTime, 0.01);
   }
 
   getInstrument() {
@@ -1340,7 +1375,7 @@ class InstrumentEngine {
         if (!voice.keyHeld && !voice.isReleased) voice.performRelease();
       };
       this.activeVoices.forEach(liftPedal);
-      this.sequencedVoices.forEach(liftPedal);
+      this.targets.forEach((x) => x.sequenced.forEach(liftPedal));
     }
   }
 
@@ -1368,10 +1403,12 @@ class InstrumentEngine {
     if (this.activeVoices.get(midiNote) === voice) {
       this.activeVoices.delete(midiNote);
     }
-    this.sequencedVoices.forEach((v, note) => {
-      if (v === voice) this.sequencedVoices.delete(note);
+    this.targets.forEach((x) => {
+      x.sequenced.forEach((v, note) => {
+        if (v === voice) x.sequenced.delete(note);
+      });
+      if (x.last === voice) x.last = null;
     });
-    if (this.lastSequencedVoice === voice) this.lastSequencedVoice = null;
   }
 
   // -------------------------------------------------------------
@@ -1465,7 +1502,16 @@ class InstrumentEngine {
    * Schedule drum sound at an exact Web Audio timeline timestamp
    * Essential for 0-jitter sequencer playback and metronome sync
    */
-  playDrumSoundScheduled(soundKey, scheduledTime, velocity = 0.9) {
+  playDrumSoundScheduled(soundKey, scheduledTime, velocity = 0.9, output = null) {
+    this.drumOutput = output;
+    try {
+      return this.scheduleDrum(soundKey, scheduledTime, velocity);
+    } finally {
+      this.drumOutput = null;
+    }
+  }
+
+  scheduleDrum(soundKey, scheduledTime, velocity) {
     const ctx = this.getAudioContext();
     if (!ctx) return null;
     const t = scheduledTime !== undefined ? scheduledTime : ctx.currentTime;
@@ -1486,7 +1532,7 @@ class InstrumentEngine {
       src.buffer = drumBuf;
       gain.gain.setValueAtTime(vel * 0.95, t);
       src.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
+      gain.connect(this.drumOut);
       src.start(t);
       return;
     }
@@ -1497,33 +1543,35 @@ class InstrumentEngine {
 
   /**
    * Schedules a note on the audio clock: it starts at scheduledTime and releases `duration` later
-   * (or when the sustain pedal lifts, if it is down at that point).
+   * (or when the sustain pedal lifts, if it is down at that point). `target` is a track's voices, from
+   * createTarget; without one it plays the selected instrument to the master bus.
    */
-  playNoteScheduled(midiNote, scheduledTime, duration = 0.4, velocity = 0.85) {
+  playNoteScheduled(midiNote, scheduledTime, duration = 0.4, velocity = 0.85, target = this.live) {
     const ctx = this.getAudioContext();
     if (!ctx) return null;
     const t = Math.max(scheduledTime ?? ctx.currentTime, ctx.currentTime);
 
     // Mono legato: slide the note that's still sounding instead of starting another
-    const last = this.lastSequencedVoice;
+    const { last, sequenced } = target;
     if (this.settings.playMode === 'legato' && last && !last.isReleased) {
       last.glideTo(midiNote, this.settings.glideTime, t);
-      this.sequencedVoices.forEach((v, note) => {
-        if (v === last) this.sequencedVoices.delete(note);
+      sequenced.forEach((v, note) => {
+        if (v === last) sequenced.delete(note);
       });
-      this.sequencedVoices.set(midiNote, last);
+      sequenced.set(midiNote, last);
       last.keyHeld = true;
       this.scheduler.cancel(last.releaseId);
       last.releaseId = this.scheduler.at(t + duration, (at) => last.release(null, at));
       return last;
     }
 
-    const sounding = this.sequencedVoices.get(midiNote);
+    const sounding = sequenced.get(midiNote);
     if (sounding) sounding.performRelease(0.04, t);
 
-    const voice = new InstrumentVoice(ctx, midiNote, this.getInstrument().id, velocity, this.masterGain, this.settings, this, t);
-    this.sequencedVoices.set(midiNote, voice);
-    this.lastSequencedVoice = voice;
+    const instId = target.instId && INSTRUMENT_CATALOG[target.instId] ? target.instId : this.getInstrument().id;
+    const voice = new InstrumentVoice(ctx, midiNote, instId, velocity, target.output || this.masterGain, this.settings, this, t);
+    sequenced.set(midiNote, voice);
+    target.last = voice;
     this.lastPlayedMidi = midiNote;
     voice.releaseId = this.scheduler.at(t + duration, (at) => voice.release(null, at));
     return voice;
@@ -1562,7 +1610,7 @@ class InstrumentEngine {
         this.choked.set(p.choke, gain);
       }
       src.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
+      gain.connect(this.drumOut);
       src.onended = () => gain.disconnect();
       src.start(t, p.offset);
     });
@@ -1589,7 +1637,7 @@ class InstrumentEngine {
       src.buffer = drumBuf;
       gain.gain.setValueAtTime(vel * 0.95, t);
       src.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
+      gain.connect(this.drumOut);
       src.start(t);
       return;
     }
@@ -1675,11 +1723,11 @@ class InstrumentEngine {
 
         click.connect(cFilter);
         cFilter.connect(cGain);
-        cGain.connect(this.masterGain);
+        cGain.connect(this.drumOut);
         click.start(t);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.3);
         break;
@@ -1698,7 +1746,7 @@ class InstrumentEngine {
         toneGain.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
 
         tone.connect(toneGain);
-        toneGain.connect(this.masterGain);
+        toneGain.connect(this.drumOut);
         tone.start(t);
         tone.stop(t + 0.03);
         break;
@@ -1716,7 +1764,7 @@ class InstrumentEngine {
         toneGain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
 
         tone.connect(toneGain);
-        toneGain.connect(this.masterGain);
+        toneGain.connect(this.drumOut);
         tone.start(t);
         tone.stop(t + 0.18);
 
@@ -1731,7 +1779,7 @@ class InstrumentEngine {
 
         noise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(this.masterGain);
+        noiseGain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -1750,7 +1798,7 @@ class InstrumentEngine {
         rimGain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
 
         rimTone.connect(rimGain);
-        rimGain.connect(this.masterGain);
+        rimGain.connect(this.drumOut);
         rimTone.start(t);
         rimTone.stop(t + 0.1);
 
@@ -1765,7 +1813,7 @@ class InstrumentEngine {
 
         crackNoise.connect(hp);
         hp.connect(nGain);
-        nGain.connect(this.masterGain);
+        nGain.connect(this.drumOut);
         crackNoise.start(t);
         break;
       }
@@ -1780,7 +1828,7 @@ class InstrumentEngine {
           const g = ctx.createGain();
           g.gain.setValueAtTime(0.38 * vel, t + offset);
           src.connect(g);
-          g.connect(this.masterGain);
+          g.connect(this.drumOut);
           src.start(t + offset);
         });
 
@@ -1794,7 +1842,7 @@ class InstrumentEngine {
 
         tail.connect(bp);
         bp.connect(tailGain);
-        tailGain.connect(this.masterGain);
+        tailGain.connect(this.drumOut);
         tail.start(t + 0.03);
         break;
       }
@@ -1814,7 +1862,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.35);
         break;
@@ -1834,7 +1882,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.3);
         break;
@@ -1855,7 +1903,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.26);
         break;
@@ -1877,7 +1925,7 @@ class InstrumentEngine {
 
         noise.connect(hp);
         hp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -1897,7 +1945,7 @@ class InstrumentEngine {
 
         noise.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -1919,7 +1967,7 @@ class InstrumentEngine {
 
         noise.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -1941,7 +1989,7 @@ class InstrumentEngine {
 
         b1.connect(bGain);
         b2.connect(bGain);
-        bGain.connect(this.masterGain);
+        bGain.connect(this.drumOut);
 
         b1.start(t);
         b2.start(t);
@@ -1965,7 +2013,7 @@ class InstrumentEngine {
 
         noise.connect(hp);
         hp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -1979,7 +2027,7 @@ class InstrumentEngine {
         pGain.gain.setValueAtTime(0.4 * vel, t);
         pGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
         ping.connect(pGain);
-        pGain.connect(this.masterGain);
+        pGain.connect(this.drumOut);
         ping.start(t);
         ping.stop(t + 0.15);
 
@@ -1993,7 +2041,7 @@ class InstrumentEngine {
         sGain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
         shimmer.connect(bp);
         bp.connect(sGain);
-        sGain.connect(this.masterGain);
+        sGain.connect(this.drumOut);
         shimmer.start(t);
         break;
       }
@@ -2022,7 +2070,7 @@ class InstrumentEngine {
         o1.connect(bp);
         o2.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
 
         o1.start(t);
         o2.start(t);
@@ -2041,7 +2089,7 @@ class InstrumentEngine {
         const g1 = ctx.createGain();
         g1.gain.setValueAtTime(0.35 * vel, t);
         n1.connect(g1);
-        g1.connect(this.masterGain);
+        g1.connect(this.drumOut);
         n1.start(t);
 
         const n2 = makeNoise(0.08);
@@ -2054,7 +2102,7 @@ class InstrumentEngine {
 
         n2.connect(hp);
         hp.connect(g2);
-        g2.connect(this.masterGain);
+        g2.connect(this.drumOut);
         n2.start(t + 0.012);
         break;
       }
@@ -2074,7 +2122,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 1.45);
         break;
@@ -2093,7 +2141,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.15);
 
@@ -2107,7 +2155,7 @@ class InstrumentEngine {
 
         noise.connect(hp);
         hp.connect(nGain);
-        nGain.connect(this.masterGain);
+        nGain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2124,7 +2172,7 @@ class InstrumentEngine {
           g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.035);
           noise.connect(hp);
           hp.connect(g);
-          g.connect(this.masterGain);
+          g.connect(this.drumOut);
           noise.start(t + offset);
         });
         break;
@@ -2141,7 +2189,7 @@ class InstrumentEngine {
         gain.gain.setValueAtTime(0.0001, t + 0.6);
         noise.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2160,7 +2208,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.28);
         break;
@@ -2175,7 +2223,7 @@ class InstrumentEngine {
         gain.gain.setValueAtTime(0.7 * vel, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.18);
 
@@ -2189,7 +2237,7 @@ class InstrumentEngine {
         nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
         noise.connect(bp);
         bp.connect(nGain);
-        nGain.connect(this.masterGain);
+        nGain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2205,7 +2253,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.16);
         break;
@@ -2222,7 +2270,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.8);
         break;
@@ -2248,7 +2296,7 @@ class InstrumentEngine {
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.3);
         break;
@@ -2265,7 +2313,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.04);
         break;
@@ -2284,7 +2332,7 @@ class InstrumentEngine {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2303,7 +2351,7 @@ class InstrumentEngine {
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2318,7 +2366,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.5);
         break;
@@ -2338,7 +2386,7 @@ class InstrumentEngine {
 
         b1.connect(gain);
         b2.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         b1.start(t);
         b2.start(t);
         b1.stop(t + 0.65);
@@ -2357,7 +2405,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.14);
         break;
@@ -2374,7 +2422,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.38);
         break;
@@ -2391,7 +2439,7 @@ class InstrumentEngine {
 
         noise.connect(hp);
         hp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2411,7 +2459,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.42);
         break;
@@ -2428,7 +2476,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.38);
         break;
@@ -2445,7 +2493,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.12);
         break;
@@ -2460,7 +2508,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.07);
         break;
@@ -2477,7 +2525,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.3);
         break;
@@ -2494,7 +2542,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.25);
         break;
@@ -2515,7 +2563,7 @@ class InstrumentEngine {
 
         osc.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.3);
         break;
@@ -2536,7 +2584,7 @@ class InstrumentEngine {
 
         osc.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.3);
         break;
@@ -2552,7 +2600,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.06);
         break;
@@ -2570,7 +2618,7 @@ class InstrumentEngine {
 
         noise.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2587,7 +2635,7 @@ class InstrumentEngine {
 
         noise.connect(bp);
         bp.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         noise.start(t);
         break;
       }
@@ -2601,7 +2649,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.38);
         break;
@@ -2616,7 +2664,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.35);
         break;
@@ -2633,7 +2681,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.06);
         break;
@@ -2648,7 +2696,7 @@ class InstrumentEngine {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
 
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.07);
         break;
@@ -2662,7 +2710,7 @@ class InstrumentEngine {
         gain.gain.setValueAtTime(0.7 * vel, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
         osc.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.drumOut);
         osc.start(t);
         osc.stop(t + 0.2);
         break;
