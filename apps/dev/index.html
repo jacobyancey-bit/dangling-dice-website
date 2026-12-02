@@ -129,6 +129,7 @@
           <button type="button" id="heroSendBtn" class="btn btn-primary"><span data-icon="play"></span>Send request</button>
           <span class="muted small">Calls <span class="mono">api.dangling-dice-studios.com</span> with CORS.</span>
         </div>
+        <p class="muted small" data-data-handling-note="hero">Request bodies are processed in memory and are not logged or stored. <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>.</p>
       </div>
     </section>
 
@@ -151,9 +152,10 @@
             <a href="/openapi-schema.json" class="btn btn-ghost btn-sm">OpenAPI spec</a>
           </div>
         </article>
-        <article class="card engine-card">
+        <article class="card engine-card" id="redactorApiCard">
           <h3 class="tool-title">Sensitive data &amp; log redactor</h3>
           <p class="muted small">Mask emails, SSNs, card numbers, phone numbers and secret keys in text and logs. <a href="/pii-benchmark">Tested on 100,000 documents against Microsoft Presidio</a>, including where it misses.</p>
+          <p class="muted small" data-data-handling-note="redactor">Request bodies are processed in memory and are not logged or stored. <a href="https://dangling-dice-studios.com/privacy">Privacy policy</a>.</p>
           <div class="engine-actions">
             <a href="https://rapidapi.com/JacobYancey-zSna1bjQ-/api/data-privacy-pii-redactor-and-llm-guardrail-api" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">View on RapidAPI<span class="sr-only"> (Sensitive data and log redactor, opens in a new tab)</span></a>
             <button type="button" class="btn btn-sm" onclick="openCloudSandbox('privacy')"><span data-icon="play"></span>Test live</button>
