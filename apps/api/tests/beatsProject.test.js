@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createProject, createTrack, isAudible, normalizeProject, swingOffset, MAX_TRACKS, MAX_NOTES, PROJECT_VERSION } from '../../beats/src/project/model.js';
 import { EFFECTS, effectParams } from '../../beats/src/mixer/effects.js';
 import { softLimitCurve } from '../../beats/src/mixer/mixer.js';
+import { History } from '../../beats/src/project/history.js';
 import { buildProjectMidi } from '../../beats/src/projectMidi.js';
 
 describe('Beats project model', () => {
@@ -84,5 +85,24 @@ describe('Beats project model', () => {
     for (let i = 0; i < bytes.length - 3; i++) if (bytes[i] === 0 && (bytes[i + 1] & 0xf0) === 0x90 && bytes[i + 3] > 0) channels.push(bytes[i + 1] & 0xf);
     assert.equal(channels.filter((c) => c === 9).length, 1);
     assert.equal(new Set(channels).size, 16);
+  });
+
+  it('PROJ-09: undo and redo walk the snapshots, a new change drops the redo, and the history stays small', () => {
+    const h = new History(3);
+    h.reset('a');
+    assert.equal(h.push('a'), false);
+    h.push('b');
+    h.push('c');
+    assert.deepEqual([h.undo(), h.undo(), h.undo()], ['b', 'a', null]);
+    assert.equal(h.redo(), 'b');
+    h.push('d');
+    assert.equal(h.canRedo, false);
+    assert.equal(h.undo(), 'b');
+    for (const x of ['e', 'f', 'g', 'h', 'i']) h.push(x);
+    assert.equal(h.past.length, 3);
+    const big = new History(100, 50);
+    big.reset('');
+    for (let i = 0; i < 20; i++) big.push(String(i).padStart(10, '.'));
+    assert.ok(big.past.join('').length <= 50);
   });
 });

@@ -191,10 +191,11 @@ midiEngine.onStatusChange((status) => {
 let tapTimes = [];
 
 function handleMasterBpmChange(val) {
-  const bpm = Math.max(40, Math.min(280, parseInt(val) || 90));
+  const bpm = Math.max(40, Math.min(260, parseInt(val) || 90));
   currentBpm = bpm;
   if (projectTransport && projectTransport.bpm !== bpm) {
-    projectTransport.bpm = bpm;
+    projectTransport.setBpm(bpm); // comes back here through its 'bpm' event
+    return;
   }
 
   const progInput = document.getElementById('progressionBpmInput');
@@ -252,6 +253,7 @@ function handleGlobalInstrumentChange(instId) {
   // Update instrument settings rack controls (guitars vs pianos)
   renderInstrumentSettingsRack();
 
+  projectTransport.changed({ instrument: instId });
   showToast(`Active Instrument: ${inst.name}`, 'success');
 }
 
@@ -2918,7 +2920,10 @@ function updateActiveTrackEventCount() {
 }
 
 function toggleTrackMute(trackId) {
-  const isMuted = projectTransport.toggleTrackMute(trackId);
+  renderMuteLabel(trackId, projectTransport.toggleTrackMute(trackId));
+}
+
+function renderMuteLabel(trackId, isMuted) {
   const labelEl = document.getElementById(`${trackId}MuteLabel`);
   if (labelEl) {
     labelEl.textContent = isMuted ? 'muted' : 'on';
@@ -2995,6 +3000,9 @@ function initProjectTransportWireup() {
     } else if (event === 'bpm') {
       handleMasterBpmChange(data.bpm);
     } else if (event === 'loopBars') {
+      editorActiveBar = Math.min(editorActiveBar, projectTransport.loopBars - 1);
+      const loopSelect = document.getElementById('projectLoopBarsSelect');
+      if (loopSelect) loopSelect.value = String(projectTransport.loopBars);
       updateBarSelectorButtons();
       renderDrumGrid();
       renderPianoRoll();
@@ -3027,6 +3035,15 @@ function initProjectTransportWireup() {
       if (editorCurrentView === 'drums') renderDrumGrid();
       else renderPianoRoll();
       updateActiveTrackEventCount();
+    } else if (event === 'projectLoaded') {
+      for (const id of ['masterInstrumentSelect', 'theoryInstrumentSelect']) {
+        const select = document.getElementById(id);
+        if (select) select.value = instrumentEngine.activeInstrumentId;
+      }
+      renderInstrumentSettingsRack();
+    }
+    if (event === 'projectLoaded' || event === 'projectChanged') {
+      projectTransport.project.tracks.forEach((t) => renderMuteLabel(t.id, t.mute));
     }
   });
 
@@ -3062,6 +3079,9 @@ document.addEventListener("DOMContentLoaded", () => {
   renderInstrumentSettingsRack();
   loadDemoBreakbeat(); // Pre-slice demo breakbeat for immediate Bank B slice auditioning
   initProjectTransportWireup();
+  // Saving, undo and the DAW views: after the page, so they cost the first load nothing
+  const projectBar = document.getElementById('projectBar');
+  if (projectBar) import('./ui/projectBar.js').then((m) => m.initProjectBar(projectBar)).catch((e) => console.error('Project bar failed to load', e));
 
   // Instant Audio Unlock on first user gesture
   const unlockAudio = () => {
