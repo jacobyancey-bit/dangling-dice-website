@@ -11,6 +11,7 @@ const PARTNER_DIRECTORY = {
   atlas: {
     name: 'MongoDB Atlas Cloud',
     targetUrl: 'https://www.mongodb.com/cloud/atlas/register',
+    envVar: 'AFFILIATE_ATLAS_URL',
     category: 'Cloud Hosting & Databases',
     description: 'Fully managed cloud document database with auto-scaling, global clusters, and vector search.',
     perkBadge: 'Free 512MB M0 Cluster',
@@ -20,6 +21,7 @@ const PARTNER_DIRECTORY = {
   digitalocean: {
     name: 'DigitalOcean Droplets',
     targetUrl: 'https://www.digitalocean.com',
+    envVar: 'AFFILIATE_DIGITALOCEAN_URL',
     category: 'Cloud Hosting & Databases',
     description: 'Simple, scalable cloud computing and virtual machines built for developers and startups.',
     perkBadge: '$200 Free 60-Day Credit',
@@ -65,6 +67,7 @@ const PARTNER_DIRECTORY = {
   sweetwater: {
     name: 'Sweetwater Sound & Audio Gear',
     targetUrl: 'https://www.sweetwater.com',
+    envVar: 'AFFILIATE_SWEETWATER_URL',
     category: 'Music Gear & Production',
     description: 'The premier online audio gear store for studio monitors, audio interfaces, microphones, and synthesizers.',
     perkBadge: 'Free Shipping & 2-Year Warranty',
@@ -83,6 +86,7 @@ const PARTNER_DIRECTORY = {
   distrokid: {
     name: 'DistroKid Music Distribution',
     targetUrl: 'https://distrokid.com',
+    envVar: 'AFFILIATE_DISTROKID_URL',
     category: 'Music Gear & Production',
     description: 'Get your beats and songs into Spotify, Apple Music, TikTok, and YouTube Music with unlimited uploads.',
     perkBadge: '7% Off Artist Discount',
@@ -92,6 +96,7 @@ const PARTNER_DIRECTORY = {
   namecheap: {
     name: 'Namecheap Domains & SSL',
     targetUrl: 'https://www.namecheap.com',
+    envVar: 'AFFILIATE_NAMECHEAP_URL',
     category: 'Cloud Hosting & Databases',
     description: 'Industry-leading domain registration, affordable SSL certificates, and fast DNS management.',
     perkBadge: 'Affordable .com & Free Privacy',
@@ -221,6 +226,36 @@ const PARTNER_DIRECTORY = {
   },
 };
 
+function resolvePartnerTargetUrl(slug, partner) {
+  if (!partner.envVar) {
+    return partner.targetUrl;
+  }
+
+  const configured = (process.env[partner.envVar] || '').trim();
+  if (!configured) {
+    console.warn(
+      `[Affiliate Redirect] ${partner.envVar} is not set for /go/${slug}; falling back to bare URL ${partner.targetUrl}`
+    );
+    return partner.targetUrl;
+  }
+
+  try {
+    const parsed = new URL(configured);
+    if (parsed.protocol !== 'https:') {
+      console.warn(
+        `[Affiliate Redirect] ${partner.envVar} for /go/${slug} must use https://; falling back to bare URL ${partner.targetUrl}`
+      );
+      return partner.targetUrl;
+    }
+    return parsed.toString();
+  } catch {
+    console.warn(
+      `[Affiliate Redirect] ${partner.envVar} for /go/${slug} is not a valid URL; falling back to bare URL ${partner.targetUrl}`
+    );
+    return partner.targetUrl;
+  }
+}
+
 /**
  * @desc    Redirect to verified partner URL with clean, anonymous subID attribution
  * @route   GET /go/:slug
@@ -228,7 +263,8 @@ const PARTNER_DIRECTORY = {
  */
 export const redirectPartner = (req, res) => {
   const { slug } = req.params;
-  const partner = PARTNER_DIRECTORY[slug?.toLowerCase()];
+  const normalizedSlug = slug?.toLowerCase();
+  const partner = PARTNER_DIRECTORY[normalizedSlug];
 
   if (!partner) {
     return res.status(404).json({
@@ -241,11 +277,20 @@ export const redirectPartner = (req, res) => {
   const rawSource = req.query.src || req.query.source || 'hub';
   const cleanSource = String(rawSource).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 30);
 
-  // Construct target URL with clean campaign parameters
-  const target = new URL(partner.targetUrl);
-  target.searchParams.set('utm_source', 'danglingdice');
-  target.searchParams.set('utm_medium', 'affiliate');
-  target.searchParams.set('utm_campaign', cleanSource);
+  // Resolve configured affiliate URL from env, falling back to the bare partner URL with a warning
+  const resolvedUrl = resolvePartnerTargetUrl(normalizedSlug, partner);
+
+  // Construct target URL with clean campaign parameters (preserving any partner-supplied utm_* values)
+  const target = new URL(resolvedUrl);
+  if (!target.searchParams.has('utm_source')) {
+    target.searchParams.set('utm_source', 'danglingdice');
+  }
+  if (!target.searchParams.has('utm_medium')) {
+    target.searchParams.set('utm_medium', 'affiliate');
+  }
+  if (!target.searchParams.has('utm_campaign')) {
+    target.searchParams.set('utm_campaign', cleanSource);
+  }
 
   // Attach Amazon Associate Tracking Tag (Default: danglingdices-20)
   const amazonTag = process.env.AMAZON_ASSOCIATE_TAG || process.env.AMAZON_AFFILIATE_TAG || 'danglingdices-20';
@@ -260,7 +305,7 @@ export const redirectPartner = (req, res) => {
   // Handle Amazon AppLink domains (link.amazon) that reject extra URL query params
   if (target.hostname.includes('link.amazon')) {
     console.log(`[Affiliate Redirect] partner=${slug} src=${cleanSource} (direct link.amazon)`);
-    return res.redirect(302, partner.targetUrl);
+    return res.redirect(302, resolvedUrl);
   }
 
   // Anonymous metric logging (zero personal information recorded)
