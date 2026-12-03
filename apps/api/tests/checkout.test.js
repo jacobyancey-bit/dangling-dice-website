@@ -406,6 +406,8 @@ describe('💳 Stripe Checkout & Monetization Engine Suite', () => {
         assert.equal(out.body?.data?.apiKey, existingKey.key);
         assert.ok(capturedPayload);
         assert.equal(capturedPayload.mode, 'subscription');
+        assert.deepEqual(capturedPayload.allowed_payment_method_types, ['card']);
+        assert.equal(capturedPayload.payment_method_types, undefined);
         assert.equal(capturedPayload.client_reference_id, existingKey.key);
         assert.deepEqual(capturedPayload.line_items, [{ price: 'price_test_pro_monthly', quantity: 1 }]);
         assert.equal(capturedPayload.metadata.apiKey, existingKey.key);
