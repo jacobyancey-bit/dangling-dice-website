@@ -3,14 +3,48 @@ import assert from 'node:assert/strict';
 import {
   createCheckoutSession,
   createApiSubscriptionSession,
+  createApiSubscriptionSessionHandler,
   createPortalSession,
   handleWebhook,
+  createHandleWebhook,
   getOrderBySessionId,
   getMyOrders,
 } from '../controllers/checkoutController.js';
 import Item from '../models/Item.js';
 import Order from '../models/Order.js';
-import { createApiKeyRecord, findApiKeyRecord } from '../models/ApiKey.js';
+import { createApiKeyRecord, findApiKeyRecord, upgradeApiKeyTier } from '../models/ApiKey.js';
+
+function createTestEventStore() {
+  const processed = new Set();
+  return {
+    processed,
+    async hasProcessed(eventId) {
+      return processed.has(eventId);
+    },
+    async recordProcessed(eventId) {
+      processed.add(eventId);
+    },
+  };
+}
+
+function createMockRes() {
+  const out = { statusCode: null, body: null };
+  const res = {
+    status(code) {
+      out.statusCode = code;
+      return this;
+    },
+    json(data) {
+      out.body = data;
+      return this;
+    },
+    send(data) {
+      out.body = data;
+      return this;
+    },
+  };
+  return { res, out };
+}
 
 describe('💳 Stripe Checkout & Monetization Engine Suite', () => {
   describe('Validation & Boundary Checks', () => {
@@ -301,8 +335,363 @@ describe('💳 Stripe Checkout & Monetization Engine Suite', () => {
     });
   });
 
+  describe('Developer API Recurring Subscriptions & Webhook Lifecycle', () => {
+    it('CHK-11: Returns 503 when recurring Stripe Price env var is missing (never falls back to payment mode)', async () => {
+      const prev = process.env.STRIPE_PRICE_API_PRO;
+      delete process.env.STRIPE_PRICE_API_PRO;
+      let stripeCalled = false;
+
+      const handler = createApiSubscriptionSessionHandler({
+        stripeFactory: () => ({
+          checkout: {
+            sessions: {
+              create: async () => {
+                stripeCalled = true;
+                return { id: 'cs_should_not_run', url: 'https://checkout.stripe.com/x' };
+              },
+            },
+          },
+        }),
+      });
+
+      try {
+        const { res, out } = createMockRes();
+        await handler({ body: { customerEmail: 'dev@test.com', tier: 'pro' } }, res, (err) => {
+          throw err;
+        });
+        assert.equal(out.statusCode, 503);
+        assert.equal(out.body?.success, false);
+        assert.match(out.body?.message, /STRIPE_PRICE_API_PRO/);
+        assert.equal(stripeCalled, false);
+      } finally {
+        if (prev !== undefined) process.env.STRIPE_PRICE_API_PRO = prev;
+      }
+    });
+
+    it('CHK-12: Creates mode=subscription checkout linked by client_reference_id & metadata.apiKey (never email)', async () => {
+      const prev = process.env.STRIPE_PRICE_API_PRO;
+      process.env.STRIPE_PRICE_API_PRO = 'price_test_pro_monthly';
+      let capturedPayload = null;
+
+      const existingKey = await createApiKeyRecord({
+        ownerEmail: 'sub-dev@test.com',
+        tier: 'free',
+      });
+
+      const handler = createApiSubscriptionSessionHandler({
+        stripeFactory: () => ({
+          checkout: {
+            sessions: {
+              create: async (payload) => {
+                capturedPayload = payload;
+                return { id: 'cs_sub_123', url: 'https://checkout.stripe.com/c/pay/cs_sub_123' };
+              },
+            },
+          },
+        }),
+      });
+
+      try {
+        const { res, out } = createMockRes();
+        await handler(
+          { body: { customerEmail: 'sub-dev@test.com', tier: 'pro', apiKey: existingKey.key } },
+          res,
+          (err) => {
+            throw err;
+          }
+        );
+
+        assert.equal(out.statusCode, 200);
+        assert.equal(out.body?.success, true);
+        assert.equal(out.body?.data?.apiKey, existingKey.key);
+        assert.ok(capturedPayload);
+        assert.equal(capturedPayload.mode, 'subscription');
+        assert.equal(capturedPayload.client_reference_id, existingKey.key);
+        assert.deepEqual(capturedPayload.line_items, [{ price: 'price_test_pro_monthly', quantity: 1 }]);
+        assert.equal(capturedPayload.metadata.apiKey, existingKey.key);
+        assert.equal(capturedPayload.subscription_data.metadata.apiKey, existingKey.key);
+        assert.equal(capturedPayload.metadata.ownerEmail, undefined);
+      } finally {
+        if (prev === undefined) delete process.env.STRIPE_PRICE_API_PRO;
+        else process.env.STRIPE_PRICE_API_PRO = prev;
+      }
+    });
+
+    it('CHK-13: Handles full subscription lifecycle (grant, past_due keeping paid tier, renew, unpaid downgrade, active restore, cancel)', async () => {
+      const eventStore = createTestEventStore();
+      const webhook = createHandleWebhook({ eventStore });
+      const keyDoc = await createApiKeyRecord({ ownerEmail: 'lifecycle@test.com', tier: 'free' });
+      const subId = 'sub_lifecycle_001';
+
+      // 1. Grant via checkout.session.completed (linked via client_reference_id)
+      {
+        const { res, out } = createMockRes();
+        await webhook(
+          {
+            headers: {},
+            body: {
+              id: 'evt_grant_001',
+              type: 'checkout.session.completed',
+              data: {
+                object: {
+                  id: 'cs_live_001',
+                  client_reference_id: keyDoc.key,
+                  customer: 'cus_lifecycle_001',
+                  subscription: subId,
+                  metadata: { type: 'api_subscription', tier: 'pro' },
+                },
+              },
+            },
+          },
+          res
+        );
+        assert.equal(out.statusCode, 200);
+        const granted = await findApiKeyRecord(keyDoc.key);
+        assert.equal(granted.tier, 'pro');
+        assert.equal(granted.monthlyQuota, 5000);
+        assert.equal(granted.stripeSubscriptionId, subId);
+        assert.equal(granted.subscriptionStatus, 'active');
+      }
+
+      // 2. Failed payment -> marks past_due while KEEPING paid tier during Stripe retries
+      {
+        const { res, out } = createMockRes();
+        await webhook(
+          {
+            headers: {},
+            body: {
+              id: 'evt_fail_001',
+              type: 'invoice.payment_failed',
+              data: { object: { subscription: subId } },
+            },
+          },
+          res
+        );
+        assert.equal(out.statusCode, 200);
+        const pastDue = await findApiKeyRecord(keyDoc.key);
+        assert.equal(pastDue.subscriptionStatus, 'past_due');
+        assert.equal(pastDue.tier, 'pro');
+        assert.equal(pastDue.monthlyQuota, 5000);
+      }
+
+      // 3. Renewal / retry payment succeeds -> returns to active on paid tier
+      {
+        const { res, out } = createMockRes();
+        await webhook(
+          {
+            headers: {},
+            body: {
+              id: 'evt_paid_001',
+              type: 'invoice.paid',
+              data: { object: { subscription: subId } },
+            },
+          },
+          res
+        );
+        assert.equal(out.statusCode, 200);
+        const renewed = await findApiKeyRecord(keyDoc.key);
+        assert.equal(renewed.subscriptionStatus, 'active');
+        assert.equal(renewed.tier, 'pro');
+        assert.equal(renewed.monthlyQuota, 5000);
+      }
+
+      // 4. Subscription moves to unpaid -> downgrades to free
+      {
+        const { res, out } = createMockRes();
+        await webhook(
+          {
+            headers: {},
+            body: {
+              id: 'evt_unpaid_001',
+              type: 'customer.subscription.updated',
+              data: { object: { id: subId, status: 'unpaid' } },
+            },
+          },
+          res
+        );
+        assert.equal(out.statusCode, 200);
+        const unpaid = await findApiKeyRecord(keyDoc.key);
+        assert.equal(unpaid.subscriptionStatus, 'unpaid');
+        assert.equal(unpaid.tier, 'free');
+        assert.equal(unpaid.monthlyQuota, 100);
+        assert.equal(unpaid.rateLimitPerMin, 60);
+      }
+
+      // 5. Subscription returns to active -> restores paid tier & quota
+      {
+        const { res, out } = createMockRes();
+        await webhook(
+          {
+            headers: {},
+            body: {
+              id: 'evt_reactivated_001',
+              type: 'customer.subscription.updated',
+              data: { object: { id: subId, status: 'active' } },
+            },
+          },
+          res
+        );
+        assert.equal(out.statusCode, 200);
+        const restored = await findApiKeyRecord(keyDoc.key);
+        assert.equal(restored.subscriptionStatus, 'active');
+        assert.equal(restored.tier, 'pro');
+        assert.equal(restored.monthlyQuota, 5000);
+        assert.equal(restored.rateLimitPerMin, 300);
+      }
+
+      // 6. Subscription deleted -> downgrades to free + canceled
+      {
+        const { res, out } = createMockRes();
+        await webhook(
+          {
+            headers: {},
+            body: {
+              id: 'evt_deleted_001',
+              type: 'customer.subscription.deleted',
+              data: { object: { id: subId } },
+            },
+          },
+          res
+        );
+        assert.equal(out.statusCode, 200);
+        const canceled = await findApiKeyRecord(keyDoc.key);
+        assert.equal(canceled.subscriptionStatus, 'canceled');
+        assert.equal(canceled.tier, 'free');
+        assert.equal(canceled.monthlyQuota, 100);
+      }
+    });
+
+    it('CHK-14: Records event ID only after handler succeeds (retries work after 500; duplicates are skipped)', async () => {
+      const eventStore = createTestEventStore();
+      let calls = 0;
+      let shouldFail = true;
+
+      const webhook = createHandleWebhook({
+        eventStore,
+        keyOps: {
+          upgradeApiKeyTier: async () => {
+            calls += 1;
+            if (shouldFail) throw new Error('transient DB outage');
+            return { tier: 'pro' };
+          },
+          markSubscriptionPastDue: async () => null,
+          markSubscriptionRenewed: async () => null,
+          syncSubscriptionStatus: async () => null,
+          cancelSubscriptionApiKey: async () => null,
+        },
+      });
+
+      const req = {
+        headers: {},
+        body: {
+          id: 'evt_retry_test_001',
+          type: 'checkout.session.completed',
+          data: {
+            object: {
+              client_reference_id: 'dds_live_retry',
+              subscription: 'sub_retry_001',
+              metadata: { type: 'api_subscription', tier: 'pro' },
+            },
+          },
+        },
+      };
+
+      // First delivery fails -> HTTP 500 and event ID is NOT recorded
+      const first = createMockRes();
+      await webhook(req, first.res);
+      assert.equal(first.out.statusCode, 500);
+      assert.equal(eventStore.processed.has('evt_retry_test_001'), false);
+      assert.equal(calls, 1);
+
+      // Stripe retries after transient error clears -> HTTP 200 and event ID IS recorded
+      shouldFail = false;
+      const second = createMockRes();
+      await webhook(req, second.res);
+      assert.equal(second.out.statusCode, 200);
+      assert.equal(second.out.body?.duplicate, undefined);
+      assert.equal(eventStore.processed.has('evt_retry_test_001'), true);
+      assert.equal(calls, 2);
+
+      // Duplicate delivery -> skipped cleanly with duplicate: true
+      const third = createMockRes();
+      await webhook(req, third.res);
+      assert.equal(third.out.statusCode, 200);
+      assert.equal(third.out.body?.duplicate, true);
+      assert.equal(calls, 2);
+    });
+
+    it('CHK-15: Verifies Stripe webhook signatures when STRIPE_WEBHOOK_SECRET is configured', async () => {
+      const prevSecret = process.env.STRIPE_WEBHOOK_SECRET;
+      process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_sig_check';
+      const eventStore = createTestEventStore();
+
+      const webhook = createHandleWebhook({
+        eventStore,
+        stripeFactory: () => ({
+          webhooks: {
+            constructEvent(rawBody, sig, secret) {
+              if (sig !== 'valid_sig' || secret !== 'whsec_test_sig_check') {
+                throw new Error('No signatures found matching the expected signature for payload');
+              }
+              return JSON.parse(rawBody.toString('utf8'));
+            },
+          },
+        }),
+      });
+
+      try {
+        const payload = JSON.stringify({
+          id: 'evt_sig_001',
+          type: 'customer.subscription.deleted',
+          data: { object: { id: 'sub_nonexistent' } },
+        });
+
+        const bad = createMockRes();
+        await webhook({ headers: { 'stripe-signature': 'tampered' }, rawBody: Buffer.from(payload) }, bad.res);
+        assert.equal(bad.out.statusCode, 400);
+
+        const good = createMockRes();
+        await webhook({ headers: { 'stripe-signature': 'valid_sig' }, rawBody: Buffer.from(payload) }, good.res);
+        assert.equal(good.out.statusCode, 200);
+        assert.equal(eventStore.processed.has('evt_sig_001'), true);
+      } finally {
+        if (prevSecret === undefined) delete process.env.STRIPE_WEBHOOK_SECRET;
+        else process.env.STRIPE_WEBHOOK_SECRET = prevSecret;
+      }
+    });
+
+    it('CHK-16: Grandfathered one-time Pro purchasers (stripeSubscriptionId=null) are never touched by subscription webhooks', async () => {
+      const eventStore = createTestEventStore();
+      const webhook = createHandleWebhook({ eventStore });
+
+      // Existing one-time buyer who upgraded before recurring subscriptions existed
+      const legacyKey = await createApiKeyRecord({ ownerEmail: 'legacy@test.com', tier: 'free' });
+      await upgradeApiKeyTier({ key: legacyKey.key, tier: 'pro' });
+      const before = await findApiKeyRecord(legacyKey.key);
+      assert.equal(before.tier, 'pro');
+      assert.equal(before.stripeSubscriptionId, null);
+
+      // Fire failed payment, unpaid update, and deletion events (including blank/other sub IDs and same customer email)
+      const events = [
+        { id: 'evt_gf_1', type: 'invoice.payment_failed', data: { object: { subscription: '', customer_email: 'legacy@test.com' } } },
+        { id: 'evt_gf_2', type: 'customer.subscription.updated', data: { object: { id: 'sub_other_999', status: 'canceled' } } },
+        { id: 'evt_gf_3', type: 'customer.subscription.deleted', data: { object: { id: '' } } },
+      ];
+      for (const evt of events) {
+        const { res, out } = createMockRes();
+        await webhook({ headers: {}, body: evt }, res);
+        assert.equal(out.statusCode, 200);
+      }
+
+      const after = await findApiKeyRecord(legacyKey.key);
+      assert.equal(after.tier, 'pro');
+      assert.equal(after.monthlyQuota, 5000);
+      assert.equal(after.isActive, true);
+    });
+  });
+
   describe('Stripe API compatibility', () => {
-    it('CHK-11: Checkout Sessions never send payment_method_types (rejected by Stripe API 2026-09-30+)', async () => {
+    it('CHK-17: Checkout Sessions never send payment_method_types (rejected by Stripe API 2026-09-30+)', async () => {
       const { readFile } = await import('node:fs/promises');
       const src = await readFile(new URL('../controllers/checkoutController.js', import.meta.url), 'utf8');
       const code = src.replace(/\/\/.*$/gm, '');
