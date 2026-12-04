@@ -3,7 +3,43 @@ import crypto from 'crypto';
 import Item from '../models/Item.js';
 import Order from '../models/Order.js';
 import { LICENSE_TIERS } from '@dangling-dice/shared';
-import { API_TIER_CONFIG, createApiKeyRecord, upgradeApiKeyTier } from '../models/ApiKey.js';
+import {
+  API_TIER_CONFIG,
+  createApiKeyRecord,
+  upgradeApiKeyTier,
+  markSubscriptionPastDue,
+  markSubscriptionRenewed,
+  syncSubscriptionStatus,
+  cancelSubscriptionApiKey,
+} from '../models/ApiKey.js';
+import { mongoWebhookEventStore } from '../models/StripeWebhookEvent.js';
+
+const API_TIER_PRICE_ENV = {
+  pro: 'STRIPE_PRICE_API_PRO',
+  ultra: 'STRIPE_PRICE_API_ULTRA',
+  enterprise: 'STRIPE_PRICE_API_ENTERPRISE',
+};
+
+export function getApiTierPriceId(tier) {
+  const envName = API_TIER_PRICE_ENV[String(tier || '').toLowerCase()];
+  if (!envName) return null;
+  return (process.env[envName] || '').trim() || null;
+}
+
+function extractInvoiceSubscriptionId(invoice) {
+  if (!invoice || typeof invoice !== 'object') return null;
+  if (typeof invoice.subscription === 'string' && invoice.subscription.trim()) {
+    return invoice.subscription.trim();
+  }
+  const parentSub = invoice.parent?.subscription_details?.subscription;
+  if (typeof parentSub === 'string' && parentSub.trim()) {
+    return parentSub.trim();
+  }
+  if (parentSub && typeof parentSub === 'object' && typeof parentSub.id === 'string' && parentSub.id.trim()) {
+    return parentSub.id.trim();
+  }
+  return null;
+}
 
 // Lazy-initialize Stripe client
 const getStripe = () => {
@@ -129,7 +165,7 @@ export const createCheckoutSession = async (req, res, next) => {
  * @route   POST /api/checkout/create-api-session
  * @access  Public
  */
-export const createApiSubscriptionSession = async (req, res, next) => {
+export const createApiSubscriptionSessionHandler = ({ stripeFactory = getStripe } = {}) => async (req, res, next) => {
   try {
     const { customerEmail, tier = 'pro', apiKey, successUrl, cancelUrl } = req.body;
 
@@ -146,7 +182,15 @@ export const createApiSubscriptionSession = async (req, res, next) => {
       });
     }
 
-    let targetKey = apiKey;
+    const priceId = getApiTierPriceId(selectedTier);
+    if (!priceId) {
+      return res.status(503).json({
+        success: false,
+        message: `Recurring Stripe price is not configured for tier "${selectedTier}" (${API_TIER_PRICE_ENV[selectedTier]}).`,
+      });
+    }
+
+    let targetKey = typeof apiKey === 'string' && apiKey.trim() ? apiKey.trim() : null;
     if (!targetKey) {
       const newKeyDoc = await createApiKeyRecord({
         ownerEmail: customerEmail,
@@ -156,7 +200,7 @@ export const createApiSubscriptionSession = async (req, res, next) => {
       targetKey = newKeyDoc.key;
     }
 
-    const stripe = getStripe();
+    const stripe = stripeFactory();
     const clientBase = process.env.DEV_URL || process.env.CLIENT_URL || 'https://dev.dangling-dice-studios.com';
     const redirectSuccess = successUrl || `${clientBase}/#billingSuccess?session_id={CHECKOUT_SESSION_ID}&key=${targetKey}`;
     const redirectCancel = cancelUrl || `${clientBase}/#billingCancelled`;
@@ -164,19 +208,13 @@ export const createApiSubscriptionSession = async (req, res, next) => {
     const session = await stripe.checkout.sessions.create({
       // Stripe API 2026-09-30+ rejects `payment_method_types` on Checkout Sessions.
       allowed_payment_method_types: ['card'],
-      mode: 'payment',
+      mode: 'subscription',
       allow_promotion_codes: true,
       customer_email: customerEmail,
+      client_reference_id: targetKey,
       line_items: [
         {
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: `Dangling Dice Studios™ API — ${cfg.name}`,
-              description: `${cfg.monthlyQuota.toLocaleString('en-US')} requests a month, up to ${cfg.rateLimitPerMin.toLocaleString('en-US')} a minute, per API key.`,
-            },
-            unit_amount: Math.round(cfg.priceUsd * 100),
-          },
+          price: priceId,
           quantity: 1,
         },
       ],
@@ -184,7 +222,13 @@ export const createApiSubscriptionSession = async (req, res, next) => {
         type: 'api_subscription',
         tier: selectedTier,
         apiKey: targetKey,
-        ownerEmail: customerEmail,
+      },
+      subscription_data: {
+        metadata: {
+          type: 'api_subscription',
+          tier: selectedTier,
+          apiKey: targetKey,
+        },
       },
       success_url: redirectSuccess,
       cancel_url: redirectCancel,
@@ -206,12 +250,25 @@ export const createApiSubscriptionSession = async (req, res, next) => {
   }
 };
 
+export const createApiSubscriptionSession = createApiSubscriptionSessionHandler();
+
 /**
- * @desc    Handle Stripe Webhook events (Fulfills orders upon payment confirmation)
+ * @desc    Handle Stripe Webhook events (Fulfills orders and manages API subscription lifecycle)
+ *          Adapted from rx_savings_watch/server/src/routes/b2b.js with post-success event-ID idempotency.
  * @route   POST /api/checkout/webhook
  * @access  Public (Validated with Stripe HMAC Signature)
  */
-export const handleWebhook = async (req, res, next) => {
+export const createHandleWebhook = ({
+  stripeFactory = getStripe,
+  eventStore = mongoWebhookEventStore,
+  keyOps = {
+    upgradeApiKeyTier,
+    markSubscriptionPastDue,
+    markSubscriptionRenewed,
+    syncSubscriptionStatus,
+    cancelSubscriptionApiKey,
+  },
+} = {}) => async (req, res) => {
   const sig = req.headers['stripe-signature'];
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -219,7 +276,7 @@ export const handleWebhook = async (req, res, next) => {
 
   try {
     if (process.env.NODE_ENV === 'production' || webhookSecret) {
-      const stripe = getStripe();
+      const stripe = stripeFactory();
       if (!sig || !webhookSecret) {
         return res.status(400).send('Webhook Error: Missing Stripe signature or webhook secret configuration');
       }
@@ -234,43 +291,87 @@ export const handleWebhook = async (req, res, next) => {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  // Handle successful checkout completion
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object;
-    try {
-      // 1. API Subscription / Key Fulfillment
-      if (session.metadata?.type === 'api_subscription') {
-        const { apiKey, tier } = session.metadata;
-        await upgradeApiKeyTier({ key: apiKey, tier });
-        console.log(`[Stripe API Fulfillment] API Key ${apiKey} upgraded to tier "${tier}"`);
-        return res.status(200).json({ received: true });
-      }
+  const eventId = typeof event?.id === 'string' && event.id.trim() ? event.id.trim() : null;
+  const eventType = event?.type || '';
+  const obj = event?.data?.object || {};
 
-      // 2. Studio Resource / Beat License Fulfillment
-      const licenseKey = `DDS-LIC-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-
-      const order = await Order.findOneAndUpdate(
-        { stripeSessionId: session.id },
-        {
-          status: 'completed',
-          stripePaymentIntentId: session.payment_intent || null,
-          licenseKey,
-          downloadUrl: `/api/orders/download/${licenseKey}`,
-          paidAt: new Date(),
-        },
-        { new: true }
-      );
-
-      if (order) {
-        console.log(`[Stripe Fulfillment] Order fulfilled for ${order.customerEmail} (${order.licenseKey})`);
-      }
-    } catch (dbError) {
-      console.error(`[Webhook DB Error]: ${dbError.message}`);
+  try {
+    if (eventId && (await eventStore.hasProcessed(eventId))) {
+      return res.status(200).json({ received: true, duplicate: true });
     }
-  }
 
-  res.status(200).json({ received: true });
+    if (eventType === 'checkout.session.completed') {
+      // 1. API Subscription / Key Fulfillment (linked strictly by client_reference_id / metadata.apiKey, never email)
+      if (obj.metadata?.type === 'api_subscription') {
+        const apiKey = (obj.client_reference_id || obj.metadata?.apiKey || '').trim();
+        const tier = String(obj.metadata?.tier || '').toLowerCase();
+        if (apiKey && tier) {
+          await keyOps.upgradeApiKeyTier({
+            key: apiKey,
+            tier,
+            stripeCustomerId: typeof obj.customer === 'string' ? obj.customer : null,
+            stripeSubscriptionId: typeof obj.subscription === 'string' ? obj.subscription : null,
+            subscriptionStatus: obj.subscription ? 'active' : 'grandfathered',
+          });
+          console.log(`[Stripe API Fulfillment] API Key upgraded to tier "${tier}"`);
+        }
+      } else {
+        // 2. Studio Resource / Beat License Fulfillment (one-time payment)
+        const licenseKey = `DDS-LIC-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+
+        const order = await Order.findOneAndUpdate(
+          { stripeSessionId: obj.id },
+          {
+            status: 'completed',
+            stripePaymentIntentId: obj.payment_intent || null,
+            licenseKey,
+            downloadUrl: `/api/orders/download/${licenseKey}`,
+            paidAt: new Date(),
+          },
+          { new: true }
+        );
+
+        if (order) {
+          console.log(`[Stripe Fulfillment] Order fulfilled for ${order.customerEmail} (${order.licenseKey})`);
+        }
+      }
+    } else if (eventType === 'invoice.payment_failed') {
+      // Keep paid tier active during Stripe smart retries; mark past_due only for subscription-backed keys
+      const subId = extractInvoiceSubscriptionId(obj);
+      if (subId) {
+        await keyOps.markSubscriptionPastDue(subId);
+      }
+    } else if (eventType === 'invoice.paid' || eventType === 'invoice.payment_succeeded') {
+      const subId = extractInvoiceSubscriptionId(obj);
+      if (subId) {
+        await keyOps.markSubscriptionRenewed(subId);
+      }
+    } else if (eventType === 'customer.subscription.updated') {
+      const subId = typeof obj.id === 'string' ? obj.id.trim() : '';
+      const subStatus = typeof obj.status === 'string' ? obj.status : '';
+      if (subId && subStatus) {
+        await keyOps.syncSubscriptionStatus(subId, subStatus);
+      }
+    } else if (eventType === 'customer.subscription.deleted') {
+      const subId = typeof obj.id === 'string' ? obj.id.trim() : '';
+      if (subId) {
+        await keyOps.cancelSubscriptionApiKey(subId);
+      }
+    }
+
+    // Record event ID ONLY AFTER processing succeeds so transient failures trigger Stripe retries
+    if (eventId) {
+      await eventStore.recordProcessed(eventId, eventType);
+    }
+
+    return res.status(200).json({ received: true });
+  } catch (err) {
+    console.error(`[Webhook Processing Error]: ${err.message}`);
+    return res.status(500).json({ received: false, error: 'Webhook processing failed' });
+  }
 };
+
+export const handleWebhook = createHandleWebhook();
 
 /**
  * @desc    Get order fulfillment details by Stripe Session ID (Used on post-checkout page)

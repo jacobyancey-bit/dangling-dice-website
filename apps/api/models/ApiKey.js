@@ -53,6 +53,26 @@ const apiKeySchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    stripeCustomerId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    stripeSubscriptionId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    subscribedTier: {
+      type: String,
+      enum: ['pro', 'ultra', 'enterprise', null],
+      default: null,
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: ['none', 'active', 'past_due', 'unpaid', 'canceled', 'grandfathered'],
+      default: 'none',
+    },
     lastUsedAt: {
       type: Date,
       default: null,
@@ -147,6 +167,10 @@ export async function createApiKeyRecord({ ownerEmail, name = 'Production App', 
     totalRequests: 0,
     rateLimitPerMin: cfg.rateLimitPerMin,
     isActive: true,
+    stripeCustomerId: null,
+    stripeSubscriptionId: null,
+    subscribedTier: null,
+    subscriptionStatus: 'none',
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -252,40 +276,212 @@ export async function revokeApiKeyRecord(key) {
 }
 
 /**
- * Upgrade an API key tier and quota upon confirmed Stripe payment
+ * Upgrade an API key tier and quota upon confirmed Stripe payment.
+ * Links the key to a Stripe subscription ID when present (leaving existing one-time
+ * keys with stripeSubscriptionId = null untouched by subscription lifecycle webhooks).
  */
-export async function upgradeApiKeyTier({ key, tier }) {
+export async function upgradeApiKeyTier({
+  key,
+  tier,
+  stripeCustomerId = null,
+  stripeSubscriptionId = null,
+  subscriptionStatus = null,
+}) {
   if (!key || !API_TIER_CONFIG[tier]) return null;
   const cfg = API_TIER_CONFIG[tier];
+  const resolvedStatus =
+    subscriptionStatus || (stripeSubscriptionId ? 'active' : 'grandfathered');
+  const resolvedSubscribedTier = tier === 'free' ? null : tier;
 
-  const mem = memoryKeyStore.get(key);
-  if (mem) {
-    mem.tier = tier;
-    mem.monthlyQuota = cfg.monthlyQuota;
-    mem.rateLimitPerMin = cfg.rateLimitPerMin;
-    mem.isActive = true;
-    mem.updatedAt = new Date();
+  const updateFields = {
+    tier,
+    monthlyQuota: cfg.monthlyQuota,
+    rateLimitPerMin: cfg.rateLimitPerMin,
+    isActive: true,
+    subscriptionStatus: resolvedStatus,
+  };
+  if (resolvedSubscribedTier) {
+    updateFields.subscribedTier = resolvedSubscribedTier;
+  }
+  if (stripeCustomerId) {
+    updateFields.stripeCustomerId = String(stripeCustomerId);
+  }
+  if (stripeSubscriptionId) {
+    updateFields.stripeSubscriptionId = String(stripeSubscriptionId);
   }
 
   if (mongoose.connection && mongoose.connection.readyState === 1) {
-    try {
-      const updated = await ApiKeyModel.findOneAndUpdate(
-        { key },
-        {
-          tier,
-          monthlyQuota: cfg.monthlyQuota,
-          rateLimitPerMin: cfg.rateLimitPerMin,
-          isActive: true,
-        },
-        { new: true }
-      );
-      if (updated) return updated.toObject();
-    } catch {
-      // fallback
+    const updated = await ApiKeyModel.findOneAndUpdate(
+      { key },
+      updateFields,
+      { new: true }
+    );
+    if (updated) {
+      const obj = updated.toObject();
+      if (memoryKeyStore.has(key)) {
+        memoryKeyStore.set(key, { ...memoryKeyStore.get(key), ...updateFields, updatedAt: new Date() });
+      }
+      return obj;
     }
+    return null;
   }
 
-  return mem || null;
+  const mem = memoryKeyStore.get(key);
+  if (mem) {
+    Object.assign(mem, updateFields, { updatedAt: new Date() });
+    return mem;
+  }
+  return null;
+}
+
+function findMemoryRecordBySubscriptionId(subId) {
+  for (const record of memoryKeyStore.values()) {
+    if (record.stripeSubscriptionId && record.stripeSubscriptionId === subId) {
+      return record;
+    }
+  }
+  return null;
+}
+
+/**
+ * Mark a subscription-backed API key as past_due while Stripe retries run.
+ * Intentionally keeps the paid tier and quota active until Stripe moves the
+ * subscription to unpaid or canceled. Never matches grandfathered keys (null sub ID).
+ */
+export async function markSubscriptionPastDue(stripeSubscriptionId) {
+  const subId = typeof stripeSubscriptionId === 'string' ? stripeSubscriptionId.trim() : '';
+  if (!subId) return null;
+
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
+    const updated = await ApiKeyModel.findOneAndUpdate(
+      { stripeSubscriptionId: subId, subscriptionStatus: { $ne: 'canceled' } },
+      { subscriptionStatus: 'past_due' },
+      { new: true }
+    );
+    return updated ? updated.toObject() : null;
+  }
+
+  const mem = findMemoryRecordBySubscriptionId(subId);
+  if (!mem || mem.subscriptionStatus === 'canceled') return null;
+  mem.subscriptionStatus = 'past_due';
+  mem.updatedAt = new Date();
+  return mem;
+}
+
+/**
+ * Sync an API key with Stripe's subscription status (`active`, `trialing`, `past_due`, `unpaid`, `canceled`).
+ * Only downgrades to `free` on `unpaid` or `canceled`; restores `subscribedTier` when returning to `active`.
+ * Never touches grandfathered keys (which have stripeSubscriptionId === null).
+ */
+export async function syncSubscriptionStatus(stripeSubscriptionId, stripeStatus) {
+  const subId = typeof stripeSubscriptionId === 'string' ? stripeSubscriptionId.trim() : '';
+  if (!subId) return null;
+  const status = String(stripeStatus || '').trim().toLowerCase();
+  if (!status) return null;
+
+  const computePatch = (existing) => {
+    if (!existing) return null;
+    if (status === 'unpaid' || status === 'canceled') {
+      const freeCfg = API_TIER_CONFIG.free;
+      return {
+        tier: 'free',
+        monthlyQuota: freeCfg.monthlyQuota,
+        rateLimitPerMin: freeCfg.rateLimitPerMin,
+        subscriptionStatus: status,
+      };
+    }
+    if (status === 'past_due') {
+      if (existing.subscriptionStatus === 'canceled') return null;
+      return {
+        subscriptionStatus: 'past_due',
+      };
+    }
+    if (status === 'active' || status === 'trialing') {
+      const targetTier =
+        existing.subscribedTier && API_TIER_CONFIG[existing.subscribedTier]
+          ? existing.subscribedTier
+          : existing.tier;
+      const cfg = API_TIER_CONFIG[targetTier] || API_TIER_CONFIG.free;
+      return {
+        tier: targetTier,
+        monthlyQuota: cfg.monthlyQuota,
+        rateLimitPerMin: cfg.rateLimitPerMin,
+        subscriptionStatus: 'active',
+      };
+    }
+    return null;
+  };
+
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
+    const existing = await ApiKeyModel.findOne({ stripeSubscriptionId: subId });
+    const patch = computePatch(existing);
+    if (!patch) return existing ? existing.toObject() : null;
+    const updated = await ApiKeyModel.findOneAndUpdate(
+      { _id: existing._id },
+      patch,
+      { new: true }
+    );
+    return updated ? updated.toObject() : null;
+  }
+
+  const mem = findMemoryRecordBySubscriptionId(subId);
+  const patch = computePatch(mem);
+  if (!patch) return mem || null;
+  Object.assign(mem, patch, { updatedAt: new Date() });
+  return mem;
+}
+
+/**
+ * Restore an active paid subscription on invoice.paid / invoice.payment_succeeded,
+ * without overriding a canceled subscription (guards against out-of-order delivery).
+ */
+export async function markSubscriptionRenewed(stripeSubscriptionId) {
+  const subId = typeof stripeSubscriptionId === 'string' ? stripeSubscriptionId.trim() : '';
+  if (!subId) return null;
+
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
+    const existing = await ApiKeyModel.findOne({
+      stripeSubscriptionId: subId,
+      subscriptionStatus: { $ne: 'canceled' },
+    });
+    if (!existing) return null;
+    const targetTier =
+      existing.subscribedTier && API_TIER_CONFIG[existing.subscribedTier]
+        ? existing.subscribedTier
+        : existing.tier;
+    const cfg = API_TIER_CONFIG[targetTier] || API_TIER_CONFIG.free;
+    const updated = await ApiKeyModel.findOneAndUpdate(
+      { _id: existing._id },
+      {
+        tier: targetTier,
+        monthlyQuota: cfg.monthlyQuota,
+        rateLimitPerMin: cfg.rateLimitPerMin,
+        subscriptionStatus: 'active',
+      },
+      { new: true }
+    );
+    return updated ? updated.toObject() : null;
+  }
+
+  const mem = findMemoryRecordBySubscriptionId(subId);
+  if (!mem || mem.subscriptionStatus === 'canceled') return null;
+  const targetTier =
+    mem.subscribedTier && API_TIER_CONFIG[mem.subscribedTier] ? mem.subscribedTier : mem.tier;
+  const cfg = API_TIER_CONFIG[targetTier] || API_TIER_CONFIG.free;
+  mem.tier = targetTier;
+  mem.monthlyQuota = cfg.monthlyQuota;
+  mem.rateLimitPerMin = cfg.rateLimitPerMin;
+  mem.subscriptionStatus = 'active';
+  mem.updatedAt = new Date();
+  return mem;
+}
+
+/**
+ * Downgrade a subscription-backed API key to `free` and mark `canceled` upon subscription deletion.
+ * Never touches grandfathered keys (stripeSubscriptionId === null).
+ */
+export async function cancelSubscriptionApiKey(stripeSubscriptionId) {
+  return syncSubscriptionStatus(stripeSubscriptionId, 'canceled');
 }
 
 export default ApiKeyModel;
