@@ -52,3 +52,6 @@ evals/schema-benchmark/node_modules/
 # Beats listening-test renders (local only)
 evals/beats/renders/
 .env.stripe-test
+
+# Stripe CLI agent skills (created by `stripe login` in the repo folder)
+.agents/
