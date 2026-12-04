@@ -92,10 +92,10 @@
           <td>No. Pharmacy results are cached by ZIP for up to 24 hours, not linked to you.</td>
         </tr>
         <tr>
-          <td><strong>Sponsored pharmacy taps</strong> (which sponsored pharmacy and whether you tapped Call, Transfer, or Website)</td>
-          <td>When you tap a button on a sponsored pharmacy listing</td>
-          <td>To give sponsoring pharmacies a total count of taps</td>
-          <td>Only as a running total per pharmacy. No record of individual taps is kept.</td>
+          <td><strong>Sponsored pharmacy taps and counter-flyer QR scans</strong> (which sponsored pharmacy and whether you tapped Call, Transfer, or Website, or opened a printed counter-flyer link <code>?src=flyer&amp;pid=…</code>)</td>
+          <td>When you tap a button on a sponsored pharmacy listing or scan a partner counter flyer</td>
+          <td>To give sponsoring pharmacies aggregate counts of views, taps, and flyer scans</td>
+          <td>Only as monthly and running totals per pharmacy. No record of individual taps or scans is kept.</td>
         </tr>
         <tr>
           <td><strong>Reviews and feedback</strong> (star rating, category, your message, and platform such as "android" or "web")</td>
@@ -109,7 +109,7 @@
     <p>We also keep <strong>daily aggregate counts</strong> (for example, total searches per day). These are plain numbers with no information about individual users.</p>
 
     <h2>4. IP addresses and network information</h2>
-    <p>Like any internet service, our server and hosting provider receive your device's IP address when the app connects. We use IP addresses only temporarily, in memory, for rate limiting, abuse prevention, and preventing duplicate counts of sponsored-pharmacy taps (kept for up to 24 hours). We do not store IP addresses in our database or link them to drug codes, searches, ZIP codes, or reviews. Our hosting provider may keep standard network and request logs for a short period for security and reliability.</p>
+    <p>Like any internet service, our server and hosting provider receive your device's IP address when the app connects. We use IP addresses temporarily in memory for rate limiting and abuse prevention. To avoid counting the same sponsored-pharmacy view, tap, or counter-flyer scan twice, we keep a salted hash of the IP address for up to 24 hours; the salt is replaced every 24 hours, so older hashes can't be matched back to an IP. We never store raw IP addresses or link them to drug codes, searches, ZIP codes, or reviews. Our hosting provider may keep standard network and request logs for a short period for security and reliability.</p>
 
     <h2>5. Camera and the QR transfer scanner (Android)</h2>
     <p>The Android app can use your camera to scan a QR code when you move your medication cabinet from another device. Camera images are processed on your device and are never saved or uploaded by us. The scanner uses <strong>Google ML Kit</strong>, which Google says may send diagnostic and usage information to Google. This includes device and app information (such as device model, OS version, and app version), performance metrics, error codes, and a per-installation identifier that is not intended to identify you or your device. This happens only when you use the scanner. See Google's ML Kit data disclosure: <a href="https://developers.google.com/ml-kit/android-data-disclosure" target="_blank" rel="noopener noreferrer">https://developers.google.com/ml-kit/android-data-disclosure</a>.</p>
@@ -134,7 +134,6 @@
       <li><strong>Resend:</strong> delivers review messages to our support inbox</li>
       <li><strong>Google ML Kit:</strong> QR scanner on Android (see section 5)</li>
       <li><strong>Stripe:</strong> payment processing for business partners only</li>
-      <li><strong>QR Server (api.qrserver.com):</strong> generates the QR code image on printable partner counter flyers (business partners only)</li>
       <li><strong>Google Play Billing:</strong> processes Caregiver Plus payments in the app under Google's privacy policy. We never see your payment details.</li>
       <li><strong>RevenueCat:</strong> manages Caregiver Plus subscriptions in the app. It receives an anonymous app user ID it creates, your purchase and subscription status, device and app information (such as device model, OS version and app version), and your IP address. It never receives your medications or anything you enter in the app. See <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">RevenueCat's privacy policy</a>.</li>
       <li><strong>Google Fonts (older versions only):</strong> app versions up to 1.0.4, and the website until its next update, download the app's font (Plus Jakarta Sans) from Google Fonts when first opened. That request shares your IP address with Google and nothing else. Newer versions include the font and make no request to Google.</li>
