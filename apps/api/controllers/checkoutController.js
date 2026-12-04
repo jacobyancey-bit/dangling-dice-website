@@ -64,7 +64,8 @@ export const createCheckoutSession = async (req, res, next) => {
     const redirectCancel = cancelUrl || `${clientBase}/?payment=cancelled`;
 
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      // Stripe API 2026-09-30+ rejects `payment_method_types` on Checkout Sessions.
+      allowed_payment_method_types: ['card'],
       mode: 'payment',
       allow_promotion_codes: true,
       customer_email: customerEmail,
@@ -161,7 +162,8 @@ export const createApiSubscriptionSession = async (req, res, next) => {
     const redirectCancel = cancelUrl || `${clientBase}/#billingCancelled`;
 
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      // Stripe API 2026-09-30+ rejects `payment_method_types` on Checkout Sessions.
+      allowed_payment_method_types: ['card'],
       mode: 'payment',
       allow_promotion_codes: true,
       customer_email: customerEmail,
