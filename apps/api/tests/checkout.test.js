@@ -300,4 +300,16 @@ describe('💳 Stripe Checkout & Monetization Engine Suite', () => {
       }
     });
   });
+
+  describe('Stripe API compatibility', () => {
+    it('CHK-11: Checkout Sessions never send payment_method_types (rejected by Stripe API 2026-09-30+)', async () => {
+      const { readFile } = await import('node:fs/promises');
+      const src = await readFile(new URL('../controllers/checkoutController.js', import.meta.url), 'utf8');
+      const code = src.replace(/\/\/.*$/gm, '');
+      assert.ok(!/(?<!allowed_)\bpayment_method_types\s*:/.test(code), 'use allowed_payment_method_types instead');
+      const sessionCreates = (code.match(/checkout\.sessions\.create\(/g) || []).length;
+      const allowed = (code.match(/allowed_payment_method_types\s*:/g) || []).length;
+      assert.equal(allowed, sessionCreates, 'every Checkout Session must set allowed_payment_method_types');
+    });
+  });
 });

@@ -51,3 +51,4 @@ evals/schema-benchmark/node_modules/
 
 # Beats listening-test renders (local only)
 evals/beats/renders/
+.env.stripe-test
