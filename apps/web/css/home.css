@@ -126,11 +126,11 @@
 }
 
 /* Two phone frames side by side:
-   Column fractions match each asset's real aspect ratio (540/960 = 0.5625 and 360/547 = 0.6581)
-   so both frames share the exact same top and bottom edges with zero cropping or empty margins. */
+   Both assets share the exact same 9:16 aspect ratio (540/960 and 360/640),
+   so equal columns align top and bottom edges with zero cropping or empty margins. */
 .dds .home-hero-media {
   display: grid;
-  grid-template-columns: minmax(0, 0.5625fr) minmax(0, 0.6581fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: var(--dds-space-3);
   width: 100%;
@@ -149,7 +149,7 @@
   aspect-ratio: 540 / 960;
 }
 .dds .phone-frame-sm {
-  aspect-ratio: 360 / 547;
+  aspect-ratio: 360 / 640;
 }
 .dds .phone-frame video,
 .dds .phone-frame img {
