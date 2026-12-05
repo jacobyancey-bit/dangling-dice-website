@@ -114,6 +114,18 @@ class ScoreTest(unittest.TestCase):
         wrong = "Step 1.\n\n**Final Answer**\n\ndy/dx = 2xcos(x)"
         self.assertEqual(grade(p, {"full_text": wrong, "error": None})["verdict"], "wrong")
 
+    def test_lead_in_restates_problem(self):
+        # Smoke run (2026-12-05), T097: a lead-in sentence repeats the problem in inline math, then
+        # the answer follows in display math. Only the display math is the answer.
+        p = "Factor by grouping: x^3 + 3x^2 + 2x + 6"
+        lead = "The factored form of the polynomial \\( x^3 + 3x^2 + 2x + 6 \\) is:\n"
+        self.assertEqual(verdict(p, lead + "\\[ (x + 3)(x^2 + 2) \\]"), "correct")
+        self.assertEqual(verdict(p, lead + "$$(x + 3)(x^2 + 2)$$"), "correct")
+        self.assertEqual(verdict(p, lead + "\\[ (x + 3)(x^2 - 2) \\]"), "wrong")
+        self.assertEqual(verdict(p, lead + "\\[ x^3 + 3x^2 + 2x + 6 \\]"), "wrong")
+        # Two display blocks are two roots, not a lead-in: both still count
+        self.assertEqual(verdict("Solve 2x^2 - 5x - 3 = 0", "\\[ x = 3 \\] or \\[ x = -\\frac{1}{2} \\]"), "correct")
+
     def test_text_and_failures(self):
         self.assertEqual(verdict("Solve 3(x + 2) = 3x - 7", "There is **no solution**."), "correct")
         self.assertEqual(verdict("Solve 3(x + 2) = 3x - 7", "$x = 0$"), "wrong")

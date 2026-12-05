@@ -71,6 +71,26 @@ def final_answer_text(full: str) -> tuple[str, str]:
     return "", "none"
 
 
+DISPLAY_MATH = re.compile(r"\\\[([\s\S]+?)\\\]|\$\$([\s\S]+?)\$\$")
+
+
+def drop_lead_in(ans: str) -> str:
+    """'The factored form of \\( x^3 + ... \\) is:\\n\\[ (x + 3)(x^2 + 2) \\]' -> the display math only.
+
+    A lead-in sentence often repeats the problem in inline math, which would be read as part of
+    the answer. Only applies to a lead-in ending in ':' followed by exactly one display block, so
+    answers with several display blocks ('\\[x = 3\\] or \\[x = -1/2\\]') are left whole.
+    """
+    blocks = list(DISPLAY_MATH.finditer(ans))
+    if len(blocks) != 1:
+        return ans
+    m = blocks[0]
+    lead, tail = ans[: m.start()].strip(), ans[m.end() :].strip()
+    if lead.endswith(":") and not tail.strip(" ."):
+        return (m.group(1) or m.group(2)).strip()
+    return ans
+
+
 def brace_content(s: str, open_idx: int) -> str | None:
     """Content of the {...} group starting at s[open_idx] == '{'."""
     depth = 0
@@ -398,6 +418,7 @@ def grade(p, row):
         ok = any(k.lower() in low for k in p["answer"]["accept"])
         return {"verdict": "correct" if ok else "wrong", "detail": None, "found_by": found_by, "given": ans_text[:200]}
 
+    ans_text = drop_lead_in(ans_text)
     cleaned = clean(ans_text)
     exp = expected_value(p)
     try:
