@@ -136,7 +136,7 @@ test('Clear clears the track on screen, not the armed one, and asks first', asyn
   await toggle(page, 4);
 
   // The drum grid is on screen, so Clear means Drums even though Piano is armed.
-  // confirm() is answered in the page: WebKit can hand a dismissed dialog to the next listener.
+  // confirm() is answered in the page, so the test sees every prompt, including one a lost click never raised.
   const answerConfirm = (answer) =>
     page.evaluate((a) => {
       window.__confirms = window.__confirms || [];
