@@ -21,6 +21,11 @@ transport.subscribe((event, data) => {
 });
 externals.onChange(() => current?.refresh());
 
+/** The id of the track the open view edits (piano roll, automation), or null when it edits no single track. */
+export function currentTrackId() {
+  return current?.track?.id ?? null;
+}
+
 /** Shows a view in `mount`, or none (null). */
 export function show(name, mount) {
   current = null;

@@ -2768,6 +2768,7 @@ window.dismissRecordedTake = dismissRecordedTake;
 
 let editorActiveBar = 0; // 0, 1, 2, ... up to projectTransport.loopBars - 1
 let editorCurrentView = 'drums'; // 'drums' | 'piano'
+let studioViews = null; // ./ui/studio.js, once a non-drum view has been opened
 
 const DRUM_GRID_ROWS = [
   { key: 'kick_punchy', name: 'Kick Drum (Z)', color: 'var(--dds-viz-2)' },
@@ -2838,10 +2839,13 @@ function switchEditorView(view) {
   if (drums) renderDrumGrid();
   import('./ui/studio.js')
     .then((m) => {
+      studioViews = m;
       if (editorCurrentView === view) m.show(drums ? null : view, section);
+      updateEditTargetLabels();
     })
     .catch(() => showToast("This view couldn't be loaded", 'error'));
   updateActiveTrackEventCount();
+  updateEditTargetLabels();
 }
 window.switchEditorView = switchEditorView;
 
@@ -2888,17 +2892,54 @@ function renderMuteLabel(trackId, isMuted) {
 }
 window.toggleTrackMute = toggleTrackMute;
 
+/**
+ * The track the editor toolbar's Quantize and Clear act on: the one on screen.
+ * The drum grid edits Drums, the piano roll and automation the track picked there,
+ * and the other views the track armed for recording.
+ */
+function editTargetTrack() {
+  if (editorCurrentView === 'drums') return projectTransport.getTrack('drums');
+  const shownId = studioViews?.currentTrackId();
+  return (shownId && projectTransport.getTrack(shownId)) || projectTransport.getTrack(projectTransport.armedTrack);
+}
+
+function updateEditTargetLabels() {
+  const track = editTargetTrack();
+  const name = track?.name || 'track';
+  // Only write what changed: this runs on focus, between mousedown and mouseup, and
+  // replacing the label's text node there makes WebKit drop the click.
+  const set = (id, prop, value) => {
+    const el = document.getElementById(id);
+    if (el && el[prop] !== value) el[prop] = value;
+  };
+  set('clearTrackLabel', 'textContent', `Clear ${name}`);
+  set('clearTrackBtn', 'title', `Remove every note from the ${name} track`);
+  set('quantizeTrackBtn', 'title', `Snap the ${name} track's notes to the nearest 16th`);
+}
+window.updateEditTargetLabels = updateEditTargetLabels;
+
 function quantizeCurrentTrack() {
-  projectTransport.quantizeTrack(projectTransport.armedTrack);
+  const track = editTargetTrack();
+  if (!track) return;
+  projectTransport.quantizeTrack(track.id);
   renderDrumGrid();
-  showToast(`Quantized ${projectTransport.armedTrack} track to 1/16th grid`, 'success');
+  showToast(`Quantized ${track.name} to the 1/16th grid`, 'success');
 }
 window.quantizeCurrentTrack = quantizeCurrentTrack;
 
 function clearCurrentTrack() {
-  projectTransport.clearTrack(projectTransport.armedTrack);
+  const track = editTargetTrack();
+  if (!track) return;
+  const count = track.notes.length;
+  if (!count) {
+    showToast(`${track.name} is already empty`, 'info');
+    return;
+  }
+  const what = track.kind === 'drums' ? (count === 1 ? 'hit' : 'hits') : count === 1 ? 'note' : 'notes';
+  if (!confirm(`Clear all ${count} ${what} from ${track.name}?`)) return;
+  projectTransport.clearTrack(track.id);
   renderDrumGrid();
-  showToast(`Cleared ${projectTransport.armedTrack} track`, 'info');
+  showToast(`Cleared ${track.name}`, 'info');
 }
 window.clearCurrentTrack = clearCurrentTrack;
 
@@ -2962,6 +3003,7 @@ function initProjectTransportWireup() {
       const drumsBtn = document.getElementById('armDrumsTrackBtn');
       setPressed(pianoBtn, data.armedTrack === 'piano');
       setPressed(drumsBtn, data.armedTrack === 'drums');
+      updateEditTargetLabels();
     } else if (event === 'metronome') {
       const metroLabel = document.getElementById('projectMetroLabel');
       const metroBtn = document.getElementById('projectMetroBtn');
@@ -2985,6 +3027,7 @@ function initProjectTransportWireup() {
     } else if (event === 'trackUpdated') {
       if (editorCurrentView === 'drums') renderDrumGrid();
       updateActiveTrackEventCount();
+      updateEditTargetLabels();
     } else if (event === 'projectLoaded') {
       showSelectedInstrument(instrumentEngine.activeInstrumentId);
       renderInstrumentSettingsRack();
@@ -2997,6 +3040,7 @@ function initProjectTransportWireup() {
   renderDrumGrid();
   updateBarSelectorButtons();
   updateActiveTrackEventCount();
+  updateEditTargetLabels();
 }
 
 // Browsers without Web Audio can't make any sound here. Say so once instead of failing silently.

@@ -271,8 +271,8 @@
             <button id="trackMuteDrumsBtn" type="button" class="btn btn-sm" onclick="window.toggleTrackMute('drums')" title="Mute or unmute the drum track">
               Drums: <span id="drumsMuteLabel" class="state-on">on</span>
             </button>
-            <button type="button" class="btn btn-sm" onclick="window.quantizeCurrentTrack()" title="Snap all recorded notes to the nearest 16th">Quantize 1/16</button>
-            <button type="button" class="btn btn-sm" onclick="window.clearCurrentTrack()" title="Clear events from the armed track"><span data-icon="trash-2"></span>Clear track</button>
+            <button id="quantizeTrackBtn" type="button" class="btn btn-sm" onclick="window.quantizeCurrentTrack()" onmouseenter="window.updateEditTargetLabels?.()" onfocus="window.updateEditTargetLabels?.()" title="Snap the Drums track's notes to the nearest 16th">Quantize 1/16</button>
+            <button id="clearTrackBtn" type="button" class="btn btn-sm" onclick="window.clearCurrentTrack()" onmouseenter="window.updateEditTargetLabels?.()" onfocus="window.updateEditTargetLabels?.()" title="Remove every note from the Drums track"><span data-icon="trash-2"></span><span id="clearTrackLabel">Clear Drums</span></button>
             <button type="button" class="btn btn-sm" onclick="window.projectTransport.exportProjectMidi()" title="Download the multitrack performance as a Standard MIDI File (.mid)"><span data-icon="download"></span>Export MIDI</button>
           </div>
         </div>
