@@ -2906,12 +2906,15 @@ function editTargetTrack() {
 function updateEditTargetLabels() {
   const track = editTargetTrack();
   const name = track?.name || 'track';
-  const clearLabel = document.getElementById('clearTrackLabel');
-  if (clearLabel) clearLabel.textContent = `Clear ${name}`;
-  const clearBtn = document.getElementById('clearTrackBtn');
-  if (clearBtn) clearBtn.title = `Remove every note from the ${name} track`;
-  const quantizeBtn = document.getElementById('quantizeTrackBtn');
-  if (quantizeBtn) quantizeBtn.title = `Snap the ${name} track's notes to the nearest 16th`;
+  // Only write what changed: this runs on focus, between mousedown and mouseup, and
+  // replacing the label's text node there makes WebKit drop the click.
+  const set = (id, prop, value) => {
+    const el = document.getElementById(id);
+    if (el && el[prop] !== value) el[prop] = value;
+  };
+  set('clearTrackLabel', 'textContent', `Clear ${name}`);
+  set('clearTrackBtn', 'title', `Remove every note from the ${name} track`);
+  set('quantizeTrackBtn', 'title', `Snap the ${name} track's notes to the nearest 16th`);
 }
 window.updateEditTargetLabels = updateEditTargetLabels;
 
