@@ -1,5 +1,30 @@
 # Results
 
+## Run 6: photos on the current live version, 2026-12-04
+
+**Photos: 30 of 30 correct**, the same as run 5. Typed problems weren't re-run; the published typed figure is still run 5's.
+
+The run used a local copy of the server with an empty cache, the code that went live on 2026-12-04 (tutor-calculator PR #32), and the production photo model, `mistral-small-3.1-24b-instruct`. Standard persona. Median 12 s, slowest 35.6 s. No overrides.
+
+What changed since run 5: a photo with several problems is now split into separate problems.
+- **How it splits:** the vision model writes the problems out with their worksheet numbers ("1)", "2.") on separate lines, and the server splits on a run of consecutive numbers.
+- **Free users:** get the first problem solved, with a note saying how many problems the photo has.
+- **Pro users on the latest app:** get every problem, up to 5, solved and checked separately.
+- **Reading instructions:** they also changed, to ask for the numbers.
+
+This run checks that single-problem photos still work: none of the 30 was split or got the note.
+
+**Separate check, not part of the score:** 4 rendered worksheets with 2 to 4 numbered problems each, including a system of equations (which must stay one problem). They're built the same way as the photo set but aren't in `photos.json`.
+- All 4 were split into the right problems.
+- All 11 answers in Pro mode were correct.
+- In free mode, each got the first problem right, with the note.
+
+**Other photo models on the same code:**
+- `llama-4-scout-17b-16e-instruct`: 29 of 30. P25 kept the extraneous root x = 3, which makes a denominator zero. It also got the 4 worksheets right.
+- `llama-3.2-11b-vision-instruct`, the model before run 5: 28 of 30. It misread P01 (`3/4` read as `3 5/4`) and P14 (`2 1/2 + 3 2/3` read as `1/2 + 3/2`), as in earlier runs.
+
+The caveat from run 5 still applies: the photo model was chosen partly because it read photos in this set correctly, so 30 of 30 is optimistic.
+
 ## Run 5: the current live version, 2026-12-02 (the figure to publish)
 
 **Typed problems: 199 of 200 fully correct (99.5%).** Photos: **30 of 30 correct**, on a new 30-photo set.
