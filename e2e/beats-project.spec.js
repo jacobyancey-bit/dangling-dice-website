@@ -124,3 +124,45 @@ test('the same saved project open in two tabs warns in both, until one closes', 
   await expect(page.locator('#projectTabWarning')).toHaveText('');
   expectNoErrors(pageErrors);
 });
+
+test('Clear clears the track on screen, not the armed one, and asks first', async ({ page, pageErrors }) => {
+  await open(page);
+  const piano = () => page.evaluate(() => window.projectTransport.getTrack('piano').notes.length);
+  await page.evaluate(() => {
+    window.projectTransport.setArmedTrack('piano');
+    window.projectTransport.getTrack('piano').notes = [{ step: 0, note: 60, velocity: 100, length: 1 }];
+  });
+  await toggle(page, 0);
+  await toggle(page, 4);
+
+  // The drum grid is on screen, so Clear means Drums even though Piano is armed.
+  // confirm() is answered in the page, so the test sees every prompt, including one a lost click never raised.
+  const answerConfirm = (answer) =>
+    page.evaluate((a) => {
+      window.__confirms = window.__confirms || [];
+      window.confirm = (message) => {
+        window.__confirms.push(message);
+        return a;
+      };
+    }, answer);
+  const asked = () => page.evaluate(() => window.__confirms);
+  const clear = page.locator('#clearTrackBtn');
+  await expect(clear).toHaveText('Clear Drums');
+  await answerConfirm(false);
+  await clear.click();
+  expect(await drums(page)).toEqual([0, 4]);
+  await answerConfirm(true);
+  await clear.click();
+  expect(await asked()).toEqual(['Clear all 2 hits from Drums?', 'Clear all 2 hits from Drums?']);
+  expect(await drums(page)).toEqual([]);
+  await expect(page.locator('.drum-grid-step.active-hit')).toHaveCount(0);
+  expect(await piano()).toBe(1);
+
+  // In the piano roll it means the track picked there
+  await page.locator('#editorViewPianoBtn').click();
+  await expect(clear).toHaveText('Clear Piano');
+  await clear.click();
+  expect((await asked()).at(-1)).toBe('Clear all 1 note from Piano?');
+  expect(await piano()).toBe(0);
+  expectNoErrors(pageErrors);
+});
