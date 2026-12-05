@@ -1,0 +1,78 @@
+# Keeps the website's Tutor Calculator Pro prices and free-trial length in step with
+# Google Play. Weekly (and on demand) it reads the live subscription base plans and
+# offers, updates apps/web/content/tutor-calculator.json, regenerates the pages with
+# `npm run build:tutor-meta`, and opens a pull request if anything changed.
+#
+# One-time setup (until it's done, the job logs a message and succeeds without changes):
+#   1. Google Cloud console → pick (or create) a project → APIs & Services → enable the
+#      "Google Play Android Developer API".
+#   2. IAM & Admin → Service accounts → Create service account (no project roles needed)
+#      → Keys → Add key → JSON. Download the key file.
+#   3. Play Console → Users and permissions → Invite new users → the service account's
+#      email → App permissions: Tutor Calculator, with "View app information and download
+#      bulk reports (read only)" and "View financial data, orders, and cancellation survey
+#      responses". Save. It can take up to 24 hours to start working.
+#   4. GitHub → this repo → Settings → Secrets and variables → Actions → New repository
+#      secret named GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, with the whole JSON key file as its value.
+#   5. Actions → "Sync Tutor Calculator pricing from Google Play" → Run workflow, to test it.
+#
+# Pull requests opened with the default GITHUB_TOKEN don't start other workflows, so CI
+# won't run on them by itself: close and reopen the PR (or push to it) to run the checks.
+
+name: Sync Tutor Calculator pricing from Google Play
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 14 * * 1' # Mondays 14:17 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-play-pricing
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Read Google Play and open a PR if prices or the trial changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Read prices and trial from Google Play
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/sync-play-pricing.js
+
+      - name: Regenerate the pages
+        run: node scripts/build-tutor-meta.js
+
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          branch=bot/sync-play-pricing
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add apps/web
+          git commit -m "chore(tutor): sync Pro prices and trial from Google Play"
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$branch" \
+              --title "Sync Tutor Calculator Pro prices and trial from Google Play" \
+              --body "Google Play's live subscription prices or free-trial length no longer match \`apps/web/content/tutor-calculator.json\`. This updates the file and regenerates the pages with \`npm run build:tutor-meta\`. Check the diff against the Play Console before merging. CI doesn't start on bot PRs by itself: close and reopen this PR to run it."
+          fi
