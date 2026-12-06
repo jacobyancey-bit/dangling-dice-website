@@ -72,6 +72,18 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://dangling-dice-studios.com/tutor-calculator/privacy.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://dangling-dice-studios.com/tutor-calculator/terms.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://dangling-dice-studios.com/rx-savings-watch/privacy.html</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>monthly</changefreq>
