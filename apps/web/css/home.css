@@ -544,15 +544,15 @@ a.more-card:hover {
 .dds .founder-bio-home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--dds-space-5);
+  gap: var(--dds-space-6);
   align-items: start;
 }
 .dds .founder-photo-home {
   display: block;
   width: 100%;
-  max-width: 220px;
+  max-width: 560px;
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1080 / 804;
   object-fit: cover;
   border: var(--dds-border);
   border-radius: var(--dds-radius-panel);
@@ -576,11 +576,14 @@ a.more-card:hover {
   gap: var(--dds-space-4);
 }
 @media (min-width: 768px) {
-  .dds .founder-bio-home {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
   .dds .studio-apps-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .dds .founder-bio-home {
+    grid-template-columns: minmax(380px, 500px) minmax(0, 1fr);
+    align-items: center;
   }
 }
 .dds .studio-app-card {
