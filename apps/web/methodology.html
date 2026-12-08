@@ -104,7 +104,7 @@
       <p>An automated script hits each live gateway for node readiness, HSTS headers, no cookies, live guest WireGuard .conf provisioning (with AdGuard DNS toggled on and off), leak-test diagnostics, compliance flags, and Stealth 443 WebSocket reachability. It then sends live UDP DNS queries for 100 known ad/tracker domains and 50 everyday websites to 94.140.14.14 alongside 1.1.1.1 as an unfiltered baseline.</p>
       <h3>Result, Dec 8, 2026</h3>
       <ul>
-        <li><strong>Live gateway, config and privacy checks:</strong> 24 of 24 passed across Atlanta, San Francisco, and London (readiness latency 251 ms median, 330 ms p95).</li>
+        <li><strong>Live gateway, config and privacy checks:</strong> 24 of 24 passed across Atlanta, San Francisco, and London (readiness latency 251 ms median, 358 ms p95).</li>
         <li><strong>Ad and tracker DNS corpus:</strong> 72 of 100 domains blocked by 94.140.14.14. The 28 unblocked domains include SDK, analytics, and deep-link hosts that AdGuard leaves open to avoid breaking logins and apps.</li>
         <li><strong>Everyday websites:</strong> 50 of 50 resolved normally with no false blocks.</li>
       </ul>

@@ -1,0 +1,106 @@
+# Free centralized app evaluations on public GitHub Actions (unlimited Linux minutes).
+#
+# Runs live black-box evals for Dangling Dice VPN and Rx Savings Watch (plus the
+# Tutor Calculator scorer unit tests at $0 LLM cost), updates the SSOT file
+# apps/web/public/evals-summary.json, syncs apps.html & methodology.html, and
+# opens a PR if any numbers changed.
+#
+# Merging that PR automatically updates:
+#   - https://apps.dangling-dice-studios.com/
+#   - https://dangling-dice-studios.com/methodology
+#   - https://vpn.dangling-dice-studios.com/ (reads evals-summary.json live)
+
+name: Run App Evals & Sync SSOT
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Which eval suites to run'
+        type: choice
+        options:
+          - all
+          - vpn
+          - rx
+          - tutor-harness
+        default: all
+  schedule:
+    - cron: '30 14 * * 1' # Mondays 14:30 UTC (weekly)
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: run-app-evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    name: Run live evals (${{ inputs.suite || 'all' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out website repo
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Dangling Dice VPN live gateway & DNS eval
+        if: ${{ (inputs.suite || 'all') == 'all' || inputs.suite == 'vpn' }}
+        run: node evals/vpn-verification/run.mjs
+
+      - name: Run Rx Savings Watch live clinical accuracy eval
+        if: ${{ (inputs.suite || 'all') == 'all' || inputs.suite == 'rx' }}
+        run: |
+          python evals/rx-accuracy/run.py \
+            --url https://rx.dangling-dice-studios.com \
+            --out evals/rx-accuracy/results/latest.jsonl
+          python evals/rx-accuracy/score.py \
+            evals/rx-accuracy/results/latest.jsonl \
+            --baseline evals/rx-accuracy/results/prod-10.jsonl
+
+      - name: Verify Tutor Calculator & Rx scorer unit tests ($0 LLM cost)
+        if: ${{ (inputs.suite || 'all') == 'all' || inputs.suite == 'tutor-harness' }}
+        run: |
+          python -m unittest discover -s evals/rx-accuracy -p "test_*.py" -v
+          pip install -q sympy==1.14.0
+          python -m unittest discover -s evals/tutor-accuracy -p "test_*.py" -v
+
+      - name: Sync SSOT evals-summary.json & HTML pages
+        if: ${{ (inputs.suite || 'all') != 'tutor-harness' }}
+        run: |
+          node scripts/sync-evals-from-runs.mjs
+          node scripts/lint-copy.js
+          node scripts/lint-design.js
+          node scripts/build-evals-summary.js --check
+
+      - name: Open or update pull request if results changed
+        if: ${{ (inputs.suite || 'all') != 'tutor-harness' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- apps/web evals/vpn-verification/RESULTS.md evals/rx-accuracy/RESULTS.md; then
+            echo "No published eval changes."
+            exit 0
+          fi
+          branch=bot/sync-app-evals
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add apps/web/public/evals-summary.json apps/web/apps.html apps/web/methodology.html evals/vpn-verification evals/rx-accuracy
+          git commit -m "chore(evals): update live VPN & Rx eval results and SSOT"
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$branch" \
+              --title "Update live app eval results (VPN & Rx Savings Watch)" \
+              --body "Automated weekly eval run from free public GitHub Actions updated \`apps/web/public/evals-summary.json\`, \`apps.html\`, \`methodology.html\`, and the \`RESULTS.md\` files. Review the numbers and merge to publish across all sites."
+          fi
