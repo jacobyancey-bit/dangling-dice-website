@@ -235,18 +235,17 @@
         <a class="shot-link" href="/tutor/screen-05.png" target="_blank" rel="noopener noreferrer"><img src="/tutor/screen-05.png" alt="Tutor Calculator formula reference screenshot" loading="lazy" /></a>
       </div>
 
+      <!-- dds-eval:tutor:start -->
       <div class="card accuracy-band" style="margin-top: var(--dds-space-5);">
         <div class="accuracy-details">
           <div class="accuracy-copy">
             <h3 class="section-title">How accurate is Tutor Calculator?</h3>
             <p class="small muted">
-              We tested it on 200 typed math problems across 14 topics, from fractions to calculus, and on 30
-              photos of handwritten ones. A computer checked every final answer.
+              We tested it on 200 typed math problems across 14 topics, from fractions to calculus, and on 30 photos of handwritten ones. A computer checked every final answer.
             </p>
           </div>
           <p class="small muted accuracy-note">
-            Where it slips: photos are harder than typed problems, and photo results vary more from one test to
-            the next. It's a good idea to check the final answer against your own work.
+            Where it slips: photos are harder than typed problems, and photo results vary more from one test to the next. It's a good idea to check the final answer against your own work.
             <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/tutor-accuracy/RESULTS.md" target="_blank" rel="noopener noreferrer">See every problem and result<span class="sr-only"> (opens in a new tab)</span></a>
             · Tested <time datetime="2026-12-02">Dec 2, 2026</time>
           </p>
@@ -262,6 +261,7 @@
           </div>
         </dl>
       </div>
+      <!-- dds-eval:tutor:end -->
     </section>
 
     <!-- ==================================================================
@@ -342,6 +342,34 @@
         <a class="shot-link" href="/vpn/screen-04.png" target="_blank" rel="noopener noreferrer"><img src="/vpn/screen-04.png" alt="Dangling Dice VPN kill switch and smart Wi-Fi auto-connect screenshot" loading="lazy" /></a>
         <a class="shot-link" href="/vpn/screen-05.png" target="_blank" rel="noopener noreferrer"><img src="/vpn/screen-05.png" alt="Dangling Dice VPN Stealth Mode HTTPS 443 and laptop or router config export screenshot" loading="lazy" /></a>
       </div>
+
+      <!-- dds-eval:vpn:start -->
+      <div class="card accuracy-band" style="margin-top: var(--dds-space-5);">
+        <div class="accuracy-details">
+          <div class="accuracy-copy">
+            <h3 class="section-title">How well does Dangling Dice VPN hold up?</h3>
+            <p class="small muted">
+              We tested all three live gateways (Atlanta, San Francisco, and London) for WireGuard config generation, Curve25519 keys, Stealth 443 routing, and cookie-free API privacy, plus queried 100 ad/tracker domains and 50 everyday websites against the default AdGuard DNS (94.140.14.14).
+            </p>
+          </div>
+          <p class="small muted accuracy-note">
+            Where it slips: AdGuard DNS left 28 of 100 ad/tracker domains unblocked (including domains tied to logins or app deep links) while keeping all 50 everyday sites reachable. DNS filtering cannot block first-party ads served from the same domain, and no third-party security audit has been run yet.
+            <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/vpn-verification/RESULTS.md" target="_blank" rel="noopener noreferrer">See every check and domain result<span class="sr-only"> (opens in a new tab)</span></a>
+            · Tested <time datetime="2026-12-08">Dec 8, 2026</time>
+          </p>
+        </div>
+        <dl class="accuracy-stats">
+          <div>
+            <dt class="small muted">Live gateway, config &amp; privacy checks</dt>
+            <dd class="metric">24 / 24</dd>
+          </div>
+          <div>
+            <dt class="small muted">Ad &amp; tracker domains blocked by default DNS</dt>
+            <dd class="metric">72 / 100</dd>
+          </div>
+        </dl>
+      </div>
+      <!-- dds-eval:vpn:end -->
 
       <div class="app-meta-grid">
         <div class="card app-meta-card">
@@ -442,6 +470,34 @@
         <a class="shot-link" href="/rx-savings-watch/screen-04.png" target="_blank" rel="noopener noreferrer"><img src="/rx-savings-watch/screen-04.png" alt="Rx Savings Watch FDA drug shortage alert screenshot" loading="lazy" /></a>
         <a class="shot-link" href="/rx-savings-watch/screen-05.png" target="_blank" rel="noopener noreferrer"><img src="/rx-savings-watch/screen-05.png" alt="Rx Savings Watch on-device privacy and Caregiver Plus overview screenshot" loading="lazy" /></a>
       </div>
+
+      <!-- dds-eval:rx:start -->
+      <div class="card accuracy-band" style="margin-top: var(--dds-space-5);">
+        <div class="accuracy-details">
+          <div class="accuracy-copy">
+            <h3 class="section-title">How accurate is Rx Savings Watch?</h3>
+            <p class="small muted">
+              We tested the live production server on 59 medication cases: 22 drugs with commercial generics, 15 patent-protected brand drugs, 8 generic-ingredient lookups, 8 patient misspellings, and 6 non-drug inputs, plus NADAC generic-vs-brand pricing checks.
+            </p>
+          </div>
+          <p class="small muted accuracy-note">
+            Where it slips: the benchmark covers 59 curated medications rather than every NDC in the FDA catalog, and NADAC reflects national pharmacy acquisition averages rather than your local register cash price. Always confirm pricing and medication changes with your pharmacist.
+            <a href="https://github.com/jacobyancey-bit/rx_savings_watch/blob/main/evals/clinical-accuracy/RESULTS.md" target="_blank" rel="noopener noreferrer">See every medication case and result<span class="sr-only"> (opens in a new tab)</span></a>
+            · Tested <time datetime="2026-12-08">Dec 8, 2026</time>
+          </p>
+        </div>
+        <dl class="accuracy-stats">
+          <div>
+            <dt class="small muted">Drug search, typo &amp; generic-status checks</dt>
+            <dd class="metric">59 / 59</dd>
+          </div>
+          <div>
+            <dt class="small muted">NADAC generic-vs-brand pricing checks</dt>
+            <dd class="metric">15 / 15</dd>
+          </div>
+        </dl>
+      </div>
+      <!-- dds-eval:rx:end -->
 
       <div class="app-meta-grid">
         <div class="card app-meta-card">

@@ -1,0 +1,431 @@
+{
+  "testedDate": "2026-12-08",
+  "gateways": {
+    "checks": [
+      {
+        "gateway": "Atlanta",
+        "check": "Node readiness & Curve25519 key",
+        "passed": true,
+        "detail": "ready=true, id=us-east-1 (194 ms)"
+      },
+      {
+        "gateway": "Atlanta",
+        "check": "HSTS header & no cookies",
+        "passed": true,
+        "detail": "HSTS active, 0 cookies"
+      },
+      {
+        "gateway": "Atlanta",
+        "check": "Guest .conf generation (AdGuard DNS)",
+        "passed": true,
+        "detail": "Address=10.8.0.57/16, DNS=94.140.14.14, 94.140.15.15 (98 ms)"
+      },
+      {
+        "gateway": "Atlanta",
+        "check": "Guest .conf fresh keypair & unfiltered DNS toggle",
+        "passed": true,
+        "detail": "unique keypair, DNS=1.1.1.1,1.0.0.1"
+      },
+      {
+        "gateway": "Atlanta",
+        "check": "Leak-test diagnostics endpoint",
+        "passed": true,
+        "detail": "client_ip detected, is_vpn_secured=false"
+      },
+      {
+        "gateway": "Atlanta",
+        "check": "Compliance attestation flags",
+        "passed": true,
+        "detail": "no browsing/DNS/IP logs, 24h guest expiry"
+      },
+      {
+        "gateway": "Atlanta",
+        "check": "Stealth 443 WebSocket route reachable",
+        "passed": true,
+        "detail": "HTTPS 443 /api/v1/stealth/ws active (HTTP 400 on plain GET)"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "Node readiness & Curve25519 key",
+        "passed": true,
+        "detail": "ready=true, id=us-west-1 (251 ms)"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "HSTS header & no cookies",
+        "passed": true,
+        "detail": "HSTS active, 0 cookies"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "Guest .conf generation (AdGuard DNS)",
+        "passed": true,
+        "detail": "Address=10.8.0.16/16, DNS=94.140.14.14, 94.140.15.15 (77 ms)"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "Guest .conf fresh keypair & unfiltered DNS toggle",
+        "passed": true,
+        "detail": "unique keypair, DNS=1.1.1.1,1.0.0.1"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "Leak-test diagnostics endpoint",
+        "passed": true,
+        "detail": "client_ip detected, is_vpn_secured=false"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "Compliance attestation flags",
+        "passed": true,
+        "detail": "no browsing/DNS/IP logs, 24h guest expiry"
+      },
+      {
+        "gateway": "San Francisco",
+        "check": "Stealth 443 WebSocket route reachable",
+        "passed": true,
+        "detail": "HTTPS 443 /api/v1/stealth/ws active (HTTP 400 on plain GET)"
+      },
+      {
+        "gateway": "London",
+        "check": "Node readiness & Curve25519 key",
+        "passed": true,
+        "detail": "ready=true, id=eu-west-1 (358 ms)"
+      },
+      {
+        "gateway": "London",
+        "check": "HSTS header & no cookies",
+        "passed": true,
+        "detail": "HSTS active, 0 cookies"
+      },
+      {
+        "gateway": "London",
+        "check": "Guest .conf generation (AdGuard DNS)",
+        "passed": true,
+        "detail": "Address=10.8.0.6/16, DNS=94.140.14.14, 94.140.15.15 (113 ms)"
+      },
+      {
+        "gateway": "London",
+        "check": "Guest .conf fresh keypair & unfiltered DNS toggle",
+        "passed": true,
+        "detail": "unique keypair, DNS=1.1.1.1,1.0.0.1"
+      },
+      {
+        "gateway": "London",
+        "check": "Leak-test diagnostics endpoint",
+        "passed": true,
+        "detail": "client_ip detected, is_vpn_secured=false"
+      },
+      {
+        "gateway": "London",
+        "check": "Compliance attestation flags",
+        "passed": true,
+        "detail": "no browsing/DNS/IP logs, 24h guest expiry"
+      },
+      {
+        "gateway": "London",
+        "check": "Stealth 443 WebSocket route reachable",
+        "passed": true,
+        "detail": "HTTPS 443 /api/v1/stealth/ws active (HTTP 400 on plain GET)"
+      },
+      {
+        "gateway": "Registry",
+        "check": "All 3 gateways advertised online in /api/v1/servers",
+        "passed": true,
+        "detail": "online=us-east-1, us-west-1, eu-west-1"
+      },
+      {
+        "gateway": "Web",
+        "check": "vpn.dangling-dice-studios.com live with no cookies",
+        "passed": true,
+        "detail": "HTTP 200, 0 cookies"
+      },
+      {
+        "gateway": "API",
+        "check": "OpenAPI spec valid JSON",
+        "passed": true,
+        "detail": "OpenAPI 3.1.0"
+      }
+    ],
+    "passed": 24,
+    "total": 24,
+    "nodeLatencyP50Ms": 251.3,
+    "nodeLatencyP95Ms": 358.3
+  },
+  "dns": {
+    "adguardServer": "94.140.14.14",
+    "baselineServer": "1.1.1.1",
+    "trackersBlocked": 72,
+    "trackersTotal": 100,
+    "trackersMissed": [
+      {
+        "domain": "googlesyndication.com",
+        "ips": [
+          "142.251.111.147",
+          "142.251.111.105",
+          "142.251.111.104",
+          "142.251.111.103",
+          "142.251.111.99",
+          "142.251.111.106"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "connect.facebook.net",
+        "ips": [
+          "57.144.78.128"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "ads.twitter.com",
+        "ips": [
+          "172.66.0.227"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "analytics.twitter.com",
+        "ips": [
+          "162.159.140.229",
+          "172.66.0.227"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "ads-sg.tiktok.com",
+        "ips": [
+          "69.192.139.90",
+          "69.192.139.99",
+          "69.192.139.96",
+          "69.192.139.105"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "log-va.tiktokv.com",
+        "ips": [
+          "69.192.139.107",
+          "69.192.139.96",
+          "69.192.139.99",
+          "69.192.139.110",
+          "69.192.139.111",
+          "69.192.139.98",
+          "69.192.139.97",
+          "69.192.139.73",
+          "69.192.139.92"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "snap.licdn.com",
+        "ips": [
+          "104.89.170.185",
+          "104.89.170.210",
+          "104.89.170.138",
+          "104.89.170.179",
+          "104.89.170.163",
+          "104.89.170.157"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "ct.pinterest.com",
+        "ips": [
+          "146.75.124.84"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "ads.pinterest.com",
+        "ips": [
+          "199.232.92.84"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "bat.bing.com",
+        "ips": [
+          "150.171.27.10",
+          "150.171.28.10"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "c.bing.com",
+        "ips": [
+          "150.171.28.10",
+          "150.171.27.10"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "ads.yahoo.com",
+        "ips": [
+          "200.152.173.204",
+          "200.152.173.205"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "fls-na.amazon.com",
+        "ips": [
+          "44.217.239.77",
+          "23.20.242.206",
+          "174.129.31.100",
+          "100.28.77.186",
+          "3.218.221.213",
+          "50.16.241.13",
+          "44.194.126.76",
+          "54.90.92.97"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "rubiconproject.com",
+        "ips": [
+          "52.85.78.6",
+          "52.85.78.110",
+          "52.85.78.60",
+          "52.85.78.45"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "cdn.taboola.com",
+        "ips": [
+          "199.232.93.44"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "scorecardresearch.com",
+        "ips": [
+          "13.249.74.108",
+          "13.249.74.101",
+          "13.249.74.73",
+          "13.249.74.60"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "sb.scorecardresearch.com",
+        "ips": [
+          "13.226.38.46",
+          "13.226.38.67",
+          "13.226.38.23",
+          "13.226.38.124"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "mixpanel.com",
+        "ips": [
+          "34.117.152.135"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "api-js.mixpanel.com",
+        "ips": [
+          "35.190.25.25",
+          "107.178.240.159",
+          "130.211.34.183",
+          "35.186.241.51"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "amplitude.com",
+        "ips": [
+          "76.223.69.48",
+          "13.248.219.127"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "app.adjust.com",
+        "ips": [
+          "185.151.204.7",
+          "185.151.204.9",
+          "185.151.204.11",
+          "185.151.204.8"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "app.appsflyer.com",
+        "ips": [
+          "65.8.54.47",
+          "65.8.54.30",
+          "65.8.54.93",
+          "65.8.54.18"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "t.appsflyer.com",
+        "ips": [
+          "18.173.121.109",
+          "18.173.121.82",
+          "18.173.121.69",
+          "18.173.121.30"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "branch.io",
+        "ips": [
+          "65.8.54.107",
+          "65.8.54.62",
+          "65.8.54.3",
+          "65.8.54.93"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "firebaselogging-pa.googleapis.com",
+        "ips": [
+          "172.217.119.4",
+          "172.217.116.4",
+          "172.217.115.4",
+          "172.217.117.4",
+          "172.217.113.4",
+          "172.217.118.4",
+          "172.217.114.4",
+          "172.217.112.4"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "crashlyticsreports-pa.googleapis.com",
+        "ips": [
+          "142.251.179.102",
+          "142.251.179.139",
+          "142.251.179.101",
+          "142.251.179.138",
+          "142.251.179.113",
+          "142.251.179.100"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "inmobi.com",
+        "ips": [
+          "35.212.28.75"
+        ],
+        "rcode": 0
+      },
+      {
+        "domain": "mopub.com",
+        "ips": [
+          "34.111.170.5"
+        ],
+        "rcode": 0
+      }
+    ],
+    "everydayResolved": 50,
+    "everydayTotal": 50,
+    "everydayFailed": []
+  }
+}

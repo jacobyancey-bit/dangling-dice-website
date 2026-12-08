@@ -201,6 +201,7 @@ app.use((req, res, next) => {
     req.path === '/og-card.svg' ||
     req.path.startsWith('/.well-known/') ||
     req.path === '/llms.txt' ||
+    req.path === '/evals-summary.json' ||
     req.path === '/robots.txt' ||
     req.path === '/sitemap.xml';
 
@@ -494,6 +495,9 @@ app.use((req, res, next) => {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       } else if (normalizedPath.includes('/.well-known/')) {
         // Digital Asset Links / AASA / security.txt should refresh quickly when signing keys change
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      } else if (normalizedPath.endsWith('/evals-summary.json')) {
+        // SSOT testing numbers refresh quickly across subdomains
         res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
       } else if (normalizedPath.endsWith('/manifest.json') || normalizedPath.endsWith('.webmanifest')) {
         res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');

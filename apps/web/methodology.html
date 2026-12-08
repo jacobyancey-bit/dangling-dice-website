@@ -95,6 +95,48 @@
       <p>Runs on a range of real Android phones, and sessions with students using the app.</p>
     </section>
 
+    <!-- dds-method:vpn:start -->
+    <section aria-labelledby="m-vpn">
+      <h2 id="m-vpn">Dangling Dice VPN</h2>
+      <h3>What we test</h3>
+      <p>Whether all three live gateways (Atlanta, San Francisco, and London) issue valid WireGuard configs and pass privacy checks, and how many known ad and tracker domains are blocked by the default AdGuard DNS filter (94.140.14.14) without breaking normal websites.</p>
+      <h3>How</h3>
+      <p>An automated script hits each live gateway for node readiness, HSTS headers, no cookies, live guest WireGuard .conf provisioning (with AdGuard DNS toggled on and off), leak-test diagnostics, compliance flags, and Stealth 443 WebSocket reachability. It then sends live UDP DNS queries for 100 known ad/tracker domains and 50 everyday websites to 94.140.14.14 alongside 1.1.1.1 as an unfiltered baseline.</p>
+      <h3>Result, Dec 8, 2026</h3>
+      <ul>
+        <li><strong>Live gateway, config and privacy checks:</strong> 24 of 24 passed across Atlanta, San Francisco, and London (readiness latency 251 ms median, 330 ms p95).</li>
+        <li><strong>Ad and tracker DNS corpus:</strong> 72 of 100 domains blocked by 94.140.14.14. The 28 unblocked domains include SDK, analytics, and deep-link hosts that AdGuard leaves open to avoid breaking logins and apps.</li>
+        <li><strong>Everyday websites:</strong> 50 of 50 resolved normally with no false blocks.</li>
+      </ul>
+      <p>
+        <a href="https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/vpn-verification/RESULTS.md" target="_blank" rel="noopener noreferrer">See every check and domain result<span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
+      <h3>Not tested yet</h3>
+      <p>Live WireGuard throughput and Stealth Mode 443 across commercial hotel, school, and airport captive portals, and an independent third-party security or no-log audit.</p>
+    </section>
+    <!-- dds-method:vpn:end -->
+
+    <!-- dds-method:rx:start -->
+    <section aria-labelledby="m-rx">
+      <h2 id="m-rx">Rx Savings Watch</h2>
+      <h3>What we test</h3>
+      <p>Whether drug search returns the right medication (including misspelled queries), whether patent-protected brand drugs are kept free of false generic-launch alerts, whether non-drug inputs return no matches, and whether NADAC generic prices are current and at or below brand prices.</p>
+      <h3>How</h3>
+      <p>A Python eval runs 59 labeled cases against the live production server (rx.dangling-dice-studios.com) across five categories (22 commercial generics, 15 brand-only drugs including Eliquis, 8 generic-ingredient queries, 8 patient typos, and 6 non-drug strings) and scores search top-1 recall, generic launch precision/recall, NADAC freshness (45-day limit), and dosage-form stability against the prior production run.</p>
+      <h3>Result, Dec 8, 2026</h3>
+      <ul>
+        <li><strong>Overall cases:</strong> 59 of 59 passed on production run 10 (53 of 53 search top-1 hits, 6 of 6 non-drug rejections, no dosage-form drift against run 9).</li>
+        <li><strong>Generic launch status (37 labeled drugs):</strong> 22 true positives, 15 true negatives, no false generic alerts on patent-protected drugs.</li>
+        <li><strong>NADAC pricing sanity:</strong> 15 of 15 commercial generics with both brand and generic benchmarks had generic at or below brand price, with no stale or undated records. Median live latency: 162 ms search, 162 ms update check.</li>
+      </ul>
+      <p>
+        <a href="https://github.com/jacobyancey-bit/rx_savings_watch/blob/main/evals/clinical-accuracy/RESULTS.md" target="_blank" rel="noopener noreferrer">See every medication case and result<span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
+      <h3>Not tested yet</h3>
+      <p>Local ZIP-code pharmacy register prices, real-time pharmacy stockouts that lag FDA shortage feeds, and Android reminder delivery under aggressive OEM battery savers.</p>
+    </section>
+    <!-- dds-method:rx:end -->
+
     <section aria-labelledby="m-beats">
       <h2 id="m-beats">Dangling Beats</h2>
       <h3>What we test, and the results</h3>

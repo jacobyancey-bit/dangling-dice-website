@@ -17,7 +17,7 @@
     "dev:dev": "npm run dev --workspace=apps/dev",
     "dev:games": "npm run dev --workspace=apps/games",
     "seed": "npm run seed --workspace=apps/api",
-    "test": "npm run test --workspace=apps/api && node scripts/lint-copy.js && node scripts/lint-design.js && node scripts/build-shell.js --check && node scripts/build-headphone-pages.js --check && node scripts/build-math-pages.js --check && node scripts/build-play-rating.js --check && node scripts/build-tutor-meta.js --check && node --test scripts/lib/play-pricing.test.js",
+    "test": "npm run test --workspace=apps/api && node scripts/lint-copy.js && node scripts/lint-design.js && node scripts/build-shell.js --check && node scripts/build-headphone-pages.js --check && node scripts/build-math-pages.js --check && node scripts/build-play-rating.js --check && node scripts/build-tutor-meta.js --check && node scripts/build-evals-summary.js --check && node --test scripts/lib/play-pricing.test.js",
     "test:smoke": "node apps/api/tests/smokescreen.test.js",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:run": "playwright test",
@@ -41,6 +41,7 @@
     "build:math": "node scripts/build-math-pages.js",
     "build:rating": "node scripts/build-play-rating.js",
     "build:tutor-meta": "node scripts/build-tutor-meta.js",
+    "build:evals": "node scripts/build-evals-summary.js",
     "sync:play-pricing": "node scripts/sync-play-pricing.js"
   },
   "keywords": [

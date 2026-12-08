@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08",
+  "apps": {
+    "tutor": {
+      "heading": "How accurate is Tutor Calculator?",
+      "summary": "We tested it on 200 typed math problems across 14 topics, from fractions to calculus, and on 30 photos of handwritten ones. A computer checked every final answer.",
+      "caveat": "Where it slips: photos are harder than typed problems, and photo results vary more from one test to the next. It's a good idea to check the final answer against your own work.",
+      "resultsUrl": "https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/tutor-accuracy/RESULTS.md",
+      "resultsLabel": "See every problem and result",
+      "testedDate": "2026-12-02",
+      "testedDateLabel": "Dec 2, 2026",
+      "metrics": [
+        {
+          "label": "Typed problems fully correct",
+          "value": "199 / 200"
+        },
+        {
+          "label": "Handwritten photos solved correctly",
+          "value": "30 / 30"
+        }
+      ]
+    },
+    "vpn": {
+      "heading": "How well does Dangling Dice VPN hold up?",
+      "summary": "We tested all three live gateways (Atlanta, San Francisco, and London) for WireGuard config generation, Curve25519 keys, Stealth 443 routing, and cookie-free API privacy, plus queried 100 ad/tracker domains and 50 everyday websites against the default AdGuard DNS (94.140.14.14).",
+      "caveat": "Where it slips: AdGuard DNS left 28 of 100 ad/tracker domains unblocked (including domains tied to logins or app deep links) while keeping all 50 everyday sites reachable. DNS filtering cannot block first-party ads served from the same domain, and no third-party security audit has been run yet.",
+      "resultsUrl": "https://github.com/jacobyancey-bit/dangling-dice-website/blob/main/evals/vpn-verification/RESULTS.md",
+      "resultsLabel": "See every check and domain result",
+      "testedDate": "2026-12-08",
+      "testedDateLabel": "Dec 8, 2026",
+      "metrics": [
+        {
+          "label": "Live gateway, config & privacy checks",
+          "value": "24 / 24"
+        },
+        {
+          "label": "Ad & tracker domains blocked by default DNS",
+          "value": "72 / 100"
+        }
+      ],
+      "methodology": {
+        "what": "Whether all three live gateways (Atlanta, San Francisco, and London) issue valid WireGuard configs and pass privacy checks, and how many known ad and tracker domains are blocked by the default AdGuard DNS filter (94.140.14.14) without breaking normal websites.",
+        "how": "An automated script hits each live gateway for node readiness, HSTS headers, no cookies, live guest WireGuard .conf provisioning (with AdGuard DNS toggled on and off), leak-test diagnostics, compliance flags, and Stealth 443 WebSocket reachability. It then sends live UDP DNS queries for 100 known ad/tracker domains and 50 everyday websites to 94.140.14.14 alongside 1.1.1.1 as an unfiltered baseline.",
+        "bullets": [
+          "Live gateway, config and privacy checks: 24 of 24 passed across Atlanta, San Francisco, and London (readiness latency 251 ms median, 330 ms p95).",
+          "Ad and tracker DNS corpus: 72 of 100 domains blocked by 94.140.14.14. The 28 unblocked domains include SDK, analytics, and deep-link hosts that AdGuard leaves open to avoid breaking logins and apps.",
+          "Everyday websites: 50 of 50 resolved normally with no false blocks."
+        ],
+        "notTested": "Live WireGuard throughput and Stealth Mode 443 across commercial hotel, school, and airport captive portals, and an independent third-party security or no-log audit."
+      }
+    },
+    "rx": {
+      "heading": "How accurate is Rx Savings Watch?",
+      "summary": "We tested the live production server on 59 medication cases: 22 drugs with commercial generics, 15 patent-protected brand drugs, 8 generic-ingredient lookups, 8 patient misspellings, and 6 non-drug inputs, plus NADAC generic-vs-brand pricing checks.",
+      "caveat": "Where it slips: the benchmark covers 59 curated medications rather than every NDC in the FDA catalog, and NADAC reflects national pharmacy acquisition averages rather than your local register cash price. Always confirm pricing and medication changes with your pharmacist.",
+      "resultsUrl": "https://github.com/jacobyancey-bit/rx_savings_watch/blob/main/evals/clinical-accuracy/RESULTS.md",
+      "resultsLabel": "See every medication case and result",
+      "testedDate": "2026-12-08",
+      "testedDateLabel": "Dec 8, 2026",
+      "metrics": [
+        {
+          "label": "Drug search, typo & generic-status checks",
+          "value": "59 / 59"
+        },
+        {
+          "label": "NADAC generic-vs-brand pricing checks",
+          "value": "15 / 15"
+        }
+      ],
+      "methodology": {
+        "what": "Whether drug search returns the right medication (including misspelled queries), whether patent-protected brand drugs are kept free of false generic-launch alerts, whether non-drug inputs return no matches, and whether NADAC generic prices are current and at or below brand prices.",
+        "how": "A Python eval runs 59 labeled cases against the live production server (rx.dangling-dice-studios.com) across five categories (22 commercial generics, 15 brand-only drugs including Eliquis, 8 generic-ingredient queries, 8 patient typos, and 6 non-drug strings) and scores search top-1 recall, generic launch precision/recall, NADAC freshness (45-day limit), and dosage-form stability against the prior production run.",
+        "bullets": [
+          "Overall cases: 59 of 59 passed on production run 10 (53 of 53 search top-1 hits, 6 of 6 non-drug rejections, no dosage-form drift against run 9).",
+          "Generic launch status (37 labeled drugs): 22 true positives, 15 true negatives, no false generic alerts on patent-protected drugs.",
+          "NADAC pricing sanity: 15 of 15 commercial generics with both brand and generic benchmarks had generic at or below brand price, with no stale or undated records. Median live latency: 162 ms search, 162 ms update check."
+        ],
+        "notTested": "Local ZIP-code pharmacy register prices, real-time pharmacy stockouts that lag FDA shortage feeds, and Android reminder delivery under aggressive OEM battery savers."
+      }
+    }
+  }
+}
