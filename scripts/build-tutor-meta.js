@@ -158,7 +158,7 @@ function requirePackageId(rel, text, meta) {
 
 const SURFACES = [
   {
-    rel: 'apps/web/index.html',
+    rel: 'apps/web/apps.html',
     build(text, meta, eol) {
       let next = replaceSlots(this.rel, text, 1, () => renderHomeProNote(meta, eol));
       next = versionHeroMedia(this.rel, next, meta);

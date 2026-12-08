@@ -11,14 +11,14 @@ import { icon } from './icons.js';
 const ROOT = 'https://dangling-dice-studios.com';
 
 export const SHELL_SITES = {
-  web: { name: 'Studio', icon: 'dice-5', url: `${ROOT}/`, cta: { label: 'Get the app', href: 'https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator&utm_source=website&utm_campaign=nav_cta', external: true } },
+  web: { name: 'Studio', icon: 'dice-5', url: `${ROOT}/`, cta: { label: 'Get the apps', href: 'https://apps.dangling-dice-studios.com/' } },
   beats: { name: 'Beats', icon: 'dice-2', url: 'https://beats.dangling-dice-studios.com/', cta: { label: 'Open sequencer', href: '#projectSequencerWorkspace' } },
   games: { name: 'Games', icon: 'dice-3', url: 'https://games.dangling-dice-studios.com/', cta: { label: 'Browse games', href: '/#gamesCatalogSection' } },
   dev: { name: 'Dev', icon: 'dice-4', url: 'https://dev.dangling-dice-studios.com/', cta: { label: 'Open sandboxes', href: '/#sandboxes' } },
 };
 
-// "Get the apps" points at the homepage app section from every site
-export const SHELL_APPS_LINK = { label: 'Get the apps', href: `${ROOT}/#apps` };
+// "Get the apps" points at the dedicated apps showcase subdomain from every site
+export const SHELL_APPS_LINK = { label: 'Get the apps', href: 'https://apps.dangling-dice-studios.com/' };
 
 // Secondary destinations in the "More" menu
 export const SHELL_MORE_LINKS = [
@@ -42,8 +42,8 @@ export function renderShell(site, { landmark = false } = {}) {
   const hubHref = (key) => (key === site ? '/' : SHELL_SITES[key].url);
   const ext = (l) => (l.external ? ' target="_blank" rel="noopener noreferrer"' : '');
 
-  // On the homepage the apps link is a same-page anchor
-  const appsHref = site === 'web' ? '/#apps' : SHELL_APPS_LINK.href;
+  // Dedicated apps showcase subdomain across every site
+  const appsHref = SHELL_APPS_LINK.href;
   const hubLinks =
     Object.entries(SHELL_SITES)
       .map(([key, s]) => `<a class="dds-shell-link" href="${esc(hubHref(key))}"${key === site ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`)

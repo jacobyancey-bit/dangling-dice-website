@@ -41,6 +41,7 @@ export const BANNED = [
 
 export const FILES = [
   'apps/web/index.html',
+  'apps/web/apps.html',
   'apps/web/about.html',
   'apps/web/methodology.html',
   'apps/web/changelog.html',

@@ -15,6 +15,7 @@ const { renderShell } = await import(pathToFileURL(path.join(root, 'packages', '
 
 const PAGES = [
   { site: 'web', file: 'apps/web/index.html', options: { landmark: true } }, // migrated (Phase 3)
+  { site: 'web', file: 'apps/web/apps.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/tools.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/privacy.html', options: { landmark: true } },
   { site: 'web', file: 'apps/web/terms.html', options: { landmark: true } },

@@ -403,3 +403,244 @@ a.more-card:hover {
     padding: var(--dds-space-5);
   }
 }
+
+/* ---------- Apps showcase subdomain (apps.html) & company homepage (index.html) ---------- */
+.dds .apps-intro {
+  display: grid;
+  gap: var(--dds-space-3);
+  padding-block: var(--dds-space-6) var(--dds-space-4);
+  border-bottom: var(--dds-border);
+}
+.dds .apps-intro h1 {
+  font-size: clamp(1.875rem, 1.35rem + 1.8vw, 2.75rem);
+  margin: 0;
+}
+.dds .apps-intro .lead {
+  max-width: var(--dds-measure);
+  margin: 0;
+}
+.dds .app-jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dds-space-2);
+  margin-top: var(--dds-space-2);
+}
+.dds .app-showcase-block {
+  border-bottom: var(--dds-border);
+  padding-bottom: var(--dds-space-7);
+}
+.dds .app-showcase-block:last-of-type {
+  border-bottom: 0;
+}
+.dds .app-showcase-block .home-hero {
+  min-height: 0;
+}
+.dds .app-showcase-block .home-hero h2 {
+  margin-top: var(--dds-space-2);
+  font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);
+  line-height: var(--dds-leading-tight);
+}
+.dds .app-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dds-space-3);
+  margin-top: var(--dds-space-4);
+}
+.dds .shots-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dds-space-2);
+  margin-top: var(--dds-space-4);
+  margin-bottom: var(--dds-space-3);
+}
+.dds .shots-title {
+  margin: 0;
+  font-size: var(--dds-text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--dds-tracking-mono);
+  color: var(--dds-ink-muted);
+}
+.dds .shots-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dds-space-3);
+}
+@media (min-width: 768px) {
+  .dds .shots-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .dds .shots-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.dds .shot-link {
+  display: block;
+  overflow: hidden;
+  border: var(--dds-border-width) solid var(--dds-border-control);
+  border-radius: var(--dds-radius-panel);
+  background: var(--dds-canvas);
+  line-height: 0;
+  transition: border-color var(--dds-duration-fast) var(--dds-ease);
+}
+.dds .shot-link:hover {
+  border-color: var(--dds-accent);
+}
+.dds .shot-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+.dds .app-meta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-4);
+  margin-top: var(--dds-space-5);
+}
+@media (min-width: 900px) {
+  .dds .app-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dds .app-meta-card {
+  display: grid;
+  align-content: start;
+  gap: var(--dds-space-2);
+  padding: var(--dds-space-5);
+}
+.dds .app-meta-card h3 {
+  margin: 0;
+  font-size: var(--dds-text-md);
+  color: var(--dds-ink);
+}
+.dds .app-meta-card p {
+  margin: 0;
+  font-size: var(--dds-text-sm);
+  color: var(--dds-ink-muted);
+}
+.dds .app-meta-card ul {
+  display: grid;
+  gap: var(--dds-space-1);
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--dds-text-sm);
+  color: var(--dds-ink-muted);
+}
+
+/* Company homepage (index.html — About Dangling Dice Studios) */
+.dds .studio-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-6);
+  align-items: start;
+  padding-block: var(--dds-space-6);
+}
+.dds .founder-bio-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-5);
+  align-items: start;
+}
+.dds .founder-photo-home {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: var(--dds-border);
+  border-radius: var(--dds-radius-panel);
+  background: var(--dds-surface-subtle);
+}
+.dds .studio-prose {
+  display: grid;
+  gap: var(--dds-space-3);
+  max-width: 72ch;
+}
+.dds .studio-prose p {
+  margin: 0;
+  color: var(--dds-ink-muted);
+}
+.dds .studio-prose a {
+  color: var(--dds-ink);
+}
+.dds .studio-apps-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-4);
+}
+@media (min-width: 768px) {
+  .dds .founder-bio-home {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .dds .studio-apps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.dds .studio-app-card {
+  display: grid;
+  align-content: start;
+  gap: var(--dds-space-3);
+  padding: var(--dds-space-5);
+}
+.dds .studio-app-head {
+  display: flex;
+  align-items: center;
+  gap: var(--dds-space-3);
+}
+.dds .studio-app-card h3 {
+  margin: 0;
+  font-size: var(--dds-text-md);
+}
+.dds .studio-app-card p {
+  margin: 0;
+  font-size: var(--dds-text-sm);
+  color: var(--dds-ink-muted);
+}
+.dds .studio-app-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dds-space-2);
+  margin-top: auto;
+}
+.dds .story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dds-space-4);
+}
+@media (min-width: 900px) {
+  .dds .story-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dds .story-card {
+  display: grid;
+  align-content: start;
+  gap: var(--dds-space-3);
+  padding: var(--dds-space-5);
+}
+.dds .story-card h2 {
+  margin: 0;
+  font-size: var(--dds-text-lg);
+}
+.dds .story-card p,
+.dds .story-card li {
+  margin: 0;
+  font-size: var(--dds-text-sm);
+  color: var(--dds-ink-muted);
+}
+.dds .story-card ul {
+  display: grid;
+  gap: var(--dds-space-2);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.dds .story-card a {
+  color: var(--dds-ink);
+}

@@ -453,6 +453,7 @@ app.use((req, res, next) => {
 
   const hostname = (req.hostname || '').toLowerCase();
   const isApiSubdomain = hostname.startsWith('api.') || req.query.subdomain === 'api';
+  const isAppsSubdomain = hostname.startsWith('apps.') || req.query.subdomain === 'apps';
   const isBeatsSubdomain = hostname.startsWith('beats.') || hostname.startsWith('music.') || hostname.startsWith('radio.') || req.query.subdomain === 'beats' || req.path === '/beats' || req.path.startsWith('/beats/');
   const isDevSubdomain = hostname.startsWith('dev.') || hostname.startsWith('api-docs.') || req.query.subdomain === 'dev' || req.path === '/dev' || req.path.startsWith('/dev/');
   const isGamesSubdomain = hostname.startsWith('games.') || hostname.startsWith('gaming.') || hostname.startsWith('tools.') || req.query.subdomain === 'games' || req.path === '/games' || req.path.startsWith('/games/');
@@ -530,6 +531,17 @@ app.use((req, res, next) => {
         res.sendFile(path.join(beatsDistPath, 'index.html'));
       })
     );
+  }
+
+  if (isAppsSubdomain && fs.existsSync(webDistPath)) {
+    if (req.path === '/' || req.path === '/index.html') {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      return res.sendFile(path.join(webDistPath, 'apps.html'));
+    }
+    return express.static(webDistPath, staticOptions)(req, res, () => {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      res.sendFile(path.join(webDistPath, 'apps.html'));
+    });
   }
 
   if (fs.existsSync(webDistPath)) {

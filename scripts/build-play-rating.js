@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = path.join(ROOT, 'apps', 'web', 'content', 'play-rating.json');
-const INDEX_PATH = path.join(ROOT, 'apps', 'web', 'index.html');
+const INDEX_PATH = path.join(ROOT, 'apps', 'web', 'apps.html');
 
 const MIN_RATING_COUNT = 20;
 const MAX_AGE_DAYS = 90;

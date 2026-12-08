@@ -33,6 +33,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: './index.html',
+        apps: './apps.html',
         admin: './admin.html',
         tools: './tools.html',
         privacy: './privacy.html',
