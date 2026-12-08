@@ -1,7 +1,7 @@
 # Dangling Dice Studios™
 > Independent studio making Android apps (Tutor Calculator, Rx Savings Watch), browser music tools, gaming audio guides and developer APIs.
 
-Dangling Dice Studios™ is an independent studio founded by Jacob Yancey.
+Dangling Dice Studios™ is an independent software studio.
 
 ## Android apps
 - **Tutor Calculator**: step-by-step math solver for Android. Type or photograph a problem to see every step for algebra, fractions, geometry and calculus; includes scientific and graphing calculators and a unit and currency converter, all free. Free to start; optional Pro is $2.99/month or $29.99/year after a 7-day free trial. Pro adds unlimited explanations, whole-worksheet photos, PDF study sheets and no ads. Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator

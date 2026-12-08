@@ -32,7 +32,7 @@ export const getOEmbed = (req, res) => {
     version: '1.0',
     title,
     description,
-    author_name: 'Jacob Yancey (Dangling Dice Studios™)',
+    author_name: 'Dangling Dice Studios™',
     author_url: 'https://www.youtube.com/@danglingdicestudios',
     provider_name: 'Dangling Dice Studios™',
     provider_url: 'https://dangling-dice-studios.com/',
