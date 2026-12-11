@@ -35,11 +35,11 @@
     </div>
 
     <div class="box">
-      <strong>Children's Privacy Promise (COPPA &amp; Google Play Families Policy):</strong> Dangling Dice Jr. is 100% ad-free, contains zero third-party ad networks, zero behavioral analytics SDKs, and zero social features. By default, the app works completely offline and sends no data off your device.
+      <strong>Children's Privacy Promise (COPPA &amp; Google Play Families Policy):</strong> Dangling Dice Jr. is 100% ad-free, contains zero third-party ad networks, zero cross-app behavioral trackers, and zero social features. Learning data stays on your child's device by default, and our basic app-stability analytics have Android Advertising ID collection and ad personalization completely disabled.
     </div>
 
     <h2>1. Offline-First Local Storage (Default Mode)</h2>
-    <p>When used on its own (without pairing to Dangling Dice Sr.), Dangling Dice Jr. makes <strong>zero network requests</strong>. All app data stays strictly on the child's device in a local SQLite database:</p>
+    <p>All learning and gameplay features work offline. All personal learning data stays strictly on the child's device in a local SQLite database unless a parent explicitly pairs Dangling Dice Sr.:</p>
     <ul>
       <li>Learning settings (counting range, Word Builder level, reward die frequency, voice settings, optional child nickname).</li>
       <li>Custom spelling words added by a parent.</li>
@@ -85,10 +85,18 @@
     <h2>3. Microphone Permission (<code>RECORD_AUDIO</code>)</h2>
     <p>Dangling Dice Jr. requests microphone access only if a parent opens <strong>Parent Zone → Voice Studio</strong> to record their own voice for their child. Audio files are saved locally in private app storage and are never shared or transmitted from Dangling Dice Jr.</p>
 
-    <h2>4. Encryption, Parental Control &amp; Data Deletion</h2>
+    <h2>4. Privacy-Restricted App Analytics (Google Analytics for Firebase)</h2>
+    <p>To measure basic app usage (such as app opens, screen views, and crash-free stability) and improve learning modules, Dangling Dice Jr. uses <strong>Google Analytics for Firebase</strong> configured strictly for children's privacy:</p>
     <ul>
-      <li>All optional sync traffic is encrypted in transit using HTTPS/TLS.</li>
-      <li>Dangling Dice Jr. does not collect the Android Advertising ID, precise location, contacts, photos, or crash/ad identifiers.</li>
+      <li>The Android Advertising ID permission (<code>com.google.android.gms.permission.AD_ID</code>) is removed from the app manifest.</li>
+      <li>Advertising ID collection (<code>google_analytics_adid_collection_enabled</code>) and ad-personalization signals (<code>google_analytics_default_allow_ad_personalization_signals</code>) are disabled.</li>
+      <li>Analytics data uses only an anonymous Firebase App Instance ID and basic screen/session interactions — it never includes child names, voice recordings, or personal profiles, and is never shared with third parties for advertising.</li>
+    </ul>
+
+    <h2>5. Encryption, Parental Control &amp; Data Deletion</h2>
+    <ul>
+      <li>All optional sync and analytics traffic is encrypted in transit using HTTPS/TLS.</li>
+      <li>Dangling Dice Jr. does not collect the Android Advertising ID, precise location, contacts, photos, or behavioral advertising profiles.</li>
       <li><strong>Disconnecting or deleting data:</strong> Parents can disconnect a device at any time in Dangling Dice Jr.'s Parent Zone, delete any child profile in Dangling Dice Sr., clear app storage / uninstall the app, or email <a href="mailto:jacob.yancey@danglingdicestudios.com">jacob.yancey@danglingdicestudios.com</a> to request deletion of any synced family data.</li>
     </ul>
 

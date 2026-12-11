@@ -38,17 +38,24 @@
     <ul>
       <li>No email addresses, usernames, passwords, phone numbers, or personal profiles.</li>
       <li>No browsing history, visited domains, DNS queries, or decrypted packet contents.</li>
-      <li>No third-party advertising SDKs or cross-app behavioral trackers.</li>
+      <li>No GPS coordinates or physical location history, and no selling of personal data.</li>
     </ul>
 
     <h2>2. Technical Data Needed to Run the VPN</h2>
     <ul>
       <li><strong>WireGuard public key:</strong> Your device generates its WireGuard keypair locally (private key stays encrypted inside Android Keystore). Only the public key is sent to register a tunnel peer on the gateway you select.</li>
       <li><strong>Aggregate server load:</strong> Gateways report anonymous active-peer counts so the app can display server load and latency.</li>
-      <li><strong>Optional Pro subscription:</strong> If you subscribe to Pro, Google Play processes payment and provides a purchase token used solely to unlock Pro gateways and features.</li>
+      <li><strong>Optional Wi-Fi Shield (<code>ACCESS_FINE_LOCATION</code>):</strong> If you enable Wi-Fi name detection for Trusted Wi-Fi Networks, Android requires location permission solely to read the local Wi-Fi network name (SSID) on your device. GPS coordinates and physical location are never read, stored, or transmitted.</li>
+      <li><strong>Optional Pro subscription (Google Play &amp; RevenueCat):</strong> If you subscribe to Pro, Google Play processes payment and RevenueCat manages your subscription entitlement using your app-generated random account token (never your name or email).</li>
     </ul>
 
-    <h2>3. Compliance &amp; Contact</h2>
+    <h2>3. App Analytics &amp; Free-Tier Advertising</h2>
+    <ul>
+      <li><strong>Google Analytics for Firebase:</strong> We collect basic app interaction events (app opens, screen views, and stability metrics) and a Firebase App Instance ID to improve app reliability. VPN browsing traffic, DNS queries, and tunnel destinations are never sent to Firebase.</li>
+      <li><strong>Google AdMob &amp; UMP Privacy Consent (Free Tier only):</strong> Free users may see banner ads served by Google AdMob (and mediated partners such as Unity Ads), subject to your Google UMP consent choices and device advertising ID settings. Ads are disabled for Pro subscribers.</li>
+    </ul>
+
+    <h2>4. Compliance &amp; Contact</h2>
     <p>Public gateway compliance details are available at <a href="https://vpn.dangling-dice-studios.com/api/compliance">vpn.dangling-dice-studios.com/api/compliance</a>. For privacy questions, email <a href="mailto:support@danglingdicestudios.com">support@danglingdicestudios.com</a>.</p>
 
     <footer>
