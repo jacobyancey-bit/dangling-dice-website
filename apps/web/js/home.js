@@ -10,17 +10,17 @@ initPwaServiceWorker();
 initStudioShell();
 initStaffCommandPalette();
 
-// Demo video: no bytes load until it is near the viewport (preload="none"). Visitors who prefer
+// Demo videos: no bytes load until near the viewport (preload="none"). Visitors who prefer
 // reduced motion or have Data Saver on keep the native controls and press play themselves.
-const video = document.querySelector('.hero-video');
+const videos = document.querySelectorAll('.hero-video');
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const saveData = navigator.connection?.saveData;
 
-if (video && !reduceMotion && !saveData && 'IntersectionObserver' in window) {
-  video.removeAttribute('controls');
+if (videos.length > 0 && !reduceMotion && !saveData && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
+        const video = entry.target;
         if (entry.isIntersecting) {
           video.play().catch(() => video.setAttribute('controls', ''));
         } else {
@@ -30,5 +30,8 @@ if (video && !reduceMotion && !saveData && 'IntersectionObserver' in window) {
     },
     { threshold: 0.4 }
   );
-  observer.observe(video);
+  for (const video of videos) {
+    video.removeAttribute('controls');
+    observer.observe(video);
+  }
 }

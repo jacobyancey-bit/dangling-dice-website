@@ -1,11 +1,14 @@
 # Dangling Dice Studios™
-> Independent studio making Android apps (Tutor Calculator, Rx Savings Watch), browser music tools, gaming audio guides and developer APIs.
+> Independent studio making Android apps (Tutor Calculator, Dangling Dice VPN, Rx Savings Watch, Dangling Dice Jr., Dangling Dice Sr.), browser music tools, gaming audio guides and developer APIs.
 
 Dangling Dice Studios™ is an independent software studio.
 
 ## Android apps
 - **Tutor Calculator**: step-by-step math solver for Android. Type or photograph a problem to see every step for algebra, fractions, geometry and calculus; includes scientific and graphing calculators and a unit and currency converter, all free. Free to start; optional Pro is $2.99/month or $29.99/year after a 7-day free trial. Pro adds unlimited explanations, whole-worksheet photos, PDF study sheets and no ads. Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.aicalculator
+- **Dangling Dice VPN**: no-login WireGuard VPN for Android and Android TV with unlimited free US gateways, ad-blocking DNS, dual-mode split tunneling, and optional Pro Stealth Mode (HTTPS 443). Web: https://vpn.dangling-dice-studios.com/ · Google Play: https://play.google.com/store/apps/details?id=com.danglingdice.vpn
 - **Rx Savings Watch**: medication tracker for Android with dose and refill reminders, plus live alerts when active generics become available. Web: https://rx.dangling-dice-studios.com/ · Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.rx
+- **Dangling Dice Jr.**: offline-first, ad-free early learning playroom (ages 1-9) for Android with a built-in Parent Voice Studio, 7 hands-on math, phonics, tracing, pattern, and life-skills games, and 36 interactive stickers. $4.99 one-time purchase ($1.99 Christmas promotion Dec 12-25, 2026). Showcase: https://apps.dangling-dice-studios.com/#jr · Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.danglingdicejr
+- **Dangling Dice Sr.**: free parent companion app for Dangling Dice Jr. Manage up to 5 child profiles, record parent voice clips once in Cloud Voice Studio and sync over Wi-Fi, add custom spelling words, and track progress. Showcase: https://apps.dangling-dice-studios.com/#sr · Google Play: https://play.google.com/store/apps/details?id=com.danglingdicestudios.danglingdicesr
 
 ## Websites
 - **Homepage (apps)**: https://dangling-dice-studios.com/
