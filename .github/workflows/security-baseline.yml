@@ -24,5 +24,6 @@ jobs:
         uses: zaproxy/action-baseline@v0.14.0
         with:
           target: ${{ github.event.inputs.target_url }}
+          rules_file_name: '.zap/rules.tsv'
           cmd_options: '-a -j'
           fail_action: false

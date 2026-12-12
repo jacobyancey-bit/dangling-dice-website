@@ -205,6 +205,17 @@ app.use((req, res, next) => {
     req.path === '/robots.txt' ||
     req.path === '/sitemap.xml';
 
+  // A request without an Origin header is a top-level navigation or a non-browser client, so it
+  // needs no CORS headers. Skip them for documents (no extension or .html) so pages are not served
+  // with a blanket `Access-Control-Allow-Origin: *` (ZAP 10098). Static files keep their headers:
+  // Cloudflare caches them without varying on Origin, so dropping the header there could cache a
+  // copy that breaks a later cross-origin load.
+  const ext = path.extname(req.path).toLowerCase();
+  const isDocumentRequest = ext === '' || ext === '.html';
+  if (!origin && !isPublicMachinePath && isDocumentRequest) {
+    return next();
+  }
+
   if (!origin || ALLOWED_ORIGIN_REGEX.test(origin) || isPublicMachinePath) {
     cors({
       origin: origin ? (ALLOWED_ORIGIN_REGEX.test(origin) ? origin : '*') : '*',
