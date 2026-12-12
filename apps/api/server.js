@@ -142,8 +142,31 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         styleSrcAttr: ["'unsafe-inline'"],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:', 'https:', 'blob:'],
-        mediaSrc: ["'self'", 'blob:', 'data:', 'https:'],
+        imgSrc: [
+          "'self'",
+          'data:',
+          'blob:',
+          'https://*.dangling-dice-studios.com',
+          'https://dangling-dice-studios.com',
+          // Showcase / Beats catalog thumbnails for YouTube items
+          'https://i.ytimg.com',
+          // Google tag (Google Ads) conversion pixels on /tutor-calculator/
+          'https://www.googletagmanager.com',
+          'https://www.googleadservices.com',
+          'https://*.doubleclick.net',
+          'https://*.google.com',
+          'https://google.com',
+          'https://pagead2.googlesyndication.com',
+        ],
+        mediaSrc: [
+          "'self'",
+          'blob:',
+          'data:',
+          'https://*.dangling-dice-studios.com',
+          'https://dangling-dice-studios.com',
+          // Beats General MIDI SoundFont samples
+          'https://gleitz.github.io',
+        ],
         frameSrc: [
           "'self'",
           'https://www.youtube.com',

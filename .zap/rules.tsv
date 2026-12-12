@@ -11,3 +11,5 @@
 10054	IGNORE	Cookie SameSite=None (Cloudflare challenge cookies)
 90033	IGNORE	Loosely Scoped Cookie (Cloudflare challenge cookies)
 90004	IGNORE	COEP/CORP (COEP off for YouTube embeds; CORP gaps are Cloudflare challenge files)
+2	IGNORE	Private IP Disclosure (10.66.66.x sample addresses in VPN API docs)
+10099	IGNORE	Source Code Disclosure - SQL (schema transformer examples in OpenAPI docs)
