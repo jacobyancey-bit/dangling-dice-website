@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.14.0
+        uses: zaproxy/action-baseline@v0.15.0
         # Sends X-Scan-Token on every request to our domain so a Cloudflare WAF skip rule
         # lets the scanner past the bot challenge. Without the secret the header is empty
         # and the scan runs as before.
