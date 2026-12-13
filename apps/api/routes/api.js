@@ -125,7 +125,7 @@ router.get(['/docs', '/docs/', '/documentation'], (req, res) => {
   <meta name="api:openapi" content="https://dangling-dice-studios.com/openapi.json" />
 
   <meta http-equiv="refresh" content="2; url=https://dev.dangling-dice-studios.com/" />
-  <style>
+  <style nonce="${res.locals?.cspNonce || ''}">
     :root {
       --bg: #090a0f;
       --card: #12141f;

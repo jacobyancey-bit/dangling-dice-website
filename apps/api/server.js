@@ -110,7 +110,7 @@ app.use(
  */
 
 // 1. HTTP Security Headers with custom Content Security Policy (CSP) & Referrer-Policy
-// A fresh nonce per response replaces 'unsafe-inline' in script-src. Our pages have no inline
+// A fresh nonce per response replaces 'unsafe-inline' in script-src and style-src. Our pages have no inline
 // <script> blocks; the nonce is for the script Cloudflare injects (JavaScript Detections / Bot
 // Fight Mode), which Cloudflare tags with the nonce it reads from this header.
 app.use((req, res, next) => {
@@ -147,7 +147,10 @@ app.use(
           'https://www.google.com',
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        // No 'unsafe-inline': page styles live in .css files; the two server-rendered pages
+        // (/api/docs and the retired media page) tag their <style> with the nonce.
+        // style="" attributes stay allowed through styleSrcAttr below.
+        styleSrc: ["'self'", (req, res) => `'nonce-${res.locals.cspNonce}'`, 'https://fonts.googleapis.com'],
         styleSrcAttr: ["'unsafe-inline'"],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: [
@@ -263,14 +266,14 @@ app.use((req, res, next) => {
 app.use(analyticsMiddleware);
 
 // Retired media converter (media.dangling-dice-studios.com): 410 Gone so search engines drop it
-const MEDIA_GONE_HTML = `<!DOCTYPE html>
+const mediaGoneHtml = (nonce) => `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>This tool has been retired | Dangling Dice Studios</title>
-  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0b0b;color:#e8e8e6;font:16px/1.6 system-ui,sans-serif;padding:24px}main{max-width:32rem;text-align:center}a{color:#e8e8e6}</style>
+  <style nonce="${nonce}">body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0b0b;color:#e8e8e6;font:16px/1.6 system-ui,sans-serif;padding:24px}main{max-width:32rem;text-align:center}a{color:#e8e8e6}</style>
 </head>
 <body>
   <main>
@@ -286,7 +289,7 @@ app.use((req, res, next) => {
   if (hostname.startsWith('media.') || req.query.subdomain === 'media') {
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.setHeader('X-Robots-Tag', 'noindex');
-    return res.status(410).type('html').send(MEDIA_GONE_HTML);
+    return res.status(410).type('html').send(mediaGoneHtml(res.locals.cspNonce));
   }
   next();
 });
