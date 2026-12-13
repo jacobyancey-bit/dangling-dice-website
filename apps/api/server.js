@@ -374,8 +374,14 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: '250kb' }));
 
-// 4. Sanitize user data against NoSQL Query Injection (strips $ and . from keys)
-app.use(mongoSanitize());
+// 4. Sanitize user data against NoSQL Query Injection (strips $ and . from keys).
+// Express 5 makes req.query a getter-only property, so sanitize in-place instead of reassigning req.query.
+app.use((req, _res, next) => {
+  if (req.body && typeof req.body === 'object') mongoSanitize.sanitize(req.body);
+  if (req.params && typeof req.params === 'object') mongoSanitize.sanitize(req.params);
+  if (req.query && typeof req.query === 'object') mongoSanitize.sanitize(req.query);
+  next();
+});
 
 // 5. Prevent HTTP Parameter Pollution (HPP)
 app.use(hpp({ whitelist: ['category', 'tags', 'price'] }));
