@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@dangling-dice/shared": "*",
-    "vite": "^6.4.4"
+    "vite": "^8.4.2"
   }
 }
 
