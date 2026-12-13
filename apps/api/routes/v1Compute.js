@@ -660,8 +660,11 @@ router.delete('/auth/keys/:key', async (req, res) => {
 });
 
 // Graceful fallback redirect for browsers and search crawlers attempting GET on POST-only endpoints
-router.get('*', (req, res) => {
-  return res.redirect(302, 'https://dangling-dice-studios.com/#computeApiSuite');
+router.use((req, res, next) => {
+  if (req.method === 'GET') {
+    return res.redirect(302, 'https://dangling-dice-studios.com/#computeApiSuite');
+  }
+  return next();
 });
 
 export default router;
