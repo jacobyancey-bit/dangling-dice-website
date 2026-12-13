@@ -10,6 +10,7 @@ import hpp from 'hpp';
 import compression from 'compression';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import redisClient from './config/redis.js';
@@ -109,6 +110,13 @@ app.use(
  */
 
 // 1. HTTP Security Headers with custom Content Security Policy (CSP) & Referrer-Policy
+// A fresh nonce per response replaces 'unsafe-inline' in script-src. Our pages have no inline
+// <script> blocks; the nonce is for the script Cloudflare injects (JavaScript Detections / Bot
+// Fight Mode), which Cloudflare tags with the nonce it reads from this header.
+app.use((req, res, next) => {
+  res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
+  next();
+});
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -122,7 +130,7 @@ app.use(
         manifestSrc: ["'self'"],
         scriptSrc: [
           "'self'",
-          "'unsafe-inline'",
+          (req, res) => `'nonce-${res.locals.cspNonce}'`,
           // Beats only: its SoundFont reader's Vorbis decoder is WebAssembly
           (req) => (/^(beats|music|radio)\./i.test(req.hostname || '') ? "'wasm-unsafe-eval'" : "'self'"),
           'https://*.dangling-dice-studios.com',
