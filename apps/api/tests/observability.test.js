@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyticsMiddleware, getAnalyticsSummary } from '../middleware/analytics.js';
+import { analyticsMiddleware, getAnalyticsSummary, rolloverIfNewDay } from '../middleware/analytics.js';
 import { errorHandler } from '../middleware/errorHandler.js';
 import { sendErrorAlert } from '../utils/alertManager.js';
 
@@ -105,5 +105,47 @@ test('📡 Observability, Telemetry & Logging Suite', async (t) => {
     assert.strictEqual(typeof summary.totalRequests, 'number');
     assert.ok(summary.crawlers);
     assert.ok(summary.apiChannels);
+  });
+
+  await t.test('OBS-06: Health and HEAD uptime probes do not inflate totalRequests', () => {
+    const makeRes = () => ({ setHeader: () => {}, writeHead: () => {}, on: () => {} });
+    const before = getAnalyticsSummary().totalRequests;
+
+    for (const [method, url] of [
+      ['HEAD', '/api'],
+      ['HEAD', '/live'],
+      ['GET', '/live'],
+      ['GET', '/api/health'],
+      ['GET', '/v1/health'],
+    ]) {
+      analyticsMiddleware({ headers: { host: 'api.dangling-dice-studios.com' }, method, url }, makeRes(), () => {});
+    }
+
+    assert.strictEqual(getAnalyticsSummary().totalRequests, before);
+
+    analyticsMiddleware(
+      { headers: { host: 'api.dangling-dice-studios.com' }, method: 'GET', url: '/api/items' },
+      makeRes(),
+      () => {}
+    );
+    assert.strictEqual(getAnalyticsSummary().totalRequests, before + 1);
+  });
+
+  await t.test('OBS-07: rolloverIfNewDay resets daily counters at UTC midnight', () => {
+    const makeRes = () => ({ setHeader: () => {}, writeHead: () => {}, on: () => {} });
+    analyticsMiddleware(
+      { headers: { host: 'api.dangling-dice-studios.com' }, method: 'GET', url: '/api/items' },
+      makeRes(),
+      () => {}
+    );
+    assert.ok(getAnalyticsSummary().totalRequests >= 1);
+
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const rolled = rolloverIfNewDay(tomorrow);
+    assert.strictEqual(rolled, true);
+    assert.strictEqual(getAnalyticsSummary().totalRequests, 0);
+
+    // Restore current UTC day so subsequent tests see today's date
+    rolloverIfNewDay(new Date());
   });
 });

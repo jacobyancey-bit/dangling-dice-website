@@ -9,44 +9,50 @@ import crypto from 'crypto';
 import DailyAnalytics from '../models/DailyAnalytics.js';
 
 const startTime = new Date();
+const getUtcDateString = (date = new Date()) => date.toISOString().slice(0, 10);
+let currentDay = getUtcDateString(startTime);
 
-const metrics = {
-  totalRequests: 0,
-  totalDurationMs: 0,
-  avgResponseTimeMs: 0,
-  startedAt: startTime.toISOString(),
-  lastRequestAt: null,
-  crawlers: {
-    ai: 0,
-    search: 0,
-    social: 0,
-    browsers: 0,
-    tools: 0,
-  },
-  apiChannels: {
-    rapidapi: 0,
-    postman: 0,
-    web: 0,
-    direct: 0,
-  },
-  campaigns: {
-    totalAttributedHits: 0,
-    sources: {
-      google_ads: 0,
-      youtube: 0,
-      reddit: 0,
-      tiktok: 0,
-      discord: 0,
+function createEmptyMetrics(startedAtIso = new Date().toISOString()) {
+  return {
+    totalRequests: 0,
+    totalDurationMs: 0,
+    avgResponseTimeMs: 0,
+    startedAt: startedAtIso,
+    lastRequestAt: null,
+    crawlers: {
+      ai: 0,
+      search: 0,
       social: 0,
-      other: 0,
+      browsers: 0,
+      tools: 0,
     },
-    tags: {},
-  },
-  crawlerBreakdown: {},
-  endpoints: {},
-  statusCodes: {},
-  recentActivity: [],
-};
+    apiChannels: {
+      rapidapi: 0,
+      postman: 0,
+      web: 0,
+      direct: 0,
+    },
+    campaigns: {
+      totalAttributedHits: 0,
+      sources: {
+        google_ads: 0,
+        youtube: 0,
+        reddit: 0,
+        tiktok: 0,
+        discord: 0,
+        social: 0,
+        other: 0,
+      },
+      tags: {},
+    },
+    crawlerBreakdown: {},
+    endpoints: {},
+    statusCodes: {},
+    recentActivity: [],
+  };
+}
+
+let metrics = createEmptyMetrics(startTime.toISOString());
 
 const MAX_RECENT_HISTORY = 20;
 
@@ -134,7 +140,7 @@ function classifyUserAgent(ua = '') {
     }
   }
 
-  // 4. Developer Tools & CLI
+  // 4. Developer Tools, Uptime Monitors & CLI
   if (
     uaLower.includes('curl') ||
     uaLower.includes('postman') ||
@@ -142,7 +148,16 @@ function classifyUserAgent(ua = '') {
     uaLower.includes('python-requests') ||
     uaLower.includes('node-fetch') ||
     uaLower.includes('axios') ||
-    uaLower.includes('http_request')
+    uaLower.includes('http_request') ||
+    uaLower.includes('uptimerobot') ||
+    uaLower.includes('betterstack') ||
+    uaLower.includes('better uptime') ||
+    uaLower.includes('pingdom') ||
+    uaLower.includes('statuscake') ||
+    uaLower.includes('hetrixtools') ||
+    uaLower.includes('uptime-kuma') ||
+    uaLower.includes('go-http-client') ||
+    uaLower.includes('render/')
   ) {
     return { category: 'tools', name: ua.split('/')[0] || 'HTTP Client' };
   }
@@ -220,9 +235,18 @@ function isNonApiTraffic(req) {
     return true;
   }
 
-  // Ignore automated Admin Portal polling (/api/health called from /admin)
-  const referer = (req.headers['referer'] || '').toLowerCase();
-  if ((p === '/api/health' || p === '/health') && referer.includes('/admin')) {
+  // Ignore HEAD probes (uptime monitors, link checkers) and dedicated liveness/health endpoints
+  const method = String(req.method || 'GET').toUpperCase();
+  if (method === 'HEAD' || method === 'OPTIONS') {
+    return true;
+  }
+  if (
+    p === '/live' ||
+    p === '/ready' ||
+    p === '/health' ||
+    p === '/api/health' ||
+    p === '/v1/health'
+  ) {
     return true;
   }
 
@@ -232,14 +256,13 @@ function isNonApiTraffic(req) {
     return false;
   }
 
-  // Only count legitimate API & partner routes (/api/*, /v1/*, /go/*, /media/*, /items/*, /health)
+  // Only count legitimate API & partner routes (/api/*, /v1/*, /go/*, /media/*, /items/*, /showcase/*, /auth/*)
   if (
     !p.startsWith('/api') &&
     !p.startsWith('/v1') &&
     !p.startsWith('/go/') &&
     !p.startsWith('/media') &&
     !p.startsWith('/items') &&
-    !p.startsWith('/health') &&
     !p.startsWith('/showcase') &&
     !p.startsWith('/auth')
   ) {
@@ -254,6 +277,7 @@ function isNonApiTraffic(req) {
  * and track high-precision performance telemetry
  */
 export const analyticsMiddleware = (req, res, next) => {
+  rolloverIfNewDay();
   const start = performance.now();
   const inboundId = req.headers['x-request-id'];
   const requestId = (typeof inboundId === 'string' && SAFE_REQUEST_ID.test(inboundId) && inboundId) || `dds_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
@@ -431,21 +455,20 @@ export async function initializeDailyMetrics() {
 }
 
 /**
- * Persist current metrics snapshot to MongoDB DailyAnalytics collection
+ * Persist a specific day's metrics snapshot to MongoDB DailyAnalytics collection
  */
-export async function flushDailyMetrics() {
+async function persistDailySnapshot(dateStr, snapshot) {
   if (mongoose.connection?.readyState !== 1) return null;
-  const todayStr = new Date().toISOString().slice(0, 10);
   try {
     return await DailyAnalytics.findOneAndUpdate(
-      { date: todayStr },
+      { date: dateStr },
       {
         $set: {
-          totalRequests: metrics.totalRequests,
-          crawlers: metrics.crawlers,
-          apiChannels: metrics.apiChannels,
-          endpoints: metrics.endpoints,
-          statusCodes: metrics.statusCodes,
+          totalRequests: snapshot.totalRequests,
+          crawlers: snapshot.crawlers,
+          apiChannels: snapshot.apiChannels,
+          endpoints: snapshot.endpoints,
+          statusCodes: snapshot.statusCodes,
           lastUpdated: new Date(),
         },
       },
@@ -454,6 +477,35 @@ export async function flushDailyMetrics() {
   } catch (err) {
     return null;
   }
+}
+
+/**
+ * Reset in-memory daily counters when UTC midnight passes so multi-day uptime
+ * does not carry yesterday's cumulative totals into the new day's DailyAnalytics doc.
+ */
+export function rolloverIfNewDay(now = new Date()) {
+  const todayStr = getUtcDateString(now);
+  if (todayStr === currentDay) return false;
+  const prevDay = currentDay;
+  const prevSnapshot = {
+    totalRequests: metrics.totalRequests,
+    crawlers: { ...metrics.crawlers },
+    apiChannels: { ...metrics.apiChannels },
+    endpoints: { ...metrics.endpoints },
+    statusCodes: { ...metrics.statusCodes },
+  };
+  currentDay = todayStr;
+  metrics = createEmptyMetrics(now.toISOString());
+  void persistDailySnapshot(prevDay, prevSnapshot);
+  return true;
+}
+
+/**
+ * Persist current metrics snapshot to MongoDB DailyAnalytics collection
+ */
+export async function flushDailyMetrics(now = new Date()) {
+  rolloverIfNewDay(now);
+  return persistDailySnapshot(currentDay, metrics);
 }
 
 // Automatically sync metrics to MongoDB every 5 minutes (unref so tests/scripts exit cleanly)
