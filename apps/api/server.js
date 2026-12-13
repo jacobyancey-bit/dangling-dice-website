@@ -130,9 +130,12 @@ app.use(
         manifestSrc: ["'self'"],
         scriptSrc: [
           "'self'",
-          (req, res) => `'nonce-${res.locals.cspNonce}'`,
-          // Beats only: its SoundFont reader's Vorbis decoder is WebAssembly
-          (req) => (/^(beats|music|radio)\./i.test(req.hostname || '') ? "'wasm-unsafe-eval'" : "'self'"),
+          // Per-request nonce, plus 'wasm-unsafe-eval' on Beats only (its SoundFont reader's
+          // Vorbis decoder is WebAssembly). One entry, so other hosts get no placeholder value.
+          (req, res) =>
+            /^(beats|music|radio)\./i.test(req.hostname || '')
+              ? `'nonce-${res.locals.cspNonce}' 'wasm-unsafe-eval'`
+              : `'nonce-${res.locals.cspNonce}'`,
           'https://*.dangling-dice-studios.com',
           'https://dangling-dice-studios.com',
           'https://www.youtube.com',
