@@ -1,0 +1,33 @@
+# Dependabot version updates
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # npm workspaces: the root lockfile covers apps/* and packages/*
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      # One PR for all minor and patch bumps; majors still get their own PR
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # Schema benchmark eval has its own lockfile
+  - package-ecosystem: "npm"
+    directory: "/evals/schema-benchmark"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # Actions used in .github/workflows (checkout, ZAP baseline, ...)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
