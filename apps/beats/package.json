@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@dangling-dice/shared": "*",
-    "spessasynth_core": "4.4.15",
-    "vite": "^8.4.2"
+    "spessasynth_core": "4.4.16",
+    "vite": "^8.4.4"
   }
 }
