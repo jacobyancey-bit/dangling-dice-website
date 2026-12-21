@@ -1,0 +1,3 @@
+id,category,query,issue,expected,actual
+G11,generic_available,Adderall,price_date_missing,"match=['adderall', 'amphetamine', 'dextroamphetamine'], gen=True","top1=Adderall Xr, gen=True"
+G19,generic_available,Depakote,price_date_missing,"match=['depakote', 'divalproex'], gen=True","top1=Depakote, gen=True"
