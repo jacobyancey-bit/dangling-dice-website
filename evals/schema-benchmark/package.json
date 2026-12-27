@@ -8,11 +8,11 @@
     "bench": "node run.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "quicktype-core": "26.0.0",
-    "typescript": "7.0.2",
+    "quicktype-core": "26.1.0",
+    "typescript": "7.1.2",
     "zod": "4.6.7"
   }
 }
