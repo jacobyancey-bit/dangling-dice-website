@@ -1,5 +1,15 @@
 # Clinical Accuracy & Search Benchmark: Results
 
+## Latest Automated Production Run (2026-12-28)
+
+**Overall: 59 of 59 cases passed.** Full metrics in [results/latest.scored.json](results/latest.scored.json); misses in [results/latest.review.csv](results/latest.review.csv). Dosage-form drift vs. baseline: **0**.
+
+- **Search recall:** Top-1 **53/53**, negative rejection **6/6**.
+- **Generic launch status:** `TP=22, FP=0, FN=0, TN=15`.
+- **NADAC pricing sanity:** **15/15** valid, **0** stale or undated.
+- **Live latency:** search **144.26 ms** p50 / **181.46 ms** p95; check-updates **155.84 ms** p50 / **202.01 ms** p95.
+
+---
 ## Production Run 10: Live production verification (`2026-12-08`)
 
 **Overall: 59 of 59 cases passed (100.0%).** Zero misses in [results/prod-10.review.csv](results/prod-10.review.csv); full metrics in [results/prod-10.scored.json](results/prod-10.scored.json). Baseline comparison against `prod-9.jsonl`: **0 dosage-form drift** across all 53 positive queries.
